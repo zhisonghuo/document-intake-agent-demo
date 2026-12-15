@@ -1,0 +1,3 @@
+#!/bin/sh
+# Runs before every "git push". A failed check, or a check that cannot run, blocks the push.
+exec "$LOCALAPPDATA/document-intake-demo/.venv/Scripts/python.exe" tools/push_check.py
