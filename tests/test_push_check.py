@@ -121,7 +121,7 @@ def test_personal_email_blocks(repo):
 
 
 def test_made_up_and_technical_addresses_pass(repo):
-    repo.write("notes.md", "mia@alderbrook.example, x@odata.bind, someone@example.com\n")
+    repo.write("notes.md", "reviewer@fenmarrow.example, x@odata.bind, someone@example.com\n")
     assert repo.check() == 0
 
 
