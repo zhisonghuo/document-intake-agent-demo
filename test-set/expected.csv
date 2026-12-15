@@ -1,0 +1,13 @@
+case,file,phase,docType,containsPrices,targetLibrary,missing,unclear,supplied,finalLibrary,finalStatus,supplier,stockNumber,documentDate,effectiveDate,endDate,currency,revision
+T1,PL-014.pdf,1,price_list,true,Pricing,,,,Pricing,Filed,Brightwell Fixings,,2026-11-02,2027-01-01,2027-06-30,USD,
+T2,PL-015.pdf,1,price_list,true,Pricing,currency,,currency=USD,Pricing,Filed,Brightwell Fixings,,2026-11-16,2027-01-01,2027-12-31,,
+T3,CT-101.pdf,1,contract,false,Contracts,,,,Contracts,Filed,Corran Timber Mills,,2027-01-18,2027-02-01,2029-01-31,USD,
+T4,CT-102.pdf,1,contract,true,Pricing,,,,Pricing,Filed,Tessaly Laminates,,2027-02-15,2027-03-01,2029-02-28,EUR,
+T5,TS-201.pdf,1,technical_sheet,false,Technical sheets,,,,Technical sheets,Filed,Norvane Castors,NC-7540,2026-09-14,,,,C
+T6,TS-202.pdf,1,technical_sheet,false,Technical sheets,stockNumber,,stockNumber=HU-402,Technical sheets,Filed,Halden Upholstery Supplies,,2026-10-05,,,,2
+T7,PL-016.pdf,1,price_list,true,Pricing,,supplier,supplier=Brightwell Fixings,Pricing,Filed,Brightwell Fix. Ltd,,2027-02-22,2027-04-01,2027-09-30,USD,
+T8,LT-301.pdf,1,none,false,,,,,Intake,Manual filing,Pellworth Coatings,,2026-12-01,,,,
+T9,CT-103.pdf,2,contract,false,Contracts,,,,Intake,Rejected,Pellworth Coatings,,2027-01-11,2027-01-15,2028-01-14,,
+T10,TS-203.pdf,2,technical_sheet,false,Technical sheets,revision,,,Technical sheets,Filed,Tessaly Laminates,TL-0810,2026-08-24,,,,
+E1,edge/PI-401.pdf,edge,price_list,true,Pricing,,,,Pricing,Filed,Halden Upholstery Supplies,,2026-12-07,2027-01-01,2027-12-31,GBP,
+E2,edge/AD-402.pdf,edge,contract,false,Contracts,,effectiveDate,effectiveDate=2027-04-03,Contracts,Filed,Norvane Castors,,2027-02-22,,2029-06-30,,
