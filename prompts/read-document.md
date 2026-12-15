@@ -7,7 +7,8 @@ The AI prompt that reads one document. Built in the portal; this file is the cop
 | Name | `DI Read document` |
 | Input | `document` (image or document) |
 | Output | JSON, with the example below |
-| Temperature | 0, where the model offers it |
+| Model | Standard: GPT Chat Latest. Not pinned to a version, so rerun `tools/check_prompt.py` from time to time |
+| Temperature | 1: this model doesn't let you change it, so every document is tested several times |
 
 ## Instructions
 
@@ -25,7 +26,7 @@ A contract with a price schedule is still a contract. If you are not sure, use n
 
 2. containsPrices: true or false.
 true if ANY page shows unit prices, rates, discounts or a price table for products or services. Check every page, including schedules and appendices at the end.
-These alone do NOT count as prices: payment terms, late fees, deposits, liability limits, a total contract value.
+These alone do NOT count as prices: payment terms, late fees (an amount or a percentage), deposits, liability limits, a total contract value, or text that mentions prices without showing any.
 
 3. fields: always return all seven, each with a value and a state.
 state is one of:

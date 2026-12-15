@@ -46,7 +46,14 @@ class Dataverse:
 
     def call(self, method: str, path: str, body: dict | None = None, solution: bool = False) -> dict:
         headers = {"MSCRM.SolutionUniqueName": SOLUTION} if solution else {}
-        reply = self.http.request(method, self.base + path, json=body, headers=headers, timeout=180)
+        tries = 1 if method == "POST" else 3  # a POST could create something twice; the others are safe to repeat
+        for left in reversed(range(tries)):
+            try:
+                reply = self.http.request(method, self.base + path, json=body, headers=headers, timeout=180 if method == "POST" else 75)
+                break
+            except (requests.Timeout, requests.ConnectionError):
+                if not left:
+                    raise
         if not reply.ok:
             raise RuntimeError(f"{method} {path.split('?')[0]} -> {reply.status_code}: {reply.text[:600]}")
         return reply.json() if reply.content else {"_entity": reply.headers.get("OData-EntityId", "")}

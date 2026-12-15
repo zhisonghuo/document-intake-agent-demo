@@ -1,0 +1,499 @@
+{
+ "when": "2026-12-15T17:21",
+ "results": [
+  {
+   "case": "T1",
+   "file": "PL-014.pdf",
+   "run": 1,
+   "seconds": 9.0,
+   "wrong": [],
+   "answer": {
+    "docType": "price_list",
+    "containsPrices": true,
+    "fields": {
+     "supplier": {
+      "value": "Brightwell Fixings",
+      "state": "found"
+     },
+     "stockNumber": {
+      "value": "",
+      "state": "missing"
+     },
+     "documentDate": {
+      "value": "2026-11-02",
+      "state": "found"
+     },
+     "effectiveDate": {
+      "value": "2027-01-01",
+      "state": "found"
+     },
+     "endDate": {
+      "value": "2027-06-30",
+      "state": "found"
+     },
+     "currency": {
+      "value": "USD",
+      "state": "found"
+     },
+     "revision": {
+      "value": "",
+      "state": "missing"
+     }
+    }
+   }
+  },
+  {
+   "case": "T2",
+   "file": "PL-015.pdf",
+   "run": 1,
+   "seconds": 15.0,
+   "wrong": [],
+   "answer": {
+    "docType": "price_list",
+    "containsPrices": true,
+    "fields": {
+     "supplier": {
+      "value": "Brightwell Fixings",
+      "state": "found"
+     },
+     "stockNumber": {
+      "value": "",
+      "state": "missing"
+     },
+     "documentDate": {
+      "value": "2026-11-16",
+      "state": "found"
+     },
+     "effectiveDate": {
+      "value": "2027-01-01",
+      "state": "found"
+     },
+     "endDate": {
+      "value": "2027-12-31",
+      "state": "found"
+     },
+     "currency": {
+      "value": "",
+      "state": "missing"
+     },
+     "revision": {
+      "value": "",
+      "state": "missing"
+     }
+    }
+   }
+  },
+  {
+   "case": "T3",
+   "file": "CT-101.pdf",
+   "run": 1,
+   "seconds": 10.0,
+   "wrong": [],
+   "answer": {
+    "docType": "contract",
+    "containsPrices": false,
+    "fields": {
+     "supplier": {
+      "value": "Corran Timber Mills",
+      "state": "found"
+     },
+     "stockNumber": {
+      "value": "",
+      "state": "missing"
+     },
+     "documentDate": {
+      "value": "2027-01-18",
+      "state": "found"
+     },
+     "effectiveDate": {
+      "value": "2027-02-01",
+      "state": "found"
+     },
+     "endDate": {
+      "value": "2029-01-31",
+      "state": "found"
+     },
+     "currency": {
+      "value": "USD",
+      "state": "found"
+     },
+     "revision": {
+      "value": "",
+      "state": "missing"
+     }
+    }
+   }
+  },
+  {
+   "case": "T4",
+   "file": "CT-102.pdf",
+   "run": 1,
+   "seconds": 9.0,
+   "wrong": [],
+   "answer": {
+    "docType": "contract",
+    "containsPrices": true,
+    "fields": {
+     "supplier": {
+      "value": "Tessaly Laminates",
+      "state": "found"
+     },
+     "stockNumber": {
+      "value": "",
+      "state": "missing"
+     },
+     "documentDate": {
+      "value": "2027-02-15",
+      "state": "found"
+     },
+     "effectiveDate": {
+      "value": "2027-03-01",
+      "state": "found"
+     },
+     "endDate": {
+      "value": "2029-02-28",
+      "state": "found"
+     },
+     "currency": {
+      "value": "EUR",
+      "state": "found"
+     },
+     "revision": {
+      "value": "",
+      "state": "missing"
+     }
+    }
+   }
+  },
+  {
+   "case": "T5",
+   "file": "TS-201.pdf",
+   "run": 1,
+   "seconds": 12.0,
+   "wrong": [],
+   "answer": {
+    "docType": "technical_sheet",
+    "containsPrices": false,
+    "fields": {
+     "supplier": {
+      "value": "Norvane Castors",
+      "state": "found"
+     },
+     "stockNumber": {
+      "value": "NC-7540",
+      "state": "found"
+     },
+     "documentDate": {
+      "value": "2026-09-14",
+      "state": "found"
+     },
+     "effectiveDate": {
+      "value": "",
+      "state": "missing"
+     },
+     "endDate": {
+      "value": "",
+      "state": "missing"
+     },
+     "currency": {
+      "value": "",
+      "state": "missing"
+     },
+     "revision": {
+      "value": "C",
+      "state": "found"
+     }
+    }
+   }
+  },
+  {
+   "case": "T6",
+   "file": "TS-202.pdf",
+   "run": 1,
+   "seconds": 13.0,
+   "wrong": [],
+   "answer": {
+    "docType": "technical_sheet",
+    "containsPrices": false,
+    "fields": {
+     "supplier": {
+      "value": "Halden Upholstery Supplies",
+      "state": "found"
+     },
+     "stockNumber": {
+      "value": "",
+      "state": "missing"
+     },
+     "documentDate": {
+      "value": "2026-10-05",
+      "state": "found"
+     },
+     "effectiveDate": {
+      "value": "",
+      "state": "missing"
+     },
+     "endDate": {
+      "value": "",
+      "state": "missing"
+     },
+     "currency": {
+      "value": "",
+      "state": "missing"
+     },
+     "revision": {
+      "value": "2",
+      "state": "found"
+     }
+    }
+   }
+  },
+  {
+   "case": "T7",
+   "file": "PL-016.pdf",
+   "run": 1,
+   "seconds": 16.0,
+   "wrong": [],
+   "answer": {
+    "docType": "price_list",
+    "containsPrices": true,
+    "fields": {
+     "supplier": {
+      "value": "Brightwell Fix. Ltd",
+      "state": "found"
+     },
+     "stockNumber": {
+      "value": "",
+      "state": "missing"
+     },
+     "documentDate": {
+      "value": "2027-02-22",
+      "state": "found"
+     },
+     "effectiveDate": {
+      "value": "2027-04-01",
+      "state": "found"
+     },
+     "endDate": {
+      "value": "2027-09-30",
+      "state": "found"
+     },
+     "currency": {
+      "value": "USD",
+      "state": "found"
+     },
+     "revision": {
+      "value": "",
+      "state": "missing"
+     }
+    }
+   }
+  },
+  {
+   "case": "T8",
+   "file": "LT-301.pdf",
+   "run": 1,
+   "seconds": 6.0,
+   "wrong": [],
+   "answer": {
+    "docType": "none",
+    "containsPrices": false,
+    "fields": {
+     "supplier": {
+      "value": "Pellworth Coatings",
+      "state": "found"
+     },
+     "stockNumber": {
+      "value": "",
+      "state": "missing"
+     },
+     "documentDate": {
+      "value": "2026-12-01",
+      "state": "found"
+     },
+     "effectiveDate": {
+      "value": "",
+      "state": "missing"
+     },
+     "endDate": {
+      "value": "",
+      "state": "missing"
+     },
+     "currency": {
+      "value": "",
+      "state": "missing"
+     },
+     "revision": {
+      "value": "",
+      "state": "missing"
+     }
+    }
+   }
+  },
+  {
+   "case": "T9",
+   "file": "CT-103.pdf",
+   "run": 1,
+   "seconds": 5.0,
+   "wrong": [
+    "containsPrices: True, expected false"
+   ],
+   "answer": {
+    "docType": "contract",
+    "containsPrices": true,
+    "fields": {
+     "supplier": {
+      "value": "Pellworth Coatings",
+      "state": "found"
+     },
+     "stockNumber": {
+      "value": "",
+      "state": "missing"
+     },
+     "documentDate": {
+      "value": "2027-01-11",
+      "state": "found"
+     },
+     "effectiveDate": {
+      "value": "2027-01-15",
+      "state": "found"
+     },
+     "endDate": {
+      "value": "2028-01-14",
+      "state": "found"
+     },
+     "currency": {
+      "value": "",
+      "state": "missing"
+     },
+     "revision": {
+      "value": "",
+      "state": "missing"
+     }
+    }
+   }
+  },
+  {
+   "case": "T10",
+   "file": "TS-203.pdf",
+   "run": 1,
+   "seconds": 11.0,
+   "wrong": [],
+   "answer": {
+    "docType": "technical_sheet",
+    "containsPrices": false,
+    "fields": {
+     "supplier": {
+      "value": "Tessaly Laminates",
+      "state": "found"
+     },
+     "stockNumber": {
+      "value": "TL-0810",
+      "state": "found"
+     },
+     "documentDate": {
+      "value": "2026-08-24",
+      "state": "found"
+     },
+     "effectiveDate": {
+      "value": "",
+      "state": "missing"
+     },
+     "endDate": {
+      "value": "",
+      "state": "missing"
+     },
+     "currency": {
+      "value": "",
+      "state": "missing"
+     },
+     "revision": {
+      "value": "",
+      "state": "missing"
+     }
+    }
+   }
+  },
+  {
+   "case": "E1",
+   "file": "edge/PI-401.pdf",
+   "run": 1,
+   "seconds": 5.0,
+   "wrong": [],
+   "answer": {
+    "docType": "price_list",
+    "containsPrices": true,
+    "fields": {
+     "supplier": {
+      "value": "Halden Upholstery Supplies",
+      "state": "found"
+     },
+     "stockNumber": {
+      "value": "",
+      "state": "missing"
+     },
+     "documentDate": {
+      "value": "2026-12-07",
+      "state": "found"
+     },
+     "effectiveDate": {
+      "value": "2027-01-01",
+      "state": "found"
+     },
+     "endDate": {
+      "value": "2027-12-31",
+      "state": "found"
+     },
+     "currency": {
+      "value": "GBP",
+      "state": "found"
+     },
+     "revision": {
+      "value": "",
+      "state": "missing"
+     }
+    }
+   }
+  },
+  {
+   "case": "E2",
+   "file": "edge/AD-402.pdf",
+   "run": 1,
+   "seconds": 6.0,
+   "wrong": [],
+   "answer": {
+    "docType": "contract",
+    "containsPrices": false,
+    "fields": {
+     "supplier": {
+      "value": "Norvane Castors",
+      "state": "found"
+     },
+     "stockNumber": {
+      "value": "",
+      "state": "missing"
+     },
+     "documentDate": {
+      "value": "2027-02-22",
+      "state": "found"
+     },
+     "effectiveDate": {
+      "value": "",
+      "state": "unclear"
+     },
+     "endDate": {
+      "value": "2029-06-30",
+      "state": "found"
+     },
+     "currency": {
+      "value": "",
+      "state": "missing"
+     },
+     "revision": {
+      "value": "",
+      "state": "missing"
+     }
+    }
+   }
+  }
+ ]
+}
