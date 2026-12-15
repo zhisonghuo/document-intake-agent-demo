@@ -22,7 +22,7 @@ def connector(api: str, operation: str, parameters: dict, after: dict | None = N
 
 
 def definition(trigger: dict, actions: dict) -> str:
-    used = {a["inputs"]["host"]["connectionName"] for a in actions.values() if a["type"] == "OpenApiConnection"}
+    used = {a["inputs"]["host"]["connectionName"] for a in actions.values() if a["type"].startswith("OpenApiConnection")}
     return json.dumps({"schemaVersion": "1.0.0.0", "properties": {
         "connectionReferences": {api: {"runtimeSource": "embedded", "connection": {"connectionReferenceLogicalName": REFERENCES[api]}, "api": {"name": api}} for api in sorted(used)},
         "definition": {"$schema": "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#", "contentVersion": "1.0.0.0",
@@ -78,11 +78,19 @@ class TemporaryFlow:
             for action in page["value"]:
                 step = action["properties"]
                 link = (step.get("outputsLink") or {}).get("uri")
-                outputs = requests.get(link, timeout=60).json() if link else {}
+                outputs = read_outputs(requests.get(link, timeout=60)) if link else {}
                 steps[action["name"]] = {"status": step["status"], "seconds": _seconds(step), "outputs": outputs}
             if not page.get("nextLink"):
                 return steps
             page = self.http.get(page["nextLink"], timeout=60).json()
+
+
+def read_outputs(reply: requests.Response) -> dict:
+    """A failed action can leave plain text instead of JSON."""
+    try:
+        return reply.json()
+    except requests.JSONDecodeError:
+        return {"text": reply.text}
 
 
 def _seconds(step: dict) -> float:

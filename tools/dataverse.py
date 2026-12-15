@@ -8,6 +8,7 @@ from __future__ import annotations
 import os
 import shutil
 import subprocess
+import time
 from urllib.parse import quote
 
 import requests
@@ -50,11 +51,15 @@ class Dataverse:
         for left in reversed(range(tries)):
             try:
                 reply = self.http.request(method, self.base + path, json=body, headers=headers, timeout=180 if method == "POST" else 75)
-                break
             except (requests.Timeout, requests.ConnectionError):
                 if not left:
                     raise
-        if not reply.ok:
+                continue
+            if reply.status_code < 500 or not left:
+                break
+            time.sleep(5)
+        gone = method == "DELETE" and reply.status_code == 404 and left < tries - 1  # an earlier try did delete it
+        if not reply.ok and not gone:
             raise RuntimeError(f"{method} {path.split('?')[0]} -> {reply.status_code}: {reply.text[:600]}")
         return reply.json() if reply.content else {"_entity": reply.headers.get("OData-EntityId", "")}
 

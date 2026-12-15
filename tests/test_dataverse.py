@@ -47,3 +47,43 @@ def test_creating_is_never_repeated():
     with pytest.raises(requests.ReadTimeout):
         dv.call("POST", "workflows", {"name": "x"})
     assert dv.http.calls == 1
+
+
+class ScriptedHttp:
+    """Answers with the given status codes, one per call."""
+
+    def __init__(self, *codes):
+        self.codes, self.calls = list(codes), 0
+
+    def request(self, method, url, **_):
+        self.calls += 1
+        reply = requests.Response()
+        reply.status_code, reply._content = self.codes.pop(0), b""
+        return reply
+
+
+def scripted(monkeypatch, *codes):
+    monkeypatch.setattr("tools.dataverse.time.sleep", lambda _: None)
+    dv = client(0)
+    dv.http = ScriptedHttp(*codes)
+    return dv
+
+
+def test_a_repeatable_call_is_repeated_after_a_server_error(monkeypatch):
+    dv = scripted(monkeypatch, 500, 204)
+    dv.call("DELETE", "workflows(1)")
+    assert dv.http.calls == 2
+
+
+def test_gone_after_a_failed_delete_counts_as_deleted(monkeypatch):
+    dv = scripted(monkeypatch, 500, 404)
+    dv.call("DELETE", "workflows(1)")
+    assert dv.http.calls == 2
+
+
+@pytest.mark.parametrize("method, code", [("POST", 500), ("PATCH", 400), ("DELETE", 404)])
+def test_other_errors_are_raised_at_once(monkeypatch, method, code):
+    dv = scripted(monkeypatch, code)
+    with pytest.raises(RuntimeError, match=str(code)):
+        dv.call(method, "workflows(1)")
+    assert dv.http.calls == 1
