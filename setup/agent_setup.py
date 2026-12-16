@@ -59,6 +59,13 @@ def wait_until(dv: Dataverse, what: str, ready, seconds: int = 300) -> dict:
     raise SystemExit(f"{what}: not finished after {seconds} s: {(bot.get('synchronizationstatus') or '')[:600]}")
 
 
+def publish(dv: Dataverse) -> dict:
+    """Changes reach people in Teams only after this."""
+    bot = find(dv)
+    dv.call("POST", f"bots({bot['botid']})/Microsoft.Dynamics.CRM.PvaPublish", {})
+    return wait_until(dv, "publish", lambda b: b.get("publishedon") and b["publishedon"] != bot.get("publishedon"))
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--verify", action="store_true")
@@ -82,9 +89,7 @@ def main() -> int:
         if not provisioned(bot):
             dv.call("POST", f"bots({bot['botid']})/Microsoft.Dynamics.CRM.PvaProvision", {})
             wait_until(dv, "provision", provisioned)
-        before = bot.get("publishedon")
-        dv.call("POST", f"bots({bot['botid']})/Microsoft.Dynamics.CRM.PvaPublish", {})
-        bot = wait_until(dv, "publish", lambda b: b.get("publishedon") and b["publishedon"] != before)
+        bot = publish(dv)
     if not bot:
         print("agent not found")
         return 1

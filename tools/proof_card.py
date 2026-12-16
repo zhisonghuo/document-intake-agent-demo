@@ -1,6 +1,6 @@
 """Proof: a flow can send a card in Teams as the agent, and wait for the answer.
 
-Usage: python tools/proof_card.py [--minutes 10] [--to UPLOADER_UPN] [--if-missing Fail|Succeed]
+Usage: python tools/proof_card.py [--minutes 10] [--to UPLOADER_UPN] [--if-missing Fail|Succeed] [--stay 3]
 The flow is temporary. The card stays in the person's chat with the agent.
 """
 from __future__ import annotations
@@ -44,13 +44,16 @@ def main() -> int:
     parser.add_argument("--minutes", type=int, default=10)
     parser.add_argument("--to", default="UPLOADER_UPN", choices=["UPLOADER_UPN", "REVIEWER_UPN"])
     parser.add_argument("--if-missing", default="Fail", choices=["Fail", "Succeed"])
+    parser.add_argument("--stay", type=int, default=0, help="minutes the flow keeps running after the wait, to test a late answer")
     args = parser.parse_args()
     dv = Dataverse()
     actions = {"Ask": ask(dv.settings[args.to], CARD, args.minutes, args.if_missing),
                "Next": {"type": "Compose", "runAfter": {"Ask": ["Succeeded", "Failed", "TimedOut"]}, "inputs": "@outputs('Ask')"}}
+    if args.stay:
+        actions["Stay"] = {"type": "Wait", "runAfter": {"Next": ["Succeeded"]}, "inputs": {"interval": {"count": args.stay, "unit": "Minute"}}}
     with TemporaryFlow(dv, "TEMP - Proof card", BUTTON, actions) as temporary:
         print(f"card on its way, waiting up to {args.minutes} min", flush=True)
-        step = temporary.run(timeout=args.minutes * 60 + 180)["Ask"]
+        step = temporary.run(timeout=(args.minutes + args.stay) * 60 + 180)["Ask"]
     outputs = step["outputs"]
     print(f"{step['status']} after {step['seconds']:.0f} s, code {outputs.get('statusCode')}")
     print(json.dumps(outputs.get("body", outputs), ensure_ascii=False, indent=1)[:2500])
