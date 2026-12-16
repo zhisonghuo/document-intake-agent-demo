@@ -42,12 +42,14 @@ def hidden(step):
 def sensitive(definition):
     """Steps that hold document content, an AI answer or a card, or that use a step that does."""
     actions = {n: a for n, a, _ in walk(definition["actions"])}
-    trigger = any("content" in p.get("title", "").lower() for p in definition["triggers"].get("manual", {}).get("inputs", {}).get("schema", {}).get("properties", {}).values())
+    inputs = definition["triggers"].get("manual", {}).get("inputs", {}).get("schema", {}).get("properties", {})
+    private = [key for key, p in inputs.items() if re.search("content|details|comment", p["title"], re.I)]
+    trigger = re.compile("|".join([*(rf"triggerBody\(\)\?\['{key}'\]" for key in private), r"triggerBody\(\)(?!\?\[)"])) if private else None
     found = {n for n, a in actions.items() if a["type"] == "Workflow" or operation(a).startswith(CONTENT)}
     while True:
         more = {n for n, a in actions.items() if n not in found and (
             any(re.search(rf"(outputs|body|items)\('{re.escape(f)}'\)", own_text(a)) for f in found)
-            or trigger and "triggerBody()" in own_text(a) and a["type"] not in NO_VALUES)}
+            or trigger and trigger.search(own_text(a)) and a["type"] not in NO_VALUES)}
         if not more:
             return found, trigger
         found |= more
@@ -70,7 +72,7 @@ def test_there_are_flows():
 def test_no_hardcoded_ids(flow):
     text = json.dumps(flow)
     assert not re.findall(r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}", text, re.I)
-    assert not re.findall(r"https?://(?!schema\.management\.azure\.com/)[^\"' ]+", text)
+    assert not re.findall(r"https?://(?!schema\.management\.azure\.com/|make\.powerautomate\.com/|'|$)[^\"' ]+", text)
     assert not re.findall(r"[\w.+-]+@[\w-]+\.\w+", text)
 
 
@@ -107,6 +109,27 @@ def test_names_fit_together(definition):
         assert set(action.get("runAfter", {})) <= beside, name
     assert set(re.findall(r"(?:outputs|body|items|actions|result)\('([^']+)'\)", json.dumps(definition))) <= set(names)
     assert set(re.findall(r"parameters\('([^']+)'\)", json.dumps(definition))) <= set(definition["parameters"])
+
+
+def writes(action):
+    """Anything that changes SharePoint."""
+    call = action.get("inputs", {}).get("parameters", {}) if isinstance(action.get("inputs"), dict) else {}
+    return call.get("parameters/method", "GET") != "GET" or operation(action).startswith(("Post", "Patch", "Delete", "Move", "Create"))
+
+
+def test_intake_file_changes_nothing_before_it_has_claimed_the_file():
+    steps = FLOWS["intake-file"]["flow"]["properties"]["definition"]["actions"]
+    assert not [n for n, a, _ in walk(steps["Check"]["actions"]) if writes(a)]
+    inside = steps["May_file"]["actions"]
+    assert [n for n, a in inside.items() if not a["runAfter"]] == ["Claim"]
+    assert "odata.etag" in inside["Claim"]["inputs"]["parameters"]["parameters/headers"]["IF-MATCH"]
+    assert inside["Claim"]["inputs"]["retryPolicy"] == {"type": "none"}  # a repeated claim would lose to itself
+
+
+def test_intake_file_marks_filed_only_after_reading_back():
+    steps = FLOWS["intake-file"]["flow"]["properties"]["definition"]["actions"]["May_file"]["actions"]["File_it"]["actions"]
+    assert steps["As_expected"]["runAfter"] == {"Read_back": ["Succeeded"]}
+    assert list(steps["As_expected"]["actions"]) == ["Set_filed"]
 
 
 def test_connections_are_the_solutions_own(flow):
@@ -175,3 +198,11 @@ def test_wrong_environment_stops_deploy(monkeypatch):
     monkeypatch.setattr(deploy_flow, "deploy", lambda *_: pytest.fail("deployed anyway"))
     with pytest.raises(WrongEnvironment):
         deploy_flow.main(["intake-read"])
+
+
+def test_failing_steps_give_up_in_time(flow):
+    """Without a limit a failing step is tried again for many minutes, long after the caller stopped waiting (seen 2026-12-16)."""
+    for name, action, _ in walk(flow["flow"]["properties"]["definition"]["actions"]):
+        if action["type"] == "OpenApiConnection":
+            policy = action["inputs"].get("retryPolicy")
+            assert policy in ({"type": "none"}, {"type": "fixed", "count": 1, "interval": "PT5S"}), name

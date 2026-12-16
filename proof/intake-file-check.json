@@ -1,0 +1,463 @@
+{
+ "when": "2026-12-16T14:55",
+ "answers": {
+  "breaks": {
+   "outcome": "failed",
+   "library": "",
+   "fileUrl": "",
+   "message": "Breaks.pdf could not be filed."
+  },
+  "by_owner": {
+   "outcome": "filed",
+   "library": "Contracts",
+   "fileUrl": "{SITE_URL}/Contracts/Owner.pdf",
+   "message": "Owner.pdf is filed in Contracts."
+  },
+  "no_currency": {
+   "outcome": "blocked",
+   "library": "",
+   "fileUrl": "",
+   "message": "Not filed yet. Still needed: Price list: currency."
+  },
+  "no_such_date": {
+   "outcome": "blocked",
+   "library": "",
+   "fileUrl": "",
+   "message": "Not filed yet. Use real dates written as YYYY-MM-DD, and one of these currencies: USD, EUR, GBP, SGD, AUD."
+  },
+  "no_such_file": {
+   "outcome": "failed",
+   "library": "",
+   "fileUrl": "",
+   "message": "This document could not be checked."
+  },
+  "odd_name": {
+   "outcome": "filed",
+   "library": "Technical sheets",
+   "fileUrl": "{SITE_URL}/TechnicalSheets/Ol%27%C3%A9%20%26%20S%C3%B6ns%20%231.pdf",
+   "message": "Ol'é & Söns #1.pdf is filed in Technical sheets."
+  },
+  "pretends": {
+   "outcome": "blocked",
+   "library": "",
+   "fileUrl": "",
+   "message": "Only the person who uploaded this document or the owner can file it, and only while it waits for an answer."
+  },
+  "price_list": {
+   "outcome": "filed",
+   "library": "Pricing",
+   "fileUrl": "{SITE_URL}/Pricing/PL-014.pdf",
+   "message": "PL-014.pdf is filed in Pricing."
+  },
+  "reviewer_accepts": {
+   "outcome": "filed",
+   "library": "Pricing",
+   "fileUrl": "{SITE_URL}/Pricing/Accepted.pdf",
+   "message": "Accepted.pdf is filed in Pricing."
+  },
+  "somebody_else": {
+   "outcome": "blocked",
+   "library": "",
+   "fileUrl": "",
+   "message": "Only the person who uploaded this document or the owner can file it, and only while it waits for an answer."
+  },
+  "taken_off": {
+   "outcome": "filed",
+   "library": "Pricing",
+   "fileUrl": "{SITE_URL}/Pricing/Taken%20off.pdf",
+   "message": "Taken off.pdf is filed in Pricing."
+  },
+  "twice_a": {
+   "outcome": "filed",
+   "library": "Technical sheets",
+   "fileUrl": "{SITE_URL}/TechnicalSheets/TS-201.pdf",
+   "message": "TS-201.pdf is filed in Technical sheets."
+  },
+  "twice_b": {
+   "outcome": "already_filed",
+   "library": "",
+   "fileUrl": "",
+   "message": "Somebody else is filing this document right now."
+  },
+  "uploader_accepts": {
+   "outcome": "blocked",
+   "library": "",
+   "fileUrl": "",
+   "message": "Not filed yet. Still needed: Price list: currency."
+  },
+  "wrong_order": {
+   "outcome": "blocked",
+   "library": "",
+   "fileUrl": "",
+   "message": "Not filed yet. Still needed: Contract: end date is after effective date."
+  },
+  "filed_before": {
+   "outcome": "already_filed",
+   "library": "",
+   "fileUrl": "",
+   "message": "This document is already filed in Pricing."
+  },
+  "owner_finishes": {
+   "outcome": "filed",
+   "library": "Technical sheets",
+   "fileUrl": "{SITE_URL}/TechnicalSheets/Moved.pdf",
+   "message": "Moved.pdf is filed in Technical sheets."
+  },
+  "owner_repairs": {
+   "outcome": "filed",
+   "library": "Technical sheets",
+   "fileUrl": "{SITE_URL}/TechnicalSheets/Breaks.pdf",
+   "message": "Breaks.pdf is filed in Technical sheets."
+  },
+  "same_name": {
+   "outcome": "filed",
+   "library": "Technical sheets",
+   "fileUrl": "{SITE_URL}/TechnicalSheets/TS-201%20%282026-12-16%2006.53%29.pdf",
+   "message": "TS-201.pdf is filed in Technical sheets as TS-201 (2026-12-16 06.53).pdf, because that name was taken."
+  },
+  "same_odd_name": {
+   "outcome": "filed",
+   "library": "Technical sheets",
+   "fileUrl": "{SITE_URL}/TechnicalSheets/Ol%27%C3%A9%20%26%20S%C3%B6ns%20%231%20%282026-12-16%2006.53%29.pdf",
+   "message": "Ol'é & Söns #1.pdf is filed in Technical sheets as Ol'é & Söns #1 (2026-12-16 06.53).pdf, because that name was taken."
+  }
+ },
+ "checks": [
+  {
+   "ok": true,
+   "check": "answers"
+  },
+  {
+   "ok": true,
+   "check": "two approvals at once: one files, the other is told"
+  },
+  {
+   "ok": true,
+   "check": "price list: filed in Pricing as PL-014.pdf"
+  },
+  {
+   "ok": true,
+   "check": "price list: the library's own permissions"
+  },
+  {
+   "ok": true,
+   "check": "price list: type and confidentiality"
+  },
+  {
+   "ok": true,
+   "check": "price list: all details"
+  },
+  {
+   "ok": true,
+   "check": "price list: the uploader cannot open it"
+  },
+  {
+   "ok": true,
+   "check": "price list: a pricing group member can open it"
+  },
+  {
+   "ok": true,
+   "check": "price list: one Filed row in the log"
+  },
+  {
+   "ok": true,
+   "check": "price list: the log names the person and the comment"
+  },
+  {
+   "ok": true,
+   "check": "twice at once: filed in Technical sheets as TS-201.pdf"
+  },
+  {
+   "ok": true,
+   "check": "twice at once: the library's own permissions"
+  },
+  {
+   "ok": true,
+   "check": "twice at once: type and confidentiality"
+  },
+  {
+   "ok": true,
+   "check": "twice at once: all details"
+  },
+  {
+   "ok": true,
+   "check": "twice at once: the uploader can open it"
+  },
+  {
+   "ok": true,
+   "check": "twice at once: a pricing group member can open it"
+  },
+  {
+   "ok": true,
+   "check": "twice at once: one Filed row in the log"
+  },
+  {
+   "ok": true,
+   "check": "odd name: filed in Technical sheets as Ol'é & Söns #1.pdf"
+  },
+  {
+   "ok": true,
+   "check": "odd name: the library's own permissions"
+  },
+  {
+   "ok": true,
+   "check": "odd name: type and confidentiality"
+  },
+  {
+   "ok": true,
+   "check": "odd name: all details"
+  },
+  {
+   "ok": true,
+   "check": "odd name: the uploader can open it"
+  },
+  {
+   "ok": true,
+   "check": "odd name: a pricing group member can open it"
+  },
+  {
+   "ok": true,
+   "check": "odd name: one Filed row in the log"
+  },
+  {
+   "ok": true,
+   "check": "prices taken off: filed in Pricing as Taken off.pdf"
+  },
+  {
+   "ok": true,
+   "check": "prices taken off: the library's own permissions"
+  },
+  {
+   "ok": true,
+   "check": "prices taken off: type and confidentiality"
+  },
+  {
+   "ok": true,
+   "check": "prices taken off: all details"
+  },
+  {
+   "ok": true,
+   "check": "prices taken off: the uploader cannot open it"
+  },
+  {
+   "ok": true,
+   "check": "prices taken off: a pricing group member can open it"
+  },
+  {
+   "ok": true,
+   "check": "prices taken off: one Filed row in the log"
+  },
+  {
+   "ok": true,
+   "check": "by the owner: filed in Contracts as Owner.pdf"
+  },
+  {
+   "ok": true,
+   "check": "by the owner: the library's own permissions"
+  },
+  {
+   "ok": true,
+   "check": "by the owner: type and confidentiality"
+  },
+  {
+   "ok": true,
+   "check": "by the owner: all details"
+  },
+  {
+   "ok": true,
+   "check": "by the owner: the uploader can open it"
+  },
+  {
+   "ok": true,
+   "check": "by the owner: a pricing group member can open it"
+  },
+  {
+   "ok": true,
+   "check": "by the owner: one Filed row in the log"
+  },
+  {
+   "ok": true,
+   "check": "accepted by the reviewer: filed in Pricing as Accepted.pdf"
+  },
+  {
+   "ok": true,
+   "check": "accepted by the reviewer: the library's own permissions"
+  },
+  {
+   "ok": true,
+   "check": "accepted by the reviewer: type and confidentiality"
+  },
+  {
+   "ok": true,
+   "check": "accepted by the reviewer: all details"
+  },
+  {
+   "ok": true,
+   "check": "accepted by the reviewer: the uploader cannot open it"
+  },
+  {
+   "ok": true,
+   "check": "accepted by the reviewer: a pricing group member can open it"
+  },
+  {
+   "ok": true,
+   "check": "accepted by the reviewer: one Filed row in the log"
+  },
+  {
+   "ok": true,
+   "check": "no currency: still locked in Intake, nothing written"
+  },
+  {
+   "ok": true,
+   "check": "of somebody else: still locked in Intake, nothing written"
+  },
+  {
+   "ok": true,
+   "check": "pretends to be owner: still locked in Intake, nothing written"
+  },
+  {
+   "ok": true,
+   "check": "ends before it starts: still locked in Intake, nothing written"
+  },
+  {
+   "ok": true,
+   "check": "date that doesn't exist: still locked in Intake, nothing written"
+  },
+  {
+   "ok": true,
+   "check": "accepted by the uploader: still locked in Intake, nothing written"
+  },
+  {
+   "ok": true,
+   "check": "breaks halfway: Failed, still locked, logged"
+  },
+  {
+   "ok": true,
+   "check": "odd name: the link leads to the file"
+  },
+  {
+   "ok": true,
+   "check": "answers, second round"
+  },
+  {
+   "ok": true,
+   "check": "same name: the new file has the date in its name, the first one keeps its name"
+  },
+  {
+   "ok": true,
+   "check": "same name: filed in Technical sheets as TS-201 (2026-12-16 06.53).pdf"
+  },
+  {
+   "ok": true,
+   "check": "same name: the library's own permissions"
+  },
+  {
+   "ok": true,
+   "check": "same name: type and confidentiality"
+  },
+  {
+   "ok": true,
+   "check": "same name: all details"
+  },
+  {
+   "ok": true,
+   "check": "same name: the uploader can open it"
+  },
+  {
+   "ok": true,
+   "check": "same name: a pricing group member can open it"
+  },
+  {
+   "ok": true,
+   "check": "same name: one Filed row in the log"
+  },
+  {
+   "ok": true,
+   "check": "same odd name: the new file has the date in its name, the first one keeps its name"
+  },
+  {
+   "ok": true,
+   "check": "same odd name: filed in Technical sheets as Ol'é & Söns #1 (2026-12-16 06.53).pdf"
+  },
+  {
+   "ok": true,
+   "check": "same odd name: the library's own permissions"
+  },
+  {
+   "ok": true,
+   "check": "same odd name: type and confidentiality"
+  },
+  {
+   "ok": true,
+   "check": "same odd name: all details"
+  },
+  {
+   "ok": true,
+   "check": "same odd name: the uploader can open it"
+  },
+  {
+   "ok": true,
+   "check": "same odd name: a pricing group member can open it"
+  },
+  {
+   "ok": true,
+   "check": "same odd name: one Filed row in the log"
+  },
+  {
+   "ok": true,
+   "check": "failed after the move: filed in Technical sheets as Moved.pdf"
+  },
+  {
+   "ok": true,
+   "check": "failed after the move: the library's own permissions"
+  },
+  {
+   "ok": true,
+   "check": "failed after the move: type and confidentiality"
+  },
+  {
+   "ok": true,
+   "check": "failed after the move: all details"
+  },
+  {
+   "ok": true,
+   "check": "failed after the move: the uploader can open it"
+  },
+  {
+   "ok": true,
+   "check": "failed after the move: a pricing group member can open it"
+  },
+  {
+   "ok": true,
+   "check": "failed after the move: one Filed row in the log"
+  },
+  {
+   "ok": true,
+   "check": "breaks halfway: filed in Technical sheets as Breaks.pdf"
+  },
+  {
+   "ok": true,
+   "check": "breaks halfway: the library's own permissions"
+  },
+  {
+   "ok": true,
+   "check": "breaks halfway: type and confidentiality"
+  },
+  {
+   "ok": true,
+   "check": "breaks halfway: all details"
+  },
+  {
+   "ok": true,
+   "check": "breaks halfway: the uploader can open it"
+  },
+  {
+   "ok": true,
+   "check": "breaks halfway: a pricing group member can open it"
+  },
+  {
+   "ok": true,
+   "check": "breaks halfway: one Filed row in the log"
+  }
+ ]
+}

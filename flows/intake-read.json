@@ -120,7 +120,8 @@
                 "inputs": {
                   "host": {"apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline", "connectionName": "shared_sharepointonline", "operationId": "GetItems"},
                   "parameters": {"dataset": "@parameters('Document intake - site address (zhisong_DISiteUrl)')", "table": "Suppliers", "$top": 5000},
-                  "authentication": "@parameters('$authentication')"
+                  "authentication": "@parameters('$authentication')",
+                  "retryPolicy": {"type": "fixed", "count": 1, "interval": "PT5S"}
                 }
               },
               "Requirements": {
@@ -129,7 +130,8 @@
                 "inputs": {
                   "host": {"apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline", "connectionName": "shared_sharepointonline", "operationId": "GetItems"},
                   "parameters": {"dataset": "@parameters('Document intake - site address (zhisong_DISiteUrl)')", "table": "Document requirements", "$filter": "ReqActive eq 1 and ReqMandatory eq 1", "$orderby": "ID asc", "$top": 5000},
-                  "authentication": "@parameters('$authentication')"
+                  "authentication": "@parameters('$authentication')",
+                  "retryPolicy": {"type": "fixed", "count": 1, "interval": "PT5S"}
                 }
               },
               "Answer": {
