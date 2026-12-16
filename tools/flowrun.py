@@ -50,7 +50,10 @@ class TemporaryFlow:
         return self
 
     def __exit__(self, *_) -> None:
-        self.dv.call("PATCH", f"workflows({self.id})", {"statecode": 0, "statuscode": 1})
+        try:
+            self.dv.call("PATCH", f"workflows({self.id})", {"statecode": 0, "statuscode": 1})
+        except Exception:  # a flow that couldn't be switched on can't always be switched off either
+            pass
         self.dv.call("DELETE", f"workflows({self.id})")
 
     def _get(self, path: str) -> dict:
@@ -59,7 +62,7 @@ class TemporaryFlow:
         return reply.json()
 
     def run(self, timeout: int = 600) -> dict[str, dict]:
-        """Start the flow (it takes no input), wait for the end, and return every action's status, seconds and outputs."""
+        """Start the flow (it takes no input), wait for the end, and return every action's status, seconds, outputs and error."""
         for wait in (5, 10, 20, 0):  # a new flow needs a moment before it can be started
             reply = self.http.post(f"{self.base}/triggers/manual/run", params={"api-version": "2016-11-01"}, json={}, timeout=60)
             if reply.ok:
@@ -79,7 +82,7 @@ class TemporaryFlow:
                 step = action["properties"]
                 link = (step.get("outputsLink") or {}).get("uri")
                 outputs = read_outputs(requests.get(link, timeout=60)) if link else {}
-                steps[action["name"]] = {"status": step["status"], "seconds": _seconds(step), "outputs": outputs}
+                steps[action["name"]] = {"status": step["status"], "seconds": _seconds(step), "outputs": outputs, "error": (step.get("error") or {}).get("message", "")}
             if not page.get("nextLink"):
                 return steps
             page = self.http.get(page["nextLink"], timeout=60).json()

@@ -1,0 +1,147 @@
+{
+  "$schema": "http://adaptivecards.io/schemas/adaptive-card.json",
+  "type": "AdaptiveCard",
+  "version": "1.5",
+  "actions": [
+    {
+      "type": "Action.Submit",
+      "id": "approve",
+      "title": "Approve and file",
+      "style": "positive",
+      "data": {
+        "action": "approve"
+      }
+    },
+    {
+      "type": "Action.Submit",
+      "id": "leave",
+      "title": "Leave in intake",
+      "associatedInputs": "none",
+      "data": {
+        "action": "leave"
+      }
+    },
+    {
+      "type": "Action.Submit",
+      "id": "contract",
+      "title": "It's a contract",
+      "associatedInputs": "none",
+      "data": {
+        "action": "changeType",
+        "docType": "contract"
+      }
+    },
+    {
+      "type": "Action.Submit",
+      "id": "price_list",
+      "title": "It's a price list",
+      "associatedInputs": "none",
+      "data": {
+        "action": "changeType",
+        "docType": "price_list"
+      }
+    }
+  ],
+  "body": [
+    {
+      "type": "TextBlock",
+      "text": "Sample (1) & more.pdf",
+      "wrap": true,
+      "weight": "Bolder",
+      "size": "Medium"
+    },
+    {
+      "type": "TextBlock",
+      "text": "Uploaded {{DATE(2026-12-16T06:33:00Z, SHORT)}} {{TIME(2026-12-16T06:33:00Z)}}",
+      "wrap": true,
+      "isSubtle": true,
+      "spacing": "None"
+    },
+    {
+      "type": "ActionSet",
+      "actions": [
+        {
+          "type": "Action.OpenUrl",
+          "title": "Open document",
+          "url": "https://example.invalid/Intake/Sample.pdf"
+        }
+      ]
+    },
+    {
+      "type": "TextBlock",
+      "text": "I think this is a **technical sheet**. It will go to **Technical sheets**.",
+      "wrap": true
+    },
+    {
+      "type": "Container",
+      "items": [
+        {
+          "type": "Input.ChoiceSet",
+          "id": "supplier",
+          "label": "Supplier",
+          "value": "1",
+          "isRequired": true,
+          "errorMessage": "Choose the supplier",
+          "style": "compact",
+          "placeholder": "Choose the supplier",
+          "choices": [
+            {
+              "title": "Brightwell Fixings",
+              "value": "1"
+            },
+            {
+              "title": "Corran Timber Mills",
+              "value": "2"
+            }
+          ]
+        },
+        {
+          "type": "Input.Text",
+          "id": "stockNumber",
+          "label": "Stock number",
+          "value": "NC-7540",
+          "isRequired": true,
+          "errorMessage": "Enter the stock number",
+          "maxLength": 60
+        },
+        {
+          "type": "Input.Date",
+          "id": "documentDate",
+          "label": "Document date",
+          "value": "2026-09-14",
+          "isRequired": false,
+          "errorMessage": "Enter the document date"
+        },
+        {
+          "type": "Input.Text",
+          "id": "revision",
+          "label": "Revision",
+          "value": "C",
+          "isRequired": true,
+          "errorMessage": "Enter the revision",
+          "maxLength": 60
+        }
+      ]
+    },
+    {
+      "type": "TextBlock",
+      "text": "Contains prices: goes to Pricing (confidential)",
+      "wrap": true,
+      "isVisible": false,
+      "weight": "Bolder"
+    },
+    {
+      "type": "Input.Toggle",
+      "id": "pricesTick",
+      "title": "This document contains prices",
+      "value": "false",
+      "isVisible": true
+    },
+    {
+      "type": "TextBlock",
+      "text": "Please answer by {{DATE(2026-12-19T06:33:00Z, SHORT)}} {{TIME(2026-12-19T06:33:00Z)}}.",
+      "wrap": true,
+      "isSubtle": true
+    }
+  ]
+}

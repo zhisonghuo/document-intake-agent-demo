@@ -560,7 +560,7 @@
                       "DIEnd": "@if(empty(outputs('Details')?['endDate']), null, concat(outputs('Details')?['endDate'], 'T00:00:00Z'))",
                       "DICurrency": "@if(empty(outputs('Details')?['currency']), null, outputs('Details')?['currency'])",
                       "DIRevision": "@if(empty(outputs('Details')?['revision']), null, outputs('Details')?['revision'])",
-                      "DIConfidential": "@if(outputs('Target')?['prices'], 'Confidential', 'Internal')"
+                      "DIConfidential": "@if(equals(outputs('Library')?['name'], 'Pricing'), 'Confidential', 'Internal')"
                     },
                     "runtimeConfiguration": {
                       "secureData": {

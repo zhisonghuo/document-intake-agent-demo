@@ -8,7 +8,7 @@ from tools import deploy_flow
 from tools.dataverse import WrongEnvironment
 
 FILES = sorted(deploy_flow.FOLDER.glob("*.json"))
-FLOWS = {f.stem: json.loads(f.read_text(encoding="utf-8")) for f in FILES}
+FLOWS = {f.stem: deploy_flow.load(f.stem) for f in FILES}
 CONTENT = ("GetFileContent", "aibuilderpredict", "PostCardAndWaitForResponse")
 CANNOT_HIDE = ("InitializeVariable", "SetVariable", "AppendToArrayVariable", "AppendToStringVariable")
 NO_VALUES = ("If", "Scope", "Switch", "Foreach", "Until")  # these show no values of their own in the run history
@@ -72,7 +72,7 @@ def test_there_are_flows():
 def test_no_hardcoded_ids(flow):
     text = json.dumps(flow)
     assert not re.findall(r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}", text, re.I)
-    assert not re.findall(r"https?://(?!schema\.management\.azure\.com/|make\.powerautomate\.com/|'|$)[^\"' ]+", text)
+    assert not re.findall(r"https?://(?!schema\.management\.azure\.com/|adaptivecards\.io/schemas/|make\.powerautomate\.com/|'|$)[^\"' ]+", text)
     assert not re.findall(r"[\w.+-]+@[\w-]+\.\w+", text)
 
 
@@ -132,6 +132,62 @@ def test_intake_file_marks_filed_only_after_reading_back():
     assert list(steps["As_expected"]["actions"]) == ["Set_filed"]
 
 
+def test_a_new_document_is_locked_before_anything_else():
+    steps = FLOWS["intake-new-document"]["flow"]["properties"]["definition"]["actions"]["Process"]["actions"]
+    changes = [n for n, a in steps.items() if writes(a)]
+    assert changes[0] == "Lock" and steps["Lock"]["runAfter"] == {}
+
+    def before(name):
+        return {name}.union(*(before(n) for n in steps[name]["runAfter"])) if steps[name]["runAfter"] else {name}
+    assert {"Lock", "Let_owners_in", "Let_uploader_read"} <= before("Content")
+
+
+def test_everything_in_pricing_is_marked_confidential():
+    """Also a price list in which the AI found no prices."""
+    columns = next(a for n, a, _ in walk(FLOWS["intake-file"]["flow"]["properties"]["definition"]["actions"]) if n == "Columns")
+    assert "'Pricing'), 'Confidential', 'Internal')" in json.dumps(columns)
+
+
+def test_only_a_clear_false_means_no_prices():
+    """Teams sends a ticked box as "True" and an untouched one as "false". Any other answer must count as prices."""
+    actions = {n: a for n, a, _ in walk(FLOWS["intake-new-document"]["flow"]["properties"]["definition"]["actions"])}
+    rule = actions["Says_it_has_prices"]["inputs"]
+    assert rule.startswith("@and(not(contains(createArray('', 'false'), toLower(string(coalesce(")
+    others = {n: a for n, a in actions.items() if n != "Says_it_has_prices" and not n.startswith("All_") and n != "Card"}
+    assert not [n for n, a in others.items() if not {"actions", "cases"} & set(a) and "pricesTick" in json.dumps(a)]
+    assert "outputs('Says_it_has_prices')" in actions["File"]["inputs"]["body"]["text_2"]
+
+
+def test_a_failed_step_does_not_start_another_round():
+    """A Do until goes on after a failed step, so every round counts as the last one until a new card is asked for."""
+    process = FLOWS["intake-new-document"]["flow"]["properties"]["definition"]["actions"]["Process"]["actions"]
+    round_ = process["Until_answered"]["actions"]
+    first = next(n for n, a in round_.items() if not a["runAfter"])
+    assert [n for n, a in round_.items() if not a["runAfter"]] == [first]
+    assert round_[first]["inputs"] == {"name": "Finished", "value": True}
+    sets = {n: a["inputs"]["value"] for n, a, _ in walk(round_) if a["type"] == "SetVariable" and a["inputs"]["name"] == "Finished"}
+    assert list(sets.values()) == [True, False]
+
+
+def test_a_run_that_went_wrong_ends_as_failed():
+    wrong = FLOWS["intake-new-document"]["flow"]["properties"]["definition"]["actions"]["Something_went_wrong"]["actions"]
+    end = [a for a in wrong.values() if a["type"] == "Terminate"]
+    assert len(end) == 1 and end[0]["inputs"]["runStatus"] == "Failed"
+    assert set(end[0]["runAfter"]["Mail_both"]) == {"Succeeded", "Failed", "TimedOut"}
+
+
+def test_variables_only_get_fixed_values(definition):
+    """The run history always shows a variable's value."""
+    for name, action, _ in walk(definition["actions"]):
+        if action["type"] in CANNOT_HIDE:
+            assert "@" not in json.dumps(action["inputs"]), name
+
+
+def test_the_person_comes_from_the_answer_not_from_what_was_typed():
+    actions = {n: a for n, a, _ in walk(FLOWS["intake-new-document"]["flow"]["properties"]["definition"]["actions"])}
+    assert actions["File"]["inputs"]["body"]["text_4"] == "@toLower(coalesce(outputs('Ask')?['body']?['Responder']?['Email'], ''))"
+
+
 def test_connections_are_the_solutions_own(flow):
     for api, reference in flow["flow"]["properties"]["connectionReferences"].items():
         assert reference["connection"] == {"connectionReferenceLogicalName": deploy_flow.REFERENCES[api]}
@@ -173,9 +229,9 @@ def test_a_child_flow_that_is_not_deployed_stops_deploy(folder):
     assert dv.calls == []
 
 
-@pytest.mark.parametrize("demo, expected", [(False, "P3D"), (True, "PT3M")])
+@pytest.mark.parametrize("demo, expected", [(False, "PT4320M"), (True, "PT3M")])
 def test_card_timeout(folder, demo, expected):
-    folder("{{CARD_TIMEOUT}}")
+    folder("PT{{CARD_MINUTES}}M")
     dv = FakeDataverse()
     assert deploy_flow.deploy(dv, "demo", demo) == "new-id"
     method, path, body, solution = dv.calls[0]

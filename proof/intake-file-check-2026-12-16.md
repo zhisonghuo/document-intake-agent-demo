@@ -2,7 +2,7 @@
 
 Run with `python tools/check_file_flow.py`. Full results: `intake-file-check.json`. The files were real files in the Intake library, created by the test users and locked to them.
 
-**Last run: 84 of 84 checks right**, in 20 calls.
+**Last run: 91 of 91 checks right**, in 21 calls.
 
 | Case | Result |
 |---|---|
@@ -11,6 +11,7 @@ Run with `python tools/check_file_flow.py`. Full results: `intake-file-check.jso
 | Somebody else's file, or an uploader who claims to be the owner | Refused, file untouched. |
 | Two approvals at the same moment | One files it, the other is told. One *Filed* row. |
 | The uploader says "no prices" about a file marked Confidential | Filed in Pricing anyway. Only the owner can take the flag off, and that worked too. |
+| A price list for which nobody flagged prices | Filed in Pricing and marked Confidential. |
 | End date before the start, or 30 February | Refused, file untouched. |
 | The reviewer accepts a missing detail | Filed. An uploader who tries the same is refused. |
 | `Ol'é & Söns #1.pdf` | Filed, name intact, link right. |
@@ -23,6 +24,7 @@ Run with `python tools/check_file_flow.py`. Full results: `intake-file-check.jso
 - **Endless retries.** By default Power Automate keeps repeating a failing step for many minutes. One test file hung in *Filing* for over ten minutes, while the caller had given up after two. Every step now gets one repeat, in "Intake - Read" as well, and a test enforces it.
 - **A misleading file name.** SharePoint's own way of keeping both files turned `TS-201` into `TS-2011`, which looks like another product. The flow now puts the date in the name.
 - **A test that fooled itself.** SharePoint ignores a change of "Created by" without a change of "Modified by", and reports success. The first run therefore tested the wrong person. The test now reads the creator back.
+- **A wrong label in Pricing.** A price list for which nobody flagged prices was filed in Pricing but marked Internal. Found while testing the uploader's card. Everything in Pricing is now Confidential.
 
 ## What the run history stores
 

@@ -1,0 +1,177 @@
+{
+  "$schema": "http://adaptivecards.io/schemas/adaptive-card.json",
+  "type": "AdaptiveCard",
+  "version": "1.5",
+  "actions": [
+    {
+      "type": "Action.Submit",
+      "id": "approve",
+      "title": "Approve and file",
+      "style": "positive",
+      "data": {
+        "action": "approve"
+      }
+    },
+    {
+      "type": "Action.Submit",
+      "id": "leave",
+      "title": "Leave in intake",
+      "associatedInputs": "none",
+      "data": {
+        "action": "leave"
+      }
+    },
+    {
+      "type": "Action.Submit",
+      "id": "contract",
+      "title": "It's a contract",
+      "associatedInputs": "none",
+      "data": {
+        "action": "changeType",
+        "docType": "contract"
+      }
+    },
+    {
+      "type": "Action.Submit",
+      "id": "technical_sheet",
+      "title": "It's a technical sheet",
+      "associatedInputs": "none",
+      "data": {
+        "action": "changeType",
+        "docType": "technical_sheet"
+      }
+    }
+  ],
+  "body": [
+    {
+      "type": "TextBlock",
+      "text": "Sample (1) & more.pdf",
+      "wrap": true,
+      "weight": "Bolder",
+      "size": "Medium"
+    },
+    {
+      "type": "TextBlock",
+      "text": "Uploaded {{DATE(2026-12-16T06:33:00Z, SHORT)}} {{TIME(2026-12-16T06:33:00Z)}}",
+      "wrap": true,
+      "isSubtle": true,
+      "spacing": "None"
+    },
+    {
+      "type": "ActionSet",
+      "actions": [
+        {
+          "type": "Action.OpenUrl",
+          "title": "Open document",
+          "url": "https://example.invalid/Intake/Sample.pdf"
+        }
+      ]
+    },
+    {
+      "type": "TextBlock",
+      "text": "I think this is a **price list**. It will go to **Pricing** (confidential).",
+      "wrap": true
+    },
+    {
+      "type": "Container",
+      "items": [
+        {
+          "type": "Input.ChoiceSet",
+          "id": "supplier",
+          "label": "Supplier (please check, the document says: Brightwell (Fix)(http://example.invalid) & Sons)",
+          "value": "",
+          "isRequired": true,
+          "errorMessage": "Choose the supplier",
+          "style": "compact",
+          "placeholder": "Choose the supplier",
+          "choices": [
+            {
+              "title": "Brightwell Fixings",
+              "value": "1"
+            },
+            {
+              "title": "Corran Timber Mills",
+              "value": "2"
+            }
+          ]
+        },
+        {
+          "type": "Input.Date",
+          "id": "documentDate",
+          "label": "Document date",
+          "value": "2027-02-22",
+          "isRequired": false,
+          "errorMessage": "Enter the document date"
+        },
+        {
+          "type": "Input.Date",
+          "id": "effectiveDate",
+          "label": "Effective date",
+          "value": "2027-04-01",
+          "isRequired": true,
+          "errorMessage": "Enter the effective date"
+        },
+        {
+          "type": "Input.Date",
+          "id": "endDate",
+          "label": "End date (not found in the document)",
+          "value": "",
+          "isRequired": false,
+          "errorMessage": "Enter the end date"
+        },
+        {
+          "type": "Input.ChoiceSet",
+          "id": "currency",
+          "label": "Currency",
+          "value": "USD",
+          "isRequired": true,
+          "errorMessage": "Choose the currency",
+          "style": "compact",
+          "placeholder": "Choose the currency",
+          "choices": [
+            {
+              "title": "USD",
+              "value": "USD"
+            },
+            {
+              "title": "EUR",
+              "value": "EUR"
+            },
+            {
+              "title": "GBP",
+              "value": "GBP"
+            },
+            {
+              "title": "SGD",
+              "value": "SGD"
+            },
+            {
+              "title": "AUD",
+              "value": "AUD"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "TextBlock",
+      "text": "Contains prices: goes to Pricing (confidential)",
+      "wrap": true,
+      "isVisible": true,
+      "weight": "Bolder"
+    },
+    {
+      "type": "Input.Toggle",
+      "id": "pricesTick",
+      "title": "This document contains prices",
+      "value": "false",
+      "isVisible": false
+    },
+    {
+      "type": "TextBlock",
+      "text": "Please answer by {{DATE(2026-12-19T06:33:00Z, SHORT)}} {{TIME(2026-12-19T06:33:00Z)}}.",
+      "wrap": true,
+      "isSubtle": true
+    }
+  ]
+}

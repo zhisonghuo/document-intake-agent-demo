@@ -1,5 +1,5 @@
 {
- "when": "2026-12-16T14:55",
+ "when": "2026-12-16T16:59",
  "answers": {
   "breaks": {
    "outcome": "failed",
@@ -18,6 +18,12 @@
    "library": "",
    "fileUrl": "",
    "message": "Not filed yet. Still needed: Price list: currency."
+  },
+  "no_prices_seen": {
+   "outcome": "filed",
+   "library": "Pricing",
+   "fileUrl": "{SITE_URL}/Pricing/No%20prices%20seen.pdf",
+   "message": "No prices seen.pdf is filed in Pricing."
   },
   "no_such_date": {
    "outcome": "blocked",
@@ -112,14 +118,14 @@
   "same_name": {
    "outcome": "filed",
    "library": "Technical sheets",
-   "fileUrl": "{SITE_URL}/TechnicalSheets/TS-201%20%282026-12-16%2006.53%29.pdf",
-   "message": "TS-201.pdf is filed in Technical sheets as TS-201 (2026-12-16 06.53).pdf, because that name was taken."
+   "fileUrl": "{SITE_URL}/TechnicalSheets/TS-201%20%282026-12-16%2008.57%29.pdf",
+   "message": "TS-201.pdf is filed in Technical sheets as TS-201 (2026-12-16 08.57).pdf, because that name was taken."
   },
   "same_odd_name": {
    "outcome": "filed",
    "library": "Technical sheets",
-   "fileUrl": "{SITE_URL}/TechnicalSheets/Ol%27%C3%A9%20%26%20S%C3%B6ns%20%231%20%282026-12-16%2006.53%29.pdf",
-   "message": "Ol'é & Söns #1.pdf is filed in Technical sheets as Ol'é & Söns #1 (2026-12-16 06.53).pdf, because that name was taken."
+   "fileUrl": "{SITE_URL}/TechnicalSheets/Ol%27%C3%A9%20%26%20S%C3%B6ns%20%231%20%282026-12-16%2008.57%29.pdf",
+   "message": "Ol'é & Söns #1.pdf is filed in Technical sheets as Ol'é & Söns #1 (2026-12-16 08.57).pdf, because that name was taken."
   }
  },
  "checks": [
@@ -249,6 +255,34 @@
   },
   {
    "ok": true,
+   "check": "no prices seen in it: filed in Pricing as No prices seen.pdf"
+  },
+  {
+   "ok": true,
+   "check": "no prices seen in it: the library's own permissions"
+  },
+  {
+   "ok": true,
+   "check": "no prices seen in it: type and confidentiality"
+  },
+  {
+   "ok": true,
+   "check": "no prices seen in it: all details"
+  },
+  {
+   "ok": true,
+   "check": "no prices seen in it: the uploader cannot open it"
+  },
+  {
+   "ok": true,
+   "check": "no prices seen in it: a pricing group member can open it"
+  },
+  {
+   "ok": true,
+   "check": "no prices seen in it: one Filed row in the log"
+  },
+  {
+   "ok": true,
    "check": "by the owner: filed in Contracts as Owner.pdf"
   },
   {
@@ -345,7 +379,7 @@
   },
   {
    "ok": true,
-   "check": "same name: filed in Technical sheets as TS-201 (2026-12-16 06.53).pdf"
+   "check": "same name: filed in Technical sheets as TS-201 (2026-12-16 08.57).pdf"
   },
   {
    "ok": true,
@@ -377,7 +411,7 @@
   },
   {
    "ok": true,
-   "check": "same odd name: filed in Technical sheets as Ol'é & Söns #1 (2026-12-16 06.53).pdf"
+   "check": "same odd name: filed in Technical sheets as Ol'é & Söns #1 (2026-12-16 08.57).pdf"
   },
   {
    "ok": true,

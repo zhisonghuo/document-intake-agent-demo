@@ -1,0 +1,200 @@
+{
+  "inputs": [
+    {
+      "type": "Input.ChoiceSet",
+      "id": "supplier",
+      "label": "@concat('Supplier', if(equals(outputs('Result')?['fields']?['supplier']?['state'], 'unclear'), if(empty(outputs('Result')?['fields']?['supplier']?['value']), ' (please check)', concat(' (please check, the document says: ', replace(replace(outputs('Result')?['fields']?['supplier']?['value'], '[', '('), ']', ')'), ')')), if(empty(string(coalesce(outputs('Result')?['fields']?['supplier']?['lookupId'], ''))), ' (not found in the document)', '')))",
+      "value": "@string(coalesce(outputs('Result')?['fields']?['supplier']?['lookupId'], ''))",
+      "isRequired": "@contains(body('Mandatory_fields'), 'supplier')",
+      "errorMessage": "Choose the supplier",
+      "style": "compact",
+      "placeholder": "Choose the supplier",
+      "choices": "@body('Supplier_choices')"
+    },
+    {
+      "type": "Input.Text",
+      "id": "stockNumber",
+      "label": "@concat('Stock number', if(equals(outputs('Result')?['fields']?['stockNumber']?['state'], 'unclear'), ' (please check)', if(empty(outputs('Result')?['fields']?['stockNumber']?['value']), ' (not found in the document)', '')))",
+      "value": "@coalesce(outputs('Result')?['fields']?['stockNumber']?['value'], '')",
+      "isRequired": "@contains(body('Mandatory_fields'), 'stockNumber')",
+      "errorMessage": "Enter the stock number",
+      "maxLength": 60
+    },
+    {
+      "type": "Input.Date",
+      "id": "documentDate",
+      "label": "@concat('Document date', if(equals(outputs('Result')?['fields']?['documentDate']?['state'], 'unclear'), ' (please check)', if(empty(outputs('Result')?['fields']?['documentDate']?['value']), ' (not found in the document)', '')))",
+      "value": "@coalesce(outputs('Result')?['fields']?['documentDate']?['value'], '')",
+      "isRequired": "@contains(body('Mandatory_fields'), 'documentDate')",
+      "errorMessage": "Enter the document date"
+    },
+    {
+      "type": "Input.Date",
+      "id": "effectiveDate",
+      "label": "@concat('Effective date', if(equals(outputs('Result')?['fields']?['effectiveDate']?['state'], 'unclear'), ' (please check)', if(empty(outputs('Result')?['fields']?['effectiveDate']?['value']), ' (not found in the document)', '')))",
+      "value": "@coalesce(outputs('Result')?['fields']?['effectiveDate']?['value'], '')",
+      "isRequired": "@contains(body('Mandatory_fields'), 'effectiveDate')",
+      "errorMessage": "Enter the effective date"
+    },
+    {
+      "type": "Input.Date",
+      "id": "endDate",
+      "label": "@concat('End date', if(equals(outputs('Result')?['fields']?['endDate']?['state'], 'unclear'), ' (please check)', if(empty(outputs('Result')?['fields']?['endDate']?['value']), ' (not found in the document)', if(contains(outputs('Result')?['dateErrors'], 'endDate'), ' (please check, it must be after the effective date)', ''))))",
+      "value": "@coalesce(outputs('Result')?['fields']?['endDate']?['value'], '')",
+      "isRequired": "@contains(body('Mandatory_fields'), 'endDate')",
+      "errorMessage": "Enter the end date"
+    },
+    {
+      "type": "Input.ChoiceSet",
+      "id": "currency",
+      "label": "@concat('Currency', if(equals(outputs('Result')?['fields']?['currency']?['state'], 'unclear'), ' (please check)', if(empty(outputs('Result')?['fields']?['currency']?['value']), ' (not found in the document)', '')))",
+      "value": "@coalesce(outputs('Result')?['fields']?['currency']?['value'], '')",
+      "isRequired": "@contains(body('Mandatory_fields'), 'currency')",
+      "errorMessage": "Choose the currency",
+      "style": "compact",
+      "placeholder": "Choose the currency",
+      "choices": [
+        {
+          "title": "USD",
+          "value": "USD"
+        },
+        {
+          "title": "EUR",
+          "value": "EUR"
+        },
+        {
+          "title": "GBP",
+          "value": "GBP"
+        },
+        {
+          "title": "SGD",
+          "value": "SGD"
+        },
+        {
+          "title": "AUD",
+          "value": "AUD"
+        }
+      ]
+    },
+    {
+      "type": "Input.Text",
+      "id": "revision",
+      "label": "@concat('Revision', if(equals(outputs('Result')?['fields']?['revision']?['state'], 'unclear'), ' (please check)', if(empty(outputs('Result')?['fields']?['revision']?['value']), ' (not found in the document)', '')))",
+      "value": "@coalesce(outputs('Result')?['fields']?['revision']?['value'], '')",
+      "isRequired": "@contains(body('Mandatory_fields'), 'revision')",
+      "errorMessage": "Enter the revision",
+      "maxLength": 60
+    }
+  ],
+  "buttons": [
+    {
+      "type": "Action.Submit",
+      "id": "approve",
+      "title": "Approve and file",
+      "style": "positive",
+      "data": {
+        "action": "approve"
+      }
+    },
+    {
+      "type": "Action.Submit",
+      "id": "leave",
+      "title": "Leave in intake",
+      "associatedInputs": "none",
+      "data": {
+        "action": "leave"
+      }
+    },
+    {
+      "type": "Action.Submit",
+      "id": "contract",
+      "title": "It's a contract",
+      "associatedInputs": "none",
+      "data": {
+        "action": "changeType",
+        "docType": "contract"
+      }
+    },
+    {
+      "type": "Action.Submit",
+      "id": "price_list",
+      "title": "It's a price list",
+      "associatedInputs": "none",
+      "data": {
+        "action": "changeType",
+        "docType": "price_list"
+      }
+    },
+    {
+      "type": "Action.Submit",
+      "id": "technical_sheet",
+      "title": "It's a technical sheet",
+      "associatedInputs": "none",
+      "data": {
+        "action": "changeType",
+        "docType": "technical_sheet"
+      }
+    }
+  ],
+  "card": {
+    "$schema": "http://adaptivecards.io/schemas/adaptive-card.json",
+    "type": "AdaptiveCard",
+    "version": "1.5",
+    "body": [
+      {
+        "type": "TextBlock",
+        "text": "@replace(replace(outputs('Times')?['name'], '[', '('), ']', ')')",
+        "wrap": true,
+        "weight": "Bolder",
+        "size": "Medium"
+      },
+      {
+        "type": "TextBlock",
+        "text": "Uploaded {{DATE(@{outputs('Times')?['uploaded']}, SHORT)}} {{TIME(@{outputs('Times')?['uploaded']})}}",
+        "wrap": true,
+        "isSubtle": true,
+        "spacing": "None"
+      },
+      {
+        "type": "ActionSet",
+        "actions": [
+          {
+            "type": "Action.OpenUrl",
+            "title": "Open document",
+            "url": "@outputs('Times')?['link']"
+          }
+        ]
+      },
+      {
+        "type": "TextBlock",
+        "text": "@concat(if(empty(variables('Type_chosen')), 'I think this is a **', 'You said this is a **'), json('{\"contract\":\"contract\",\"price_list\":\"price list\",\"technical_sheet\":\"technical sheet\"}')?[outputs('Result')?['docType']], '**. It will go to **', outputs('Result')?['targetLibrary'], '**', if(equals(outputs('Result')?['targetLibrary'], 'Pricing'), ' (confidential).', '.'))",
+        "wrap": true
+      },
+      {
+        "type": "Container",
+        "items": "@body('Shown_inputs')"
+      },
+      {
+        "type": "TextBlock",
+        "text": "Contains prices: goes to Pricing (confidential)",
+        "wrap": true,
+        "isVisible": "@outputs('Result')?['containsPrices']",
+        "weight": "Bolder"
+      },
+      {
+        "type": "Input.Toggle",
+        "id": "pricesTick",
+        "title": "This document contains prices",
+        "value": "false",
+        "isVisible": "@not(equals(outputs('Result')?['targetLibrary'], 'Pricing'))"
+      },
+      {
+        "type": "TextBlock",
+        "text": "Please answer by {{DATE(@{outputs('Times')?['deadline']}, SHORT)}} {{TIME(@{outputs('Times')?['deadline']})}}.",
+        "wrap": true,
+        "isSubtle": true
+      }
+    ],
+    "actions": "@body('Shown_buttons')"
+  }
+}

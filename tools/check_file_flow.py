@@ -1,6 +1,7 @@
 """Run "Intake - File" on real files in the Intake library and check what SharePoint then shows.
 
 Each file is placed the way the intake flow leaves it: created by a test user, locked to that user, waiting for an answer.
+"Intake - New document" is paused meanwhile, because it would start for every test file.
 All test files and their log rows are removed afterwards, unless --stay is given. No AI is used, so this costs nothing.
 
   python tools/check_file_flow.py
@@ -113,6 +114,11 @@ def run(dv: Dataverse, calls: dict[str, dict]) -> dict[str, dict]:
 
 
 def main() -> int:
+    with deploy_flow.paused(Dataverse(), "Intake - New document"):
+        return checks()
+
+
+def checks() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--save", type=Path, help="write the results to this JSON file")
     parser.add_argument("--stay", action="store_true", help="leave the files and log rows")
@@ -156,6 +162,7 @@ def main() -> int:
         place("odd name", odd, "TS-201.pdf")
         place("pretends to be owner", "Pretend.pdf", "CT-101.pdf")
         place("prices taken off", "Taken off.pdf", "CT-101.pdf", confidential="Confidential")
+        place("no prices seen in it", "No prices seen.pdf", "PL-014.pdf")
         place("ends before it starts", "Dates.pdf", "CT-101.pdf")
         place("date that doesn't exist", "No date.pdf", "CT-101.pdf")
         place("by the owner", "Owner.pdf", "CT-101.pdf", status="Manual filing", confidential="Confidential")
@@ -173,6 +180,7 @@ def main() -> int:
             "odd_name": call(child, ids["odd name"], "technical_sheet", "false", SHEET, uploader, "uploader"),
             "pretends": call(child, ids["pretends to be owner"], "contract", "false", CONTRACT, uploader, "owner"),
             "taken_off": call(child, ids["prices taken off"], "contract", "false", CONTRACT, uploader, "uploader"),
+            "no_prices_seen": call(child, ids["no prices seen in it"], "price_list", "false", PRICES, uploader, "uploader"),
             "wrong_order": call(child, ids["ends before it starts"], "contract", "false", {**CONTRACT, "endDate": "2027-01-31"}, uploader, "uploader"),
             "no_such_date": call(child, ids["date that doesn't exist"], "contract", "false", {**CONTRACT, "endDate": "2029-02-30"}, uploader, "uploader"),
             "by_owner": call(child, ids["by the owner"], "contract", "false", CONTRACT, owner, "owner"),
@@ -182,7 +190,7 @@ def main() -> int:
             "no_such_file": call(child, "00000000-0000-0000-0000-000000000000", "contract", "false", CONTRACT, uploader, "uploader"),
         })
         check("answers", {n: a["outcome"] for n, a in one.items() if not n.startswith("twice")}, {
-            "price_list": "filed", "no_currency": "blocked", "somebody_else": "blocked", "odd_name": "filed", "pretends": "blocked", "taken_off": "filed", "wrong_order": "blocked",
+            "price_list": "filed", "no_currency": "blocked", "somebody_else": "blocked", "odd_name": "filed", "pretends": "blocked", "taken_off": "filed", "no_prices_seen": "filed", "wrong_order": "blocked",
             "no_such_date": "blocked", "by_owner": "filed", "reviewer_accepts": "filed", "uploader_accepts": "blocked", "breaks": "failed", "no_such_file": "failed"})
         check("two approvals at once: one files, the other is told", sorted(one[n]["outcome"] for n in ("twice_a", "twice_b")), ["already_filed", "filed"])
         expect("price list", "Price list", "Pricing", PRICES, "PL-014.pdf", "Confidential")
@@ -191,6 +199,7 @@ def main() -> int:
         expect("twice at once", "Technical sheet", "Technical sheets", SHEET, "TS-201.pdf")
         expect("odd name", "Technical sheet", "Technical sheets", SHEET, odd)
         expect("prices taken off", "Contract", "Pricing", CONTRACT, "Taken off.pdf", "Confidential")
+        expect("no prices seen in it", "Price list", "Pricing", PRICES, "No prices seen.pdf", "Confidential")
         expect("by the owner", "Contract", "Contracts", CONTRACT, "Owner.pdf")
         expect("accepted by the reviewer", "Price list", "Pricing", without, "Accepted.pdf", "Confidential")
         for key in ("no currency", "of somebody else", "pretends to be owner", "ends before it starts", "date that doesn't exist", "accepted by the uploader"):
