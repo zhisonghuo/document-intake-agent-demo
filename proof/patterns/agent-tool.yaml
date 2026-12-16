@@ -1,0 +1,17 @@
+kind: TaskDialog
+modelDisplayName: Check a document
+modelDescription: Opens a supplier document by its file name and tells what it is. Use it whenever the person asks about a document and gives a file name.
+inputs:
+  - kind: AutomaticTaskInput
+    propertyName: text
+    name: File name
+    description: The file name with its extension, for example CT-101.pdf
+
+outputs:
+  - propertyName: result
+
+action:
+  kind: InvokeFlowTaskAction
+  flowId: {{CHECK_FLOW_ID}}
+
+outputMode: All

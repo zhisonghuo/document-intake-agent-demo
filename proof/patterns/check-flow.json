@@ -1,0 +1,189 @@
+{
+  "schemaVersion": "1.0.0.0",
+  "properties": {
+    "connectionReferences": {
+      "shared_sharepointonline": {
+        "runtimeSource": "invoker",
+        "connection": {
+          "connectionReferenceLogicalName": "zhisong_disharepoint"
+        },
+        "api": {
+          "name": "shared_sharepointonline"
+        }
+      }
+    },
+    "definition": {
+      "$schema": "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#",
+      "contentVersion": "1.0.0.0",
+      "parameters": {
+        "$authentication": {
+          "defaultValue": {},
+          "type": "SecureObject"
+        },
+        "$connections": {
+          "defaultValue": {},
+          "type": "Object"
+        }
+      },
+      "triggers": {
+        "manual": {
+          "type": "Request",
+          "kind": "Skills",
+          "inputs": {
+            "schema": {
+              "type": "object",
+              "required": [
+                "text"
+              ],
+              "properties": {
+                "text": {
+                  "type": "string",
+                  "title": "File name",
+                  "x-ms-dynamically-added": true,
+                  "x-ms-content-hint": "TEXT",
+                  "description": "File name"
+                }
+              }
+            }
+          }
+        }
+      },
+      "actions": {
+        "Open_in_Contracts": {
+          "type": "OpenApiConnection",
+          "runAfter": {},
+          "inputs": {
+            "host": {
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline",
+              "connectionName": "shared_sharepointonline",
+              "operationId": "GetFileContentByPath"
+            },
+            "parameters": {
+              "dataset": "{{SITE_URL}}",
+              "path": "@concat('/Contracts/', trim(triggerBody()?['text']))",
+              "inferContentType": true
+            },
+            "authentication": "@parameters('$authentication')",
+            "retryPolicy": {
+              "type": "none"
+            }
+          }
+        },
+        "Open_in_Pricing": {
+          "type": "OpenApiConnection",
+          "runAfter": {
+            "Open_in_Contracts": [
+              "Failed"
+            ]
+          },
+          "inputs": {
+            "host": {
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline",
+              "connectionName": "shared_sharepointonline",
+              "operationId": "GetFileContentByPath"
+            },
+            "parameters": {
+              "dataset": "{{SITE_URL}}",
+              "path": "@concat('/Pricing/', trim(triggerBody()?['text']))",
+              "inferContentType": true
+            },
+            "authentication": "@parameters('$authentication')",
+            "retryPolicy": {
+              "type": "none"
+            }
+          }
+        },
+        "Opened": {
+          "type": "If",
+          "runAfter": {
+            "Open_in_Pricing": [
+              "Succeeded",
+              "Failed",
+              "Skipped"
+            ]
+          },
+          "expression": {
+            "or": [
+              {
+                "equals": [
+                  "@actions('Open_in_Contracts')?['status']",
+                  "Succeeded"
+                ]
+              },
+              {
+                "equals": [
+                  "@actions('Open_in_Pricing')?['status']",
+                  "Succeeded"
+                ]
+              }
+            ]
+          },
+          "actions": {
+            "Read": {
+              "type": "Workflow",
+              "runAfter": {},
+              "inputs": {
+                "host": {
+                  "workflowReferenceName": "{{READ_FLOW_ID}}"
+                },
+                "body": {
+                  "text": "@{if(equals(actions('Open_in_Contracts')?['status'], 'Succeeded'), base64(body('Open_in_Contracts')), base64(body('Open_in_Pricing')))}"
+                }
+              }
+            },
+            "Found": {
+              "type": "Response",
+              "kind": "Skills",
+              "runAfter": {
+                "Read": [
+                  "Succeeded"
+                ]
+              },
+              "inputs": {
+                "statusCode": 200,
+                "body": {
+                  "result": "@{concat('Opened and read ', trim(triggerBody()?['text']), '. Document type: ', json(body('Read')?['result'])?['docType'], '. Supplier: ', json(body('Read')?['result'])?['fields']?['supplier']?['value'])}"
+                },
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "result": {
+                      "type": "string",
+                      "title": "result",
+                      "x-ms-dynamically-added": true
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "else": {
+            "actions": {
+              "Not_found": {
+                "type": "Response",
+                "kind": "Skills",
+                "runAfter": {},
+                "inputs": {
+                  "statusCode": 200,
+                  "body": {
+                    "result": "I can't find a document with that name that you can open."
+                  },
+                  "schema": {
+                    "type": "object",
+                    "properties": {
+                      "result": {
+                        "type": "string",
+                        "title": "result",
+                        "x-ms-dynamically-added": true
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

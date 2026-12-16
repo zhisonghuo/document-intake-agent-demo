@@ -1,0 +1,70 @@
+{
+  "schemaVersion": "1.0.0.0",
+  "properties": {
+    "connectionReferences": {
+      "shared_teams": {
+        "runtimeSource": "embedded",
+        "connection": {
+          "connectionReferenceLogicalName": "zhisong_diteams"
+        },
+        "api": {
+          "name": "shared_teams"
+        }
+      }
+    },
+    "definition": {
+      "$schema": "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#",
+      "contentVersion": "1.0.0.0",
+      "parameters": {
+        "$authentication": {
+          "defaultValue": {},
+          "type": "SecureObject"
+        },
+        "$connections": {
+          "defaultValue": {},
+          "type": "Object"
+        }
+      },
+      "triggers": {
+        "manual": {
+          "type": "Request",
+          "kind": "Button",
+          "inputs": {
+            "schema": {
+              "type": "object",
+              "properties": {},
+              "required": []
+            }
+          }
+        }
+      },
+      "actions": {
+        "Ask": {
+          "type": "OpenApiConnectionWebhook",
+          "runAfter": {},
+          "inputs": {
+            "host": {
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_teams",
+              "connectionName": "shared_teams",
+              "operationId": "PostCardAndWaitForResponse"
+            },
+            "parameters": {
+              "poster": "Power Virtual Agents",
+              "location": "powerva",
+              "body/body/recipient/to": "{{UPLOADER}}",
+              "body/body/recipient/bot": "zhisong_DocumentIntakeAgent",
+              "body/body/recipient/installedError": "Succeed",
+              "body/body/recipient/activeChat": "Send",
+              "body/body/messageBody": "{\"type\": \"AdaptiveCard\", \"version\": \"1.4\", \"$schema\": \"http://adaptivecards.io/schemas/adaptive-card.json\", \"body\": [{\"type\": \"TextBlock\", \"text\": \"Test card: a document needs your check\", \"weight\": \"Bolder\", \"size\": \"Medium\", \"wrap\": true}, {\"type\": \"TextBlock\", \"text\": \"This is a test. Nothing will be filed.\", \"wrap\": true}, {\"type\": \"Input.Text\", \"id\": \"stockNo\", \"label\": \"Stock number\", \"isRequired\": true, \"errorMessage\": \"Please enter a stock number\"}], \"actions\": [{\"type\": \"Action.Submit\", \"id\": \"approve\", \"title\": \"Approve\", \"data\": {\"choice\": \"approve\"}}, {\"type\": \"Action.Submit\", \"id\": \"otherType\", \"title\": \"It's a contract\", \"associatedInputs\": \"none\", \"data\": {\"choice\": \"contract\"}}]}",
+              "body/body/updateMessage": "Thanks, your answer was received."
+            },
+            "authentication": "@parameters('$authentication')"
+          },
+          "limit": {
+            "timeout": "PT10M"
+          }
+        }
+      }
+    }
+  }
+}
