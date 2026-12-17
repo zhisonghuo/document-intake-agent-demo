@@ -1,0 +1,75 @@
+kind: TaskDialog
+modelDisplayName: File a document
+modelDescription: Files one document that waits in Intake. Use it only after Check a document, and when nothing is missing or unclear any more. It asks the person for a yes itself before it does anything.
+confirmation:
+  activity: |-
+    Shall I file {Topic.Input.fileName} as {Substitute(Topic.Input.documentType, "_", " ")}?{If(IsBlank(Topic.Input.prices), "", " Prices: " & Topic.Input.prices & ".")}{If(IsBlank(Topic.Input.supplier), "", " Supplier: " & Topic.Input.supplier & ".")}{If(IsBlank(Topic.Input.stockNumber), "", " Stock number: " & Topic.Input.stockNumber & ".")}{If(IsBlank(Topic.Input.documentDate), "", " Document date: " & Topic.Input.documentDate & ".")}{If(IsBlank(Topic.Input.effectiveDate), "", " Effective date: " & Topic.Input.effectiveDate & ".")}{If(IsBlank(Topic.Input.endDate), "", " End date: " & Topic.Input.endDate & ".")}{If(IsBlank(Topic.Input.currency), "", " Currency: " & Topic.Input.currency & ".")}{If(IsBlank(Topic.Input.revision), "", " Revision: " & Topic.Input.revision & ".")} Reply yes to file it. If you reply no, nothing is filed and you can tell me what should be different.
+  mode: Strict
+
+inputs:
+  - kind: AutomaticTaskInput
+    propertyName: fileName
+    name: File name
+    description: "The full file name with its ending, as Check a document returned it"
+
+  - kind: AutomaticTaskInput
+    propertyName: documentType
+    name: Document type
+    description: "contract, price_list or technical_sheet: the type that Check a document returned, or another one if the person said so"
+
+  - kind: AutomaticTaskInput
+    propertyName: prices
+    name: Prices
+    description: "Write: has prices, or: no prices. Only if the person said something about prices in this chat. A plain yes answers the question whether to file, never this one. Otherwise leave it empty"
+    shouldPromptUser: false
+
+  - kind: AutomaticTaskInput
+    propertyName: supplier
+    name: Supplier
+    description: "The supplier's name as Check a document listed it, or what the person gave instead. Leave it empty if it is missing or unclear and the person didn't give it"
+    shouldPromptUser: false
+
+  - kind: AutomaticTaskInput
+    propertyName: stockNumber
+    name: Stock number
+    description: "The stock number as Check a document listed it, or what the person gave instead. Leave it empty if it is missing or unclear and the person didn't give it"
+    shouldPromptUser: false
+
+  - kind: AutomaticTaskInput
+    propertyName: documentDate
+    name: Document date
+    description: "The document date, written as YYYY-MM-DD, as Check a document listed it, or what the person gave instead. Leave it empty if it is missing or unclear and the person didn't give it"
+    shouldPromptUser: false
+
+  - kind: AutomaticTaskInput
+    propertyName: effectiveDate
+    name: Effective date
+    description: "The effective date, written as YYYY-MM-DD, as Check a document listed it, or what the person gave instead. Leave it empty if it is missing or unclear and the person didn't give it"
+    shouldPromptUser: false
+
+  - kind: AutomaticTaskInput
+    propertyName: endDate
+    name: End date
+    description: "The end date, written as YYYY-MM-DD, as Check a document listed it, or what the person gave instead. Leave it empty if it is missing or unclear and the person didn't give it"
+    shouldPromptUser: false
+
+  - kind: AutomaticTaskInput
+    propertyName: currency
+    name: Currency
+    description: "The currency (USD, EUR, GBP, SGD or AUD) as Check a document listed it, or what the person gave instead. Leave it empty if it is missing or unclear and the person didn't give it"
+    shouldPromptUser: false
+
+  - kind: AutomaticTaskInput
+    propertyName: revision
+    name: Revision
+    description: "The revision as Check a document listed it, or what the person gave instead. Leave it empty if it is missing or unclear and the person didn't give it"
+    shouldPromptUser: false
+
+outputs:
+  - propertyName: result
+
+action:
+  kind: InvokeFlowTaskAction
+  flowId: {{flow:Agent - File document}}
+
+outputMode: All

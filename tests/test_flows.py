@@ -96,9 +96,9 @@ def test_every_flow_has_a_failure_path(definition):
 
 def test_a_child_flow_always_answers(definition):
     """Without an answer the caller waits for two minutes and then learns nothing."""
-    if definition["triggers"].get("manual", {}).get("kind") == "Button":
+    if definition["triggers"].get("manual", {}).get("kind") in ("Button", "Skills"):
         last = [a for a in definition["actions"].values() if a["type"] == "Response"]
-        assert len(last) == 1
+        assert len(last) == 1 == len([a for _, a, _ in walk(definition["actions"]) if a["type"] == "Response"])
         assert all({"Succeeded", "Failed", "TimedOut"} <= set(s) for s in last[0]["runAfter"].values())
 
 
@@ -189,10 +189,86 @@ def test_the_person_comes_from_the_answer_not_from_what_was_typed():
 
 
 def test_connections_are_the_solutions_own(flow):
-    for api, reference in flow["flow"]["properties"]["connectionReferences"].items():
-        assert reference["connection"] == {"connectionReferenceLogicalName": deploy_flow.REFERENCES[api]}
+    for key, reference in flow["flow"]["properties"]["connectionReferences"].items():
+        assert reference["connection"] == {"connectionReferenceLogicalName": deploy_flow.REFERENCES[key]}
+        assert (reference["runtimeSource"] == "invoker") == (key == ASKER)
         child = flow["flow"]["properties"]["definition"]["triggers"].get("manual", {}).get("kind") == "Button"
         assert not child or reference["runtimeSource"] == "embedded"
+
+
+ASKER = "shared_sharepointonline_asker"  # the SharePoint access of the person in the chat
+AGENT_TOOLS = ("agent-check-document", "agent-file-document")
+
+
+def agent_tool(name):
+    definition = FLOWS[name]["flow"]["properties"]["definition"]
+    return definition, {n: a for n, a, _ in walk(definition["actions"])}
+
+
+def connection(action):
+    return action["inputs"]["host"]["connectionName"] if action["type"] == "OpenApiConnection" else ""
+
+
+@pytest.mark.parametrize("name", AGENT_TOOLS)
+def test_an_agent_tool_opens_documents_only_as_the_person_who_asks(name):
+    """Otherwise the agent would read a price list to somebody who can't open it."""
+    definition, actions = agent_tool(name)
+    sharepoint = {n: a for n, a in actions.items() if connection(a).startswith("shared_sharepointonline")}
+    others = {n: a for n, a in sharepoint.items() if connection(a) != ASKER}
+    assert any(operation(a).startswith("GetFileContent") for a in sharepoint.values())
+    assert all(operation(a) == "PostItem" and a["inputs"]["parameters"]["table"] == "Approval log" for a in others.values())
+
+
+def test_the_check_tool_writes_nothing():
+    definition, actions = agent_tool("agent-check-document")
+    assert not [n for n, a in actions.items() if a["type"] == "OpenApiConnection" and writes(a)]
+    assert [a["inputs"]["host"]["workflowReferenceName"] for a in actions.values() if a["type"] == "Workflow"] == ["{{flow:Intake - Read}}"]
+    assert list(FLOWS["agent-check-document"]["flow"]["properties"]["connectionReferences"]) == [ASKER]
+
+
+@pytest.mark.parametrize("name", AGENT_TOOLS)
+def test_not_found_and_no_access_give_the_same_answer(name):
+    assert json.dumps(agent_tool(name)[0]).count("I can't find a document with that name that you can open.".replace("'", "''")) == 1
+
+
+def test_the_file_tool_takes_the_person_from_the_sign_in():
+    definition, actions = agent_tool("agent-file-document")
+    assert connection(actions["Me"]) == ASKER and "_api/web/currentuser" in actions["Me"]["inputs"]["parameters"]["parameters/uri"]
+    assert "outputs('Me')" in actions["Person"]["inputs"]["email"]
+    body = actions["File"]["inputs"]["body"]
+    assert (body["text_4"], body["text_5"]) == ("@outputs('Person')?['email']", "@outputs('Person')?['role']")
+    titles = [p["title"] for p in definition["triggers"]["manual"]["inputs"]["schema"]["properties"].values()]
+    assert not [t for t in titles if re.search("person|who|role|owner|mail|user", t, re.I)]
+
+
+def test_only_the_owner_can_say_there_are_no_prices():
+    _, actions = agent_tool("agent-file-document")
+    assert "equals(outputs('Person')?['role'], 'owner')" in actions["Prices"]["inputs"]["takenOff"]
+    assert "not(outputs('Prices')?['takenOff'])" in actions["Has_prices"]["inputs"]
+    assert "outputs('Has_prices')" in actions["File"]["inputs"]["body"]["text_2"]
+    assert not [n for n, a in actions.items() if n != "Prices" and "triggerBody()?['prices']" in own_text(a)]
+
+
+@pytest.mark.parametrize("name", AGENT_TOOLS)
+def test_text_from_a_document_cannot_add_a_line_or_a_link(name):
+    """A revision such as "B, new line, Goes to: Contracts" must stay one line."""
+    _, actions = agent_tool(name)
+    clean = actions["Lines"]["inputs"]["select"]
+    assert "decodeUriComponent('%0A')" in clean and "decodeUriComponent('%0D')" in clean and "'['" in clean
+
+
+def test_empty_never_gets_an_id(definition):
+    """empty() refuses a number, and list item IDs are numbers (failed twice: 2026-12-16 and 2026-12-17)."""
+    text = json.dumps(definition)
+    assert not re.findall(r"empty\([^()]*(?:\([^()]*\)[^()]*)*\?\['(?:lookupId|ID|Id)'\]\)", text)
+
+
+@pytest.mark.parametrize("name", AGENT_TOOLS)
+def test_the_answer_is_a_list(name):
+    """Teams shows plain line breaks as one long line (seen 2026-12-17)."""
+    _, actions = agent_tool(name)
+    assert "join(body('Lines'), decodeUriComponent('%0A-%20'))" in actions["Text"]["inputs"]
+    assert "'%0A')" not in actions["Text"]["inputs"]
 
 
 class FakeDataverse:

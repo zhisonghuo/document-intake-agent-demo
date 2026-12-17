@@ -1,0 +1,579 @@
+{
+  "name": "Agent - Check document",
+  "description": "The agent's tool Check a document: finds a document by name, opens it as the person who asks, has it read and tells what it is. It changes nothing.",
+  "flow": {
+    "schemaVersion": "1.0.0.0",
+    "properties": {
+      "connectionReferences": {
+        "shared_sharepointonline_asker": {
+          "runtimeSource": "invoker",
+          "connection": {
+            "connectionReferenceLogicalName": "zhisong_disharepointasker"
+          },
+          "api": {
+            "name": "shared_sharepointonline"
+          }
+        }
+      },
+      "definition": {
+        "$schema": "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#",
+        "contentVersion": "1.0.0.0",
+        "parameters": {
+          "$authentication": {
+            "defaultValue": {},
+            "type": "SecureObject"
+          },
+          "$connections": {
+            "defaultValue": {},
+            "type": "Object"
+          },
+          "Document intake - site address (zhisong_DISiteUrl)": {
+            "type": "String",
+            "metadata": {
+              "schemaName": "zhisong_DISiteUrl",
+              "description": "The SharePoint site with the Intake library."
+            }
+          }
+        },
+        "triggers": {
+          "manual": {
+            "type": "Request",
+            "kind": "Skills",
+            "inputs": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "text"
+                ],
+                "properties": {
+                  "text": {
+                    "type": "string",
+                    "title": "File name",
+                    "description": "The file name, for example PL-014.pdf",
+                    "x-ms-dynamically-added": true,
+                    "x-ms-content-hint": "TEXT"
+                  }
+                }
+              }
+            },
+            "runtimeConfiguration": {
+              "secureData": {
+                "properties": [
+                  "inputs",
+                  "outputs"
+                ]
+              }
+            }
+          }
+        },
+        "actions": {
+          "Look_in_Intake": {
+            "type": "OpenApiConnection",
+            "runAfter": {},
+            "inputs": {
+              "host": {
+                "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline",
+                "connectionName": "shared_sharepointonline_asker",
+                "operationId": "HttpRequest"
+              },
+              "parameters": {
+                "dataset": "@parameters('Document intake - site address (zhisong_DISiteUrl)')",
+                "parameters/method": "GET",
+                "parameters/uri": "_api/web/lists/getbytitle('Intake')/items?$select=FileLeafRef,FileRef,DIConfidential&$top=20&$filter=FileLeafRef eq '@{uriComponent(replace(trim(coalesce(triggerBody()?['text'], '')), '''', ''''''))}' or startswith(FileLeafRef,'@{uriComponent(replace(trim(coalesce(triggerBody()?['text'], '')), '''', ''''''))}.')",
+                "parameters/headers": {
+                  "Accept": "application/json;odata=nometadata",
+                  "Content-Type": "application/json;odata=nometadata"
+                }
+              },
+              "authentication": "@parameters('$authentication')",
+              "retryPolicy": {
+                "type": "fixed",
+                "count": 1,
+                "interval": "PT5S"
+              }
+            },
+            "runtimeConfiguration": {
+              "secureData": {
+                "properties": [
+                  "inputs",
+                  "outputs"
+                ]
+              }
+            },
+            "description": "Libraries the person can't see answer with an error. That counts as: not there."
+          },
+          "Look_in_Test_samples": {
+            "type": "OpenApiConnection",
+            "runAfter": {},
+            "inputs": {
+              "host": {
+                "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline",
+                "connectionName": "shared_sharepointonline_asker",
+                "operationId": "HttpRequest"
+              },
+              "parameters": {
+                "dataset": "@parameters('Document intake - site address (zhisong_DISiteUrl)')",
+                "parameters/method": "GET",
+                "parameters/uri": "_api/web/lists/getbytitle('Test samples')/items?$select=FileLeafRef,FileRef&$top=20&$filter=FileLeafRef eq '@{uriComponent(replace(trim(coalesce(triggerBody()?['text'], '')), '''', ''''''))}' or startswith(FileLeafRef,'@{uriComponent(replace(trim(coalesce(triggerBody()?['text'], '')), '''', ''''''))}.')",
+                "parameters/headers": {
+                  "Accept": "application/json;odata=nometadata",
+                  "Content-Type": "application/json;odata=nometadata"
+                }
+              },
+              "authentication": "@parameters('$authentication')",
+              "retryPolicy": {
+                "type": "fixed",
+                "count": 1,
+                "interval": "PT5S"
+              }
+            },
+            "runtimeConfiguration": {
+              "secureData": {
+                "properties": [
+                  "inputs",
+                  "outputs"
+                ]
+              }
+            }
+          },
+          "Look_in_Contracts": {
+            "type": "OpenApiConnection",
+            "runAfter": {},
+            "inputs": {
+              "host": {
+                "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline",
+                "connectionName": "shared_sharepointonline_asker",
+                "operationId": "HttpRequest"
+              },
+              "parameters": {
+                "dataset": "@parameters('Document intake - site address (zhisong_DISiteUrl)')",
+                "parameters/method": "GET",
+                "parameters/uri": "_api/web/lists/getbytitle('Contracts')/items?$select=FileLeafRef,FileRef&$top=20&$filter=FileLeafRef eq '@{uriComponent(replace(trim(coalesce(triggerBody()?['text'], '')), '''', ''''''))}' or startswith(FileLeafRef,'@{uriComponent(replace(trim(coalesce(triggerBody()?['text'], '')), '''', ''''''))}.')",
+                "parameters/headers": {
+                  "Accept": "application/json;odata=nometadata",
+                  "Content-Type": "application/json;odata=nometadata"
+                }
+              },
+              "authentication": "@parameters('$authentication')",
+              "retryPolicy": {
+                "type": "fixed",
+                "count": 1,
+                "interval": "PT5S"
+              }
+            },
+            "runtimeConfiguration": {
+              "secureData": {
+                "properties": [
+                  "inputs",
+                  "outputs"
+                ]
+              }
+            }
+          },
+          "Look_in_Technical_sheets": {
+            "type": "OpenApiConnection",
+            "runAfter": {},
+            "inputs": {
+              "host": {
+                "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline",
+                "connectionName": "shared_sharepointonline_asker",
+                "operationId": "HttpRequest"
+              },
+              "parameters": {
+                "dataset": "@parameters('Document intake - site address (zhisong_DISiteUrl)')",
+                "parameters/method": "GET",
+                "parameters/uri": "_api/web/lists/getbytitle('Technical sheets')/items?$select=FileLeafRef,FileRef&$top=20&$filter=FileLeafRef eq '@{uriComponent(replace(trim(coalesce(triggerBody()?['text'], '')), '''', ''''''))}' or startswith(FileLeafRef,'@{uriComponent(replace(trim(coalesce(triggerBody()?['text'], '')), '''', ''''''))}.')",
+                "parameters/headers": {
+                  "Accept": "application/json;odata=nometadata",
+                  "Content-Type": "application/json;odata=nometadata"
+                }
+              },
+              "authentication": "@parameters('$authentication')",
+              "retryPolicy": {
+                "type": "fixed",
+                "count": 1,
+                "interval": "PT5S"
+              }
+            },
+            "runtimeConfiguration": {
+              "secureData": {
+                "properties": [
+                  "inputs",
+                  "outputs"
+                ]
+              }
+            }
+          },
+          "Look_in_Pricing": {
+            "type": "OpenApiConnection",
+            "runAfter": {},
+            "inputs": {
+              "host": {
+                "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline",
+                "connectionName": "shared_sharepointonline_asker",
+                "operationId": "HttpRequest"
+              },
+              "parameters": {
+                "dataset": "@parameters('Document intake - site address (zhisong_DISiteUrl)')",
+                "parameters/method": "GET",
+                "parameters/uri": "_api/web/lists/getbytitle('Pricing')/items?$select=FileLeafRef,FileRef&$top=20&$filter=FileLeafRef eq '@{uriComponent(replace(trim(coalesce(triggerBody()?['text'], '')), '''', ''''''))}' or startswith(FileLeafRef,'@{uriComponent(replace(trim(coalesce(triggerBody()?['text'], '')), '''', ''''''))}.')",
+                "parameters/headers": {
+                  "Accept": "application/json;odata=nometadata",
+                  "Content-Type": "application/json;odata=nometadata"
+                }
+              },
+              "authentication": "@parameters('$authentication')",
+              "retryPolicy": {
+                "type": "fixed",
+                "count": 1,
+                "interval": "PT5S"
+              }
+            },
+            "runtimeConfiguration": {
+              "secureData": {
+                "properties": [
+                  "inputs",
+                  "outputs"
+                ]
+              }
+            }
+          },
+          "All_found": {
+            "type": "Compose",
+            "description": "In this order, so a file in Intake comes first.",
+            "runAfter": {
+              "Look_in_Intake": [
+                "Succeeded",
+                "Failed",
+                "TimedOut"
+              ],
+              "Look_in_Test_samples": [
+                "Succeeded",
+                "Failed",
+                "TimedOut"
+              ],
+              "Look_in_Contracts": [
+                "Succeeded",
+                "Failed",
+                "TimedOut"
+              ],
+              "Look_in_Technical_sheets": [
+                "Succeeded",
+                "Failed",
+                "TimedOut"
+              ],
+              "Look_in_Pricing": [
+                "Succeeded",
+                "Failed",
+                "TimedOut"
+              ]
+            },
+            "inputs": "@union(coalesce(outputs('Look_in_Intake')?['body']?['value'], json('[]')), coalesce(outputs('Look_in_Test_samples')?['body']?['value'], json('[]')), coalesce(outputs('Look_in_Contracts')?['body']?['value'], json('[]')), coalesce(outputs('Look_in_Technical_sheets')?['body']?['value'], json('[]')), coalesce(outputs('Look_in_Pricing')?['body']?['value'], json('[]')))",
+            "runtimeConfiguration": {
+              "secureData": {
+                "properties": [
+                  "inputs"
+                ]
+              }
+            }
+          },
+          "Exact": {
+            "type": "Query",
+            "description": "People often leave out .pdf, so a name without it is fine too.",
+            "runAfter": {
+              "All_found": [
+                "Succeeded"
+              ]
+            },
+            "inputs": {
+              "from": "@outputs('All_found')",
+              "where": "@equals(toLower(item()?['FileLeafRef']), toLower(trim(coalesce(triggerBody()?['text'], ''))))"
+            },
+            "runtimeConfiguration": {
+              "secureData": {
+                "properties": [
+                  "inputs",
+                  "outputs"
+                ]
+              }
+            }
+          },
+          "Found": {
+            "type": "Compose",
+            "runAfter": {
+              "Exact": [
+                "Succeeded"
+              ]
+            },
+            "inputs": "@coalesce(first(body('Exact')), first(outputs('All_found')), '')",
+            "runtimeConfiguration": {
+              "secureData": {
+                "properties": [
+                  "inputs"
+                ]
+              }
+            }
+          },
+          "Is_it_there": {
+            "type": "If",
+            "runAfter": {
+              "Found": [
+                "Succeeded"
+              ]
+            },
+            "expression": {
+              "not": {
+                "equals": [
+                  "@empty(outputs('Found'))",
+                  true
+                ]
+              }
+            },
+            "actions": {
+              "Open": {
+                "type": "OpenApiConnection",
+                "description": "With the access of the person who asks: SharePoint refuses what they can't open.",
+                "runAfter": {},
+                "inputs": {
+                  "host": {
+                    "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline",
+                    "connectionName": "shared_sharepointonline_asker",
+                    "operationId": "GetFileContentByPath"
+                  },
+                  "parameters": {
+                    "dataset": "@parameters('Document intake - site address (zhisong_DISiteUrl)')",
+                    "path": "@concat('/', join(skip(split(outputs('Found')?['FileRef'], '/'), 3), '/'))",
+                    "inferContentType": true
+                  },
+                  "authentication": "@parameters('$authentication')",
+                  "retryPolicy": {
+                    "type": "fixed",
+                    "count": 1,
+                    "interval": "PT5S"
+                  }
+                },
+                "runtimeConfiguration": {
+                  "secureData": {
+                    "properties": [
+                      "inputs",
+                      "outputs"
+                    ]
+                  }
+                }
+              },
+              "Read": {
+                "type": "Workflow",
+                "description": "The same reading as for a new document.",
+                "runAfter": {
+                  "Open": [
+                    "Succeeded"
+                  ]
+                },
+                "inputs": {
+                  "host": {
+                    "workflowReferenceName": "{{flow:Intake - Read}}"
+                  },
+                  "body": {
+                    "text": "@outputs('Found')?['FileLeafRef']",
+                    "text_1": "@{base64(body('Open'))}",
+                    "text_2": "",
+                    "text_3": ""
+                  }
+                },
+                "runtimeConfiguration": {
+                  "secureData": {
+                    "properties": [
+                      "inputs",
+                      "outputs"
+                    ]
+                  }
+                }
+              },
+              "Result": {
+                "type": "Compose",
+                "runAfter": {
+                  "Read": [
+                    "Succeeded"
+                  ]
+                },
+                "inputs": "@json(coalesce(body('Read')?['result'], '{\"ok\":false,\"error\":\"read_failed\"}'))",
+                "runtimeConfiguration": {
+                  "secureData": {
+                    "properties": [
+                      "inputs"
+                    ]
+                  }
+                }
+              },
+              "Was_it_read": {
+                "type": "If",
+                "runAfter": {
+                  "Result": [
+                    "Succeeded"
+                  ]
+                },
+                "expression": {
+                  "equals": [
+                    "@outputs('Result')?['ok']",
+                    true
+                  ]
+                },
+                "actions": {
+                  "Has_prices": {
+                    "type": "Compose",
+                    "description": "Also yes when the uploader ticked it on the card.",
+                    "runAfter": {},
+                    "inputs": "@or(outputs('Result')?['containsPrices'], and(equals(outputs('Found')?['DIConfidential'], 'Confidential'), not(contains(createArray('none', 'price_list'), outputs('Result')?['docType']))))",
+                    "runtimeConfiguration": {
+                      "secureData": {
+                        "properties": [
+                          "inputs"
+                        ]
+                      }
+                    }
+                  },
+                  "Fields_found": {
+                    "type": "Query",
+                    "runAfter": {},
+                    "inputs": {
+                      "from": "@coalesce(json('{\"contract\":[\"supplier\",\"documentDate\",\"effectiveDate\",\"endDate\"],\"price_list\":[\"supplier\",\"documentDate\",\"effectiveDate\",\"endDate\",\"currency\"],\"technical_sheet\":[\"supplier\",\"stockNumber\",\"documentDate\",\"revision\"]}')?[outputs('Result')?['docType']], json('[]'))",
+                      "where": "@and(equals(outputs('Result')?['fields']?[item()]?['state'], 'found'), not(empty(outputs('Result')?['fields']?[item()]?['value'])))"
+                    },
+                    "runtimeConfiguration": {
+                      "secureData": {
+                        "properties": [
+                          "inputs",
+                          "outputs"
+                        ]
+                      }
+                    }
+                  },
+                  "Lines": {
+                    "type": "Select",
+                    "description": "One line each: text from a document can't add a line or a link.",
+                    "runAfter": {
+                      "Fields_found": [
+                        "Succeeded"
+                      ]
+                    },
+                    "inputs": {
+                      "from": "@body('Fields_found')",
+                      "select": "@concat(json('{\"supplier\":\"Supplier\",\"stockNumber\":\"Stock number\",\"documentDate\":\"Document date\",\"effectiveDate\":\"Effective date\",\"endDate\":\"End date\",\"currency\":\"Currency\",\"revision\":\"Revision\"}')?[item()], ': ', substring(replace(replace(replace(replace(string(coalesce(outputs('Result')?['fields']?[item()]?['value'], '')), decodeUriComponent('%0D'), ' '), decodeUriComponent('%0A'), ' '), '[', '('), ']', ')'), 0, min(80, length(replace(replace(replace(replace(string(coalesce(outputs('Result')?['fields']?[item()]?['value'], '')), decodeUriComponent('%0D'), ' '), decodeUriComponent('%0A'), ' '), '[', '('), ']', ')')))))"
+                    },
+                    "runtimeConfiguration": {
+                      "secureData": {
+                        "properties": [
+                          "inputs",
+                          "outputs"
+                        ]
+                      }
+                    }
+                  },
+                  "Missing": {
+                    "type": "Select",
+                    "runAfter": {},
+                    "inputs": {
+                      "from": "@outputs('Result')?['missing']",
+                      "select": "@json('{\"supplier\":\"Supplier\",\"stockNumber\":\"Stock number\",\"documentDate\":\"Document date\",\"effectiveDate\":\"Effective date\",\"endDate\":\"End date\",\"currency\":\"Currency\",\"revision\":\"Revision\"}')?[item()]"
+                    },
+                    "runtimeConfiguration": {
+                      "secureData": {
+                        "properties": [
+                          "inputs",
+                          "outputs"
+                        ]
+                      }
+                    }
+                  },
+                  "Unclear": {
+                    "type": "Select",
+                    "runAfter": {},
+                    "inputs": {
+                      "from": "@outputs('Result')?['unclear']",
+                      "select": "@json('{\"supplier\":\"Supplier\",\"stockNumber\":\"Stock number\",\"documentDate\":\"Document date\",\"effectiveDate\":\"Effective date\",\"endDate\":\"End date\",\"currency\":\"Currency\",\"revision\":\"Revision\"}')?[item()]"
+                    },
+                    "runtimeConfiguration": {
+                      "secureData": {
+                        "properties": [
+                          "inputs",
+                          "outputs"
+                        ]
+                      }
+                    }
+                  },
+                  "Text": {
+                    "type": "Compose",
+                    "runAfter": {
+                      "Has_prices": [
+                        "Succeeded"
+                      ],
+                      "Lines": [
+                        "Succeeded"
+                      ],
+                      "Missing": [
+                        "Succeeded"
+                      ],
+                      "Unclear": [
+                        "Succeeded"
+                      ]
+                    },
+                    "inputs": "@concat('- Document: ', outputs('Found')?['FileLeafRef'], decodeUriComponent('%0A-%20'), 'Now in: ', replace(replace(split(outputs('Found')?['FileRef'], '/')[3], 'TechnicalSheets', 'Technical sheets'), 'TestSamples', 'Test samples'), decodeUriComponent('%0A-%20'), 'Type: ', coalesce(json('{\"contract\":\"Contract\",\"price_list\":\"Price list\",\"technical_sheet\":\"Technical sheet\"}')?[outputs('Result')?['docType']], 'None of the three types'), decodeUriComponent('%0A-%20'), 'Contains prices: ', if(outputs('Has_prices'), 'Yes', 'No'), decodeUriComponent('%0A-%20'), 'Goes to: ', if(empty(outputs('Result')?['targetLibrary']), 'Manual filing', if(outputs('Has_prices'), 'Pricing', outputs('Result')?['targetLibrary'])), if(empty(body('Lines')), '', concat(decodeUriComponent('%0A-%20'), join(body('Lines'), decodeUriComponent('%0A-%20')))), decodeUriComponent('%0A-%20'), 'Missing: ', if(empty(body('Missing')), 'none', join(body('Missing'), ', ')), decodeUriComponent('%0A-%20'), 'Unclear: ', if(empty(body('Unclear')), 'none', join(body('Unclear'), ', ')), if(empty(outputs('Result')?['dateErrors']), '', concat(decodeUriComponent('%0A-%20'), 'Wrong: the end date is not after the effective date')))",
+                    "runtimeConfiguration": {
+                      "secureData": {
+                        "properties": [
+                          "inputs"
+                        ]
+                      }
+                    }
+                  }
+                },
+                "else": {
+                  "actions": {}
+                }
+              }
+            },
+            "else": {
+              "actions": {}
+            }
+          },
+          "Respond": {
+            "type": "Response",
+            "kind": "Skills",
+            "description": "Always answers, also when something above failed.",
+            "runAfter": {
+              "Is_it_there": [
+                "Succeeded",
+                "Failed",
+                "TimedOut",
+                "Skipped"
+              ]
+            },
+            "inputs": {
+              "statusCode": 200,
+              "body": {
+                "result": "@{if(not(empty(outputs('Text'))), outputs('Text'), if(and(not(equals(actions('Look_in_Intake')?['status'], 'Succeeded')), not(equals(actions('Look_in_Test_samples')?['status'], 'Succeeded')), not(equals(actions('Look_in_Contracts')?['status'], 'Succeeded')), not(equals(actions('Look_in_Technical_sheets')?['status'], 'Succeeded')), not(equals(actions('Look_in_Pricing')?['status'], 'Succeeded'))), 'I can''t open the document site with your account right now.', if(empty(outputs('Found')), 'I can''t find a document with that name that you can open.', if(equals(outputs('Result')?['error'], 'unsupported'), 'I can only read PDF, PNG and JPG files.', 'I can''t read this document right now. Please try again in a few minutes.'))))}"
+              },
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "result": {
+                    "type": "string",
+                    "title": "result",
+                    "x-ms-dynamically-added": true
+                  }
+                }
+              }
+            },
+            "runtimeConfiguration": {
+              "secureData": {
+                "properties": [
+                  "inputs"
+                ]
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

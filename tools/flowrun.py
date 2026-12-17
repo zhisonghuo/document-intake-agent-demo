@@ -10,7 +10,7 @@ import requests
 from tools.dataverse import Dataverse, azure_token
 
 API = "/providers/Microsoft.PowerApps/apis/"
-REFERENCES = {"shared_sharepointonline": "zhisong_disharepoint", "shared_teams": "zhisong_diteams",
+REFERENCES = {"shared_sharepointonline": "zhisong_disharepoint", "shared_sharepointonline_asker": "zhisong_disharepointasker", "shared_teams": "zhisong_diteams",
               "shared_office365": "zhisong_dioutlook", "shared_commondataserviceforapps": "zhisong_didataverse"}
 END_STATES = ("Succeeded", "Failed", "Cancelled", "TimedOut")
 

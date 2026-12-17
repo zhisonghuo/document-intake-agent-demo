@@ -99,7 +99,7 @@ class Check:
 
 
 def call(child: str, file_id: str, kind: str, prices: str, details: dict, person: str, role: str, accepted: str = "", comment: str = "") -> dict:
-    fields = {k: {"value": v} for k, v in details.items()}
+    fields = {k: v if isinstance(v, dict) else {"value": v} for k, v in details.items()}
     values = (file_id, kind, prices, json.dumps(fields), person, role, accepted, comment)
     return {"type": "Workflow", "runAfter": {}, "inputs": {"host": {"workflowReferenceName": child}, "body": {f"text_{n}" if n else "text": v for n, v in enumerate(values)}}}
 
@@ -170,6 +170,8 @@ def checks() -> int:
         place("accepted by the uploader", "Not accepted.pdf", "PL-015.pdf")
         place("breaks halfway", "Breaks.pdf", "TS-201.pdf")
         accept = json.dumps(["Price list: currency"])
+        number = {"supplier": {"value": "", "lookupId": suppliers[CONTRACT["supplier"]]}}  # a list ID can arrive as a number or as text
+        text = {"supplier": {"value": "", "lookupId": str(suppliers[SHEET["supplier"]])}}
         without = {k: v for k, v in PRICES.items() if k != "currency"}
         one = run(dv, {
             "price_list": call(child, ids["price list"], "price_list", "true", PRICES, uploader, "uploader", comment="Looks right"),
@@ -177,13 +179,13 @@ def checks() -> int:
             "somebody_else": call(child, ids["of somebody else"], "contract", "false", CONTRACT, uploader, "uploader"),
             "twice_a": call(child, ids["twice at once"], "technical_sheet", "false", SHEET, uploader, "uploader"),
             "twice_b": call(child, ids["twice at once"], "technical_sheet", "false", SHEET, uploader, "uploader"),
-            "odd_name": call(child, ids["odd name"], "technical_sheet", "false", SHEET, uploader, "uploader"),
+            "odd_name": call(child, ids["odd name"], "technical_sheet", "false", {**SHEET, **text}, uploader, "uploader"),
             "pretends": call(child, ids["pretends to be owner"], "contract", "false", CONTRACT, uploader, "owner"),
             "taken_off": call(child, ids["prices taken off"], "contract", "false", CONTRACT, uploader, "uploader"),
             "no_prices_seen": call(child, ids["no prices seen in it"], "price_list", "false", PRICES, uploader, "uploader"),
             "wrong_order": call(child, ids["ends before it starts"], "contract", "false", {**CONTRACT, "endDate": "2027-01-31"}, uploader, "uploader"),
             "no_such_date": call(child, ids["date that doesn't exist"], "contract", "false", {**CONTRACT, "endDate": "2029-02-30"}, uploader, "uploader"),
-            "by_owner": call(child, ids["by the owner"], "contract", "false", CONTRACT, owner, "owner"),
+            "by_owner": call(child, ids["by the owner"], "contract", "false", {**CONTRACT, **number}, owner, "owner"),
             "reviewer_accepts": call(child, ids["accepted by the reviewer"], "price_list", "true", without, reviewer, "reviewer", accept, "Supplier confirms USD later"),
             "uploader_accepts": call(child, ids["accepted by the uploader"], "price_list", "true", without, uploader, "uploader", accept),
             "breaks": call(child, ids["breaks halfway"], "technical_sheet", "false", {**SHEET, "revision": "C" * 300}, uploader, "uploader"),

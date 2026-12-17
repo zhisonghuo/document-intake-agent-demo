@@ -16,6 +16,7 @@ from tools.dataverse import SOLUTION, Dataverse  # noqa: E402
 PUBLISHER = "Zhisong"
 CONNECTIONS = {  # name in the solution -> label, connector, key in the private .env
     "zhisong_disharepoint": ("Document intake - SharePoint", "shared_sharepointonline", "CONN_SHAREPOINT"),
+    "zhisong_disharepointasker": ("Document intake - SharePoint of the person who asks", "shared_sharepointonline", "CONN_SHAREPOINT"),  # the agent's tools swap in that person's own
     "zhisong_diteams": ("Document intake - Teams", "shared_teams", "CONN_TEAMS"),
     "zhisong_dioutlook": ("Document intake - Outlook", "shared_office365", "CONN_OFFICE365"),
     "zhisong_didataverse": ("Document intake - Dataverse", "shared_commondataserviceforapps", "CONN_DATAVERSE"),

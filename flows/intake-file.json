@@ -309,7 +309,7 @@
                 },
                 "inputs": {
                   "from": "@outputs('Suppliers')?['body/value']",
-                  "where": "@if(empty(outputs('Given')?['supplier']?['lookupId']), equals(toLower(trim(item()?['Title'])), toLower(trim(string(coalesce(outputs('Given')?['supplier']?['value'], ''))))), equals(string(item()?['ID']), string(outputs('Given')?['supplier']?['lookupId'])))"
+                  "where": "@if(empty(string(coalesce(outputs('Given')?['supplier']?['lookupId'], ''))), equals(toLower(trim(item()?['Title'])), toLower(trim(string(coalesce(outputs('Given')?['supplier']?['value'], ''))))), equals(string(item()?['ID']), string(outputs('Given')?['supplier']?['lookupId'])))"
                 },
                 "runtimeConfiguration": {
                   "secureData": {

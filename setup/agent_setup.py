@@ -1,26 +1,29 @@
-"""Create or update the Copilot Studio agent from agent/instructions.md, then publish it.
+"""Create or update the Copilot Studio agent from agent/instructions.md and agent/tools/, then publish it.
 
   python setup/agent_setup.py            create or update, and publish
   python setup/agent_setup.py --verify   only show the agent
 
 It is an agent of the standard type (template default-*): the newer Microsoft Copilot type can't send the
-first message in Teams. Adding the Teams channel, sharing and installing are done in the portal.
+first message in Teams. Deploy the flows of the tools first (tools/deploy_flow.py). Adding the Teams channel, sharing and installing are done in the portal.
 """
 from __future__ import annotations
 
 import argparse
 import json
+import re
 import sys
 import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+from tools import deploy_flow  # noqa: E402
 from tools.dataverse import Dataverse  # noqa: E402
 
 NAME = "Document Intake Agent"
 SCHEMA = "zhisong_DocumentIntakeAgent"
-INSTRUCTIONS_COMPONENT = 15
+TOOLS = ROOT / "agent" / "tools"
+INSTRUCTIONS_COMPONENT, TOOL_COMPONENT = 15, 9
 MICROSOFT_LOGIN, ALWAYS = 2, 1
 
 
@@ -59,11 +62,44 @@ def wait_until(dv: Dataverse, what: str, ready, seconds: int = 300) -> dict:
     raise SystemExit(f"{what}: not finished after {seconds} s: {(bot.get('synchronizationstatus') or '')[:600]}")
 
 
+def tool_schema(file: Path) -> str:
+    return f"{SCHEMA}.action.{file.stem.title().replace('-', '')}"
+
+
+def save_tool(dv: Dataverse, file: Path, bot: str) -> None:
+    text = file.read_text(encoding="utf-8")
+    name = re.search(r"^modelDisplayName: (.+)$", text, re.M)[1]
+    flow = deploy_flow.flow_id(dv, re.search(r"\{\{flow:([^{}]+)\}\}", text)[1])
+    component, schema = {"name": name, "data": deploy_flow.fill(text, dv, False)}, tool_schema(file)
+    if not dv.find("botcomponents", "botcomponentid", f"schemaname eq '{schema}'"):
+        dv.call("POST", "botcomponents", {**component, "schemaname": schema, "componenttype": TOOL_COMPONENT, "language": 1033,
+                                          "parentbotid@odata.bind": f"/bots({bot})"}, solution=True)
+    tool = dv.find("botcomponents", "botcomponentid", f"schemaname eq '{schema}'")[0]["botcomponentid"]
+    dv.call("PATCH", f"botcomponents({tool})", component, solution=True)
+    if not dv.call("GET", f"botcomponents({tool})/botcomponent_workflow?$select=name")["value"]:  # without this link the agent says FlowNotFound
+        dv.call("POST", f"botcomponents({tool})/botcomponent_workflow/$ref", {"@odata.id": f"{dv.base}workflows({flow})"})
+    print(f"saved    tool {name}")
+
+
+def publish_errors(before: dict, after: dict) -> list[str]:
+    """What Copilot Studio says is wrong, when a publish ended since `before` and failed."""
+    last = [json.loads(b.get("synchronizationstatus") or "{}").get("lastFinishedPublishOperation") or {} for b in (before, after)]
+    if last[0].get("operationEnd") == last[1].get("operationEnd") or last[1].get("status") != "Failed":
+        return []
+    found = [e.get("errorMessage", "") for part in last[1].get("diagnosticDetails", []) for e in part.get("diagnosticList", [])]
+    return list(dict.fromkeys(found)) or ["no reason given"]
+
+
 def publish(dv: Dataverse) -> dict:
-    """Changes reach people in Teams only after this."""
+    """Changes reach people in Teams only after this. After a failed publish they keep the version before."""
     bot = find(dv)
+
+    def ready(now: dict) -> bool:
+        if errors := publish_errors(bot, now):
+            raise SystemExit("not published, the version before stays live:\n  " + "\n  ".join(errors))
+        return bool(now.get("publishedon")) and now["publishedon"] != bot.get("publishedon")
     dv.call("POST", f"bots({bot['botid']})/Microsoft.Dynamics.CRM.PvaPublish", {})
-    return wait_until(dv, "publish", lambda b: b.get("publishedon") and b["publishedon"] != bot.get("publishedon"))
+    return wait_until(dv, "publish", ready)
 
 
 def main() -> int:
@@ -86,6 +122,8 @@ def main() -> int:
             dv.call("POST", "botcomponents", {**component, "schemaname": f"{SCHEMA}.gpt.default", "componenttype": INSTRUCTIONS_COMPONENT,
                                               "language": 1033, "parentbotid@odata.bind": f"/bots({bot['botid']})"}, solution=True)
         print("saved    instructions")
+        for file in sorted(TOOLS.glob("*.yaml")):
+            save_tool(dv, file, bot["botid"])
         if not provisioned(bot):
             dv.call("POST", f"bots({bot['botid']})/Microsoft.Dynamics.CRM.PvaProvision", {})
             wait_until(dv, "provision", provisioned)
