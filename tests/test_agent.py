@@ -72,6 +72,25 @@ def test_the_question_covers_what_was_read_and_says_what_no_does():
     assert question.endswith(" Reply yes to file it. If you reply no, nothing is filed and you can tell me what should be different.")
 
 
+def test_a_question_it_does_not_know_gets_help_not_the_default_text():
+    """The default is "Sorry, I am not able to find a related topic", also for "How long is a card open?" (seen 2026-12-17)."""
+    topic = (agent_setup.TOPICS / "fallback.yaml").read_text(encoding="utf-8")
+    assert "kind: OnUnknownIntent" in topic and topic.count("kind: SendActivity") == 1
+    assert "Check PL-014" in topic and "File PL-014" in topic and "Pricing" in topic
+    assert agent_setup.topic_schema(agent_setup.TOPICS / "fallback.yaml") == "zhisong_DocumentIntakeAgent.topic.Fallback"
+
+
+def test_a_topic_is_created_once_and_then_updated():
+    class Fake:
+        def __init__(self, rows): self.rows, self.calls = rows, []
+        def find(self, *_): return self.rows
+        def call(self, method, path, body=None, solution=False): self.calls.append((method, path, solution))
+    for rows, want in (([], ("POST", "botcomponents", True)), ([{"botcomponentid": "x"}], ("PATCH", "botcomponents(x)", True))):
+        dv = Fake(rows)
+        agent_setup.save_topic(dv, agent_setup.TOPICS / "fallback.yaml", "bot")
+        assert dv.calls == [want]
+
+
 def bot(end, status, *messages):
     return {"synchronizationstatus": json.dumps({"lastFinishedPublishOperation": {
         "operationEnd": end, "status": status, "diagnosticDetails": [{"diagnosticList": [{"errorMessage": m} for m in messages]}]}})}

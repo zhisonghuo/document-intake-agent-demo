@@ -1,0 +1,14 @@
+kind: AdaptiveDialog
+beginDialog:
+  kind: OnUnknownIntent
+  id: main
+  actions:
+    - kind: SendActivity
+      id: sendMessage_help
+      activity: |-
+        I check and file supplier documents, nothing else. You can write:
+
+        - Check PL-014: I read the document and tell you what is missing.
+        - File PL-014: I show you the details and file it after your yes.
+
+        How it works: upload a document to Intake and you get a card here, which says until when you can answer it. After that you can still file the document in this chat. Documents with prices go to Pricing, which only the pricing group can open.

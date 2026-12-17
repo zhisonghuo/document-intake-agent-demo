@@ -257,6 +257,11 @@ def test_text_from_a_document_cannot_add_a_line_or_a_link(name):
     assert "decodeUriComponent('%0A')" in clean and "decodeUriComponent('%0D')" in clean and "'['" in clean
 
 
+def test_the_uploader_is_told_when_only_the_owner_can_file():
+    actions = FLOWS["intake-file"]["flow"]["properties"]["definition"]["actions"]
+    assert "'Manual filing'), 'This document waits for the owner, who files it by hand.'" in json.dumps(actions, ensure_ascii=False)
+
+
 def test_empty_never_gets_an_id(definition):
     """empty() refuses a number, and list item IDs are numbers (failed twice: 2026-12-16 and 2026-12-17)."""
     text = json.dumps(definition)

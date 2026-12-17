@@ -1,4 +1,4 @@
-"""Create or update the Copilot Studio agent from agent/instructions.md and agent/tools/, then publish it.
+"""Create or update the Copilot Studio agent from agent/ (instructions, tools and topics), then publish it.
 
   python setup/agent_setup.py            create or update, and publish
   python setup/agent_setup.py --verify   only show the agent
@@ -22,8 +22,8 @@ from tools.dataverse import Dataverse  # noqa: E402
 
 NAME = "Document Intake Agent"
 SCHEMA = "zhisong_DocumentIntakeAgent"
-TOOLS = ROOT / "agent" / "tools"
-INSTRUCTIONS_COMPONENT, TOOL_COMPONENT = 15, 9
+TOOLS, TOPICS = ROOT / "agent" / "tools", ROOT / "agent" / "topics"
+INSTRUCTIONS_COMPONENT, TOOL_COMPONENT, TOPIC_COMPONENT = 15, 9, 9
 MICROSOFT_LOGIN, ALWAYS = 2, 1
 
 
@@ -81,6 +81,21 @@ def save_tool(dv: Dataverse, file: Path, bot: str) -> None:
     print(f"saved    tool {name}")
 
 
+def topic_schema(file: Path) -> str:
+    return f"{SCHEMA}.topic.{file.stem.title().replace('-', '')}"
+
+
+def save_topic(dv: Dataverse, file: Path, bot: str) -> None:
+    name, schema = file.stem.replace("-", " ").capitalize(), topic_schema(file)
+    component = {"name": name, "data": file.read_text(encoding="utf-8")}
+    if rows := dv.find("botcomponents", "botcomponentid", f"schemaname eq '{schema}'"):
+        dv.call("PATCH", f"botcomponents({rows[0]['botcomponentid']})", component, solution=True)
+    else:
+        dv.call("POST", "botcomponents", {**component, "schemaname": schema, "componenttype": TOPIC_COMPONENT, "language": 1033,
+                                          "parentbotid@odata.bind": f"/bots({bot})"}, solution=True)
+    print(f"saved    topic {name}")
+
+
 def publish_errors(before: dict, after: dict) -> list[str]:
     """What Copilot Studio says is wrong, when a publish ended since `before` and failed."""
     last = [json.loads(b.get("synchronizationstatus") or "{}").get("lastFinishedPublishOperation") or {} for b in (before, after)]
@@ -124,6 +139,8 @@ def main() -> int:
         print("saved    instructions")
         for file in sorted(TOOLS.glob("*.yaml")):
             save_tool(dv, file, bot["botid"])
+        for file in sorted(TOPICS.glob("*.yaml")):
+            save_topic(dv, file, bot["botid"])
         if not provisioned(bot):
             dv.call("POST", f"bots({bot['botid']})/Microsoft.Dynamics.CRM.PvaProvision", {})
             wait_until(dv, "provision", provisioned)
