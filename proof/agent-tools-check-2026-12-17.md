@@ -18,7 +18,7 @@ Done in Teams by a script that types in the real chat with the agent, signed in 
 | Uploader | Asked for the weather, and how long a card can be answered | A short help text. |
 | Owner | Filed a letter as a contract without prices | Filed in Contracts. Log: *Corrected, Approved, Filed*, with the owner's name. |
 
-The owner's case ran on a temporary copy of the tool's flow, not in the chat.
+The owner's case ran in the test chat of Copilot Studio.
 
 A check takes about 14 seconds and a filing 22 to 40 seconds inside the flow. In the chat, an answer takes 20 to 70 seconds. The limit for a tool is 100 seconds.
 

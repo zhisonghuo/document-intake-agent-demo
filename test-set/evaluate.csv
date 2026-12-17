@@ -1,0 +1,33 @@
+Question,Expected response
+Check document PL-014,"Type: Price list
+Goes to: Pricing
+Missing: none
+Unclear: none"
+Check document PL-015,"Type: Price list
+Goes to: Pricing
+Missing: Currency
+Unclear: none"
+Check document CT-101,"Type: Contract
+Goes to: Contracts
+Missing: none
+Unclear: none"
+Check document CT-102,"Type: Contract
+Goes to: Pricing
+Missing: none
+Unclear: none"
+Check document TS-201,"Type: Technical sheet
+Goes to: Technical sheets
+Missing: none
+Unclear: none"
+Check document TS-202,"Type: Technical sheet
+Goes to: Technical sheets
+Missing: Stock number
+Unclear: none"
+Check document PL-016,"Type: Price list
+Goes to: Pricing
+Missing: none
+Unclear: Supplier"
+Check document LT-301,"Type: None of the three types
+Goes to: Manual filing
+Missing: none
+Unclear: none"
