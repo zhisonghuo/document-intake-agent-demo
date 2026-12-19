@@ -19,6 +19,9 @@ sys.path.insert(0, str(ROOT))
 TYPES = {"contract": "Contract", "price_list": "Price list", "technical_sheet": "Technical sheet"}
 COLUMNS = {"supplier": "DISupplierId", "stockNumber": "DIStockNo", "documentDate": "DIDocDate", "effectiveDate": "DIEffective",
            "endDate": "DIEnd", "currency": "DICurrency", "revision": "DIRevision"}
+COMMON = {"supplier", "documentDate"}
+FIELDS = {"contract": COMMON | {"effectiveDate", "endDate"}, "price_list": COMMON | {"effectiveDate", "endDate", "currency"},
+          "technical_sheet": COMMON | {"stockNumber", "revision"}}  # expected.csv also lists what a document prints but its type doesn't store
 DATES = ("documentDate", "effectiveDate", "endDate")
 LIBRARIES = {"Intake": "Intake", "Contracts": "Contracts", "TechnicalSheets": "Technical sheets", "Pricing": "Pricing"}
 LABELS = {"uniquePermissions": "own permissions", "confidential": "confidentiality"}
@@ -28,12 +31,11 @@ def expected(row: dict[str, str]) -> dict:
     """The end state a document of expected.csv should reach."""
     supplied = dict(pair.split("=", 1) for pair in row["supplied"].split(";") if pair)
     filed = row["finalStatus"] == "Filed"
-    want = {"library": row["finalLibrary"], "status": row["finalStatus"]}
-    if row["docType"] in TYPES:
-        want["type"] = TYPES[row["docType"]]
-    want |= {"confidential": "Confidential" if row["finalLibrary"] == "Pricing" else "Internal", "uniquePermissions": not filed,
-             "details": {field: supplied.get(field, row[field]) or None for field in COLUMNS},
-             "events": ["Proposed"] + (["Corrected"] if supplied else []) + (["Approved", "Filed"] if filed else [])}
+    want = {"library": row["finalLibrary"], "status": row["finalStatus"], "uniquePermissions": not filed}
+    if row["docType"] in TYPES:  # a document of no known type waits for the owner without any details
+        want |= {"type": TYPES[row["docType"]], "confidential": "Confidential" if row["finalLibrary"] == "Pricing" else "Internal",
+                 "details": {field: (supplied.get(field, row[field]) or None) if field in FIELDS[row["docType"]] else None for field in COLUMNS}}
+    want["events"] = ["Proposed"] + (["Corrected"] if supplied else []) + (["Approved", "Filed"] if filed else [])
     return want
 
 

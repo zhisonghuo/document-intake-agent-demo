@@ -46,8 +46,14 @@ def test_supplied_values_replace_the_document_and_need_a_corrected_row():
 
 def test_manual_filing_stays_locked_in_intake():
     t8 = expected(ROWS["T8"])
-    assert (t8["library"], t8["status"], t8["uniquePermissions"], t8["confidential"], t8["events"]) == ("Intake", "Manual filing", True, "Internal", ["Proposed"])
-    assert "type" not in t8
+    assert t8 == {"library": "Intake", "status": "Manual filing", "uniquePermissions": True, "events": ["Proposed"]}
+
+
+def test_only_the_fields_of_the_type_are_expected():
+    """expected.csv holds what is printed in the document; a contract's currency is not stored (DESIGN 4.3)."""
+    t3 = expected(ROWS["T3"])["details"]
+    assert ROWS["T3"]["currency"] == "USD" and t3["currency"] is None
+    assert t3["endDate"] == "2029-01-31"
 
 
 def test_actual_reads_what_sharepoint_returns():
