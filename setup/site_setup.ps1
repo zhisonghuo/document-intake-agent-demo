@@ -194,6 +194,13 @@ function Build-Site {
         Set-PnPView -List $name -Identity $view.Id -Connection $site -Fields (@('DocIcon', 'LinkFilename', 'ContentType') + $columns + 'Modified') | Out-Null
     }
 
+    Add-ListColumn 'Intake' 'ReviewReason' 'Reason of the reviewer' 'Note' "RichText='FALSE' NumLines='3'"
+    if (-not (Get-PnPView -List 'Intake' -Connection $site | Where-Object Title -eq 'Rejected')) {
+        Add-PnPView -List 'Intake' -Title 'Rejected' -Fields 'DocIcon', 'LinkFilename', 'ContentType', 'DISupplier', 'ReviewReason', 'Author', 'Modified' -Connection $site `
+            -Query "<Where><Eq><FieldRef Name='DIStatus'/><Value Type='Choice'>Rejected</Value></Eq></Where><OrderBy><FieldRef Name='Modified' Ascending='FALSE'/></OrderBy>" | Out-Null
+        Write-Step 'view Rejected'
+    }
+
     Write-Host 'People and permissions'
     foreach ($name in $groups.Keys) {
         if (-not (Get-PnPGroup -Identity $name -Connection $site -ErrorAction SilentlyContinue)) { New-PnPGroup -Title $name -Owner $owners -Connection $site | Out-Null; Write-Step $name }
@@ -238,6 +245,8 @@ function Test-Site {
         Test-Item "$name`: all $($columns.Count) columns" ($missing.Count -eq 0) "missing: $missing"
         Test-Item "$name`: version history on" (Get-PnPList -Identity $name -Connection $site).EnableVersioning
     }
+    $view = Get-PnPView -List 'Intake' -Connection $site | Where-Object Title -eq 'Rejected'
+    Test-Item 'Intake: view Rejected with the reason' ($view.ViewQuery -like '*Rejected*' -and 'ReviewReason' -in $view.ViewFields)
     Test-Item 'Approval log: version history on' (Get-PnPList -Identity 'Approval log' -Connection $site).EnableVersioning
     $found = Get-PnPListItem -List 'Suppliers' -Connection $site
     Test-Item "Suppliers: $($suppliers.Count)" ($found.Count -eq $suppliers.Count) "found $($found.Count)"

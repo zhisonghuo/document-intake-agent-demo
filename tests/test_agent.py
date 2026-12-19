@@ -49,6 +49,13 @@ def test_tools_hold_no_ids(tool):
     assert not re.search(r"[0-9a-f]{8}-[0-9a-f]{4}", tool)
 
 
+def test_the_agent_does_not_ask_for_what_only_the_document_can_show():
+    rules = json.loads((agent_setup.ROOT / "setup" / "requirements.json").read_text(encoding="utf-8"))
+    line = next(x for x in (agent_setup.ROOT / "agent" / "instructions.md").read_text(encoding="utf-8").splitlines() if "Only the document itself" in x)
+    words = {"revision": "revision", "effectiveDate": "effective date", "endDate": "end date"}
+    assert {words[r["field"]] for r in rules if r["active"] and r["check"] == "Field present" and not r["canSupply"]} == {w for w in words.values() if w in line}
+
+
 def test_the_instructions_use_the_tools_real_names():
     text = (agent_setup.ROOT / "agent" / "instructions.md").read_text(encoding="utf-8")
     for file in FILES:

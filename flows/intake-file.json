@@ -120,6 +120,13 @@
                     "description": "Goes into the approval log",
                     "x-ms-dynamically-added": true,
                     "x-ms-content-hint": "TEXT"
+                  },
+                  "text_8": {
+                    "type": "string",
+                    "title": "Open requirements",
+                    "description": "JSON list of titles that only a reviewer can let pass, from Intake - Read",
+                    "x-ms-dynamically-added": true,
+                    "x-ms-content-hint": "TEXT"
                   }
                 }
               }
@@ -442,15 +449,77 @@
                   }
                 }
               },
-              "May_this_person": {
+              "Is_the_uploader": {
                 "type": "Compose",
-                "description": "The uploader while the file waits for an answer, the owner also after a problem, the reviewer during a review.",
                 "runAfter": {
                   "Item": [
                     "Succeeded"
                   ]
                 },
-                "inputs": "@and(not(empty(toLower(trim(coalesce(triggerBody()?['text_4'], ''))))), or(and(equals(triggerBody()?['text_5'], 'uploader'), or(equals(toLower(coalesce(outputs('Item')?['body']?['Author']?['EMail'], '')), toLower(trim(coalesce(triggerBody()?['text_4'], '')))), equals(toLower(last(split(coalesce(outputs('Item')?['body']?['Author']?['Name'], ''), '|'))), toLower(trim(coalesce(triggerBody()?['text_4'], ''))))), contains(createArray('Waiting for uploader', 'Waiting'), coalesce(outputs('Item')?['body']?['DIStatus'], ''))), and(equals(triggerBody()?['text_5'], 'owner'), equals(toLower(parameters('Document intake - owner e-mail (zhisong_DIOwnerEmail)')), toLower(trim(coalesce(triggerBody()?['text_4'], '')))), contains(createArray('Waiting for uploader', 'Waiting', 'Manual filing', 'Failed'), coalesce(outputs('Item')?['body']?['DIStatus'], ''))), and(equals(triggerBody()?['text_5'], 'reviewer'), equals(toLower(parameters('Document intake - reviewer e-mail (zhisong_DIReviewerEmail)')), toLower(trim(coalesce(triggerBody()?['text_4'], '')))), equals(coalesce(outputs('Item')?['body']?['DIStatus'], ''), 'In review'))))"
+                "inputs": "@or(equals(toLower(coalesce(outputs('Item')?['body']?['Author']?['EMail'], '')), toLower(trim(coalesce(triggerBody()?['text_4'], '')))), equals(toLower(last(split(coalesce(outputs('Item')?['body']?['Author']?['Name'], ''), '|'))), toLower(trim(coalesce(triggerBody()?['text_4'], '')))))"
+              },
+              "Reviewer": {
+                "type": "Compose",
+                "description": "The owner stands in for a reviewer who uploaded the document.",
+                "runAfter": {
+                  "Item": [
+                    "Succeeded"
+                  ]
+                },
+                "inputs": "@if(or(equals(toLower(coalesce(outputs('Item')?['body']?['Author']?['EMail'], '')), toLower(parameters('Document intake - reviewer e-mail (zhisong_DIReviewerEmail)'))), equals(toLower(last(split(coalesce(outputs('Item')?['body']?['Author']?['Name'], ''), '|'))), toLower(parameters('Document intake - reviewer e-mail (zhisong_DIReviewerEmail)')))), toLower(parameters('Document intake - owner e-mail (zhisong_DIOwnerEmail)')), toLower(parameters('Document intake - reviewer e-mail (zhisong_DIReviewerEmail)')))"
+              },
+              "May_this_person": {
+                "type": "Compose",
+                "description": "The uploader while the file waits for an answer, the owner also after a problem, the reviewer during a review, and nobody reviews their own document.",
+                "runAfter": {
+                  "Is_the_uploader": [
+                    "Succeeded"
+                  ],
+                  "Reviewer": [
+                    "Succeeded"
+                  ]
+                },
+                "inputs": "@and(not(empty(toLower(trim(coalesce(triggerBody()?['text_4'], ''))))), or(and(equals(triggerBody()?['text_5'], 'uploader'), outputs('Is_the_uploader'), contains(createArray('Waiting for uploader', 'Waiting'), coalesce(outputs('Item')?['body']?['DIStatus'], ''))), and(equals(triggerBody()?['text_5'], 'owner'), equals(toLower(parameters('Document intake - owner e-mail (zhisong_DIOwnerEmail)')), toLower(trim(coalesce(triggerBody()?['text_4'], '')))), contains(createArray('Waiting for uploader', 'Waiting', 'Manual filing', 'Failed'), coalesce(outputs('Item')?['body']?['DIStatus'], ''))), and(equals(triggerBody()?['text_5'], 'reviewer'), not(outputs('Is_the_uploader')), equals(outputs('Reviewer'), toLower(trim(coalesce(triggerBody()?['text_4'], '')))), equals(coalesce(outputs('Item')?['body']?['DIStatus'], ''), 'In review'))))"
+              },
+              "Open_rules": {
+                "type": "Compose",
+                "description": "What the document itself does not show, according to Intake - Read. A typed value can't make up for that.",
+                "runAfter": {},
+                "inputs": "@if(empty(triggerBody()?['text_8']), json('[]'), json(triggerBody()?['text_8']))"
+              },
+              "Rules_left": {
+                "type": "Query",
+                "runAfter": {
+                  "Open_rules": [
+                    "Succeeded"
+                  ],
+                  "Accepted_by_reviewer": [
+                    "Succeeded"
+                  ]
+                },
+                "inputs": {
+                  "from": "@outputs('Open_rules')",
+                  "where": "@not(contains(outputs('Accepted_by_reviewer'), item()))"
+                }
+              },
+              "Needed": {
+                "type": "Compose",
+                "runAfter": {
+                  "Names_not_met": [
+                    "Succeeded"
+                  ],
+                  "Rules_left": [
+                    "Succeeded"
+                  ]
+                },
+                "inputs": "@union(body('Names_not_met'), body('Rules_left'))",
+                "runtimeConfiguration": {
+                  "secureData": {
+                    "properties": [
+                      "inputs"
+                    ]
+                  }
+                }
               },
               "Decision": {
                 "type": "Compose",
@@ -462,7 +531,7 @@
                   "Library": [
                     "Succeeded"
                   ],
-                  "Names_not_met": [
+                  "Needed": [
                     "Succeeded"
                   ],
                   "May_this_person": [
@@ -473,8 +542,8 @@
                   ]
                 },
                 "inputs": {
-                  "outcome": "@if(or(equals(coalesce(outputs('Item')?['body']?['DIStatus'], ''), 'Filed'), equals(coalesce(outputs('Item')?['body']?['DIStatus'], ''), 'Filing')), 'already_filed', if(and(outputs('May_this_person'), not(empty(outputs('Target')?['type'])), equals(actions('Real_dates')?['status'], 'Succeeded'), equals(join(createArray(outputs('Real_dates')?['documentDate'], outputs('Real_dates')?['effectiveDate'], outputs('Real_dates')?['endDate']), '|'), join(createArray(outputs('Details')?['documentDate'], outputs('Details')?['effectiveDate'], outputs('Details')?['endDate']), '|')), or(empty(outputs('Details')?['currency']), contains(createArray('USD', 'EUR', 'GBP', 'SGD', 'AUD'), outputs('Details')?['currency'])), empty(body('Requirements_not_met'))), 'go', 'blocked'))",
-                  "message": "@if(equals(coalesce(outputs('Item')?['body']?['DIStatus'], ''), 'Filed'), concat('This document is already filed in ', if(equals(split(outputs('Find_file')?['body']?['ServerRelativeUrl'], '/')[3], 'TechnicalSheets'), 'Technical sheets', split(outputs('Find_file')?['body']?['ServerRelativeUrl'], '/')[3]), '.'), if(equals(coalesce(outputs('Item')?['body']?['DIStatus'], ''), 'Filing'), 'This document is being filed right now.', if(not(outputs('May_this_person')), if(equals(coalesce(outputs('Item')?['body']?['DIStatus'], ''), 'Manual filing'), 'This document waits for the owner, who files it by hand.', 'Only the person who uploaded this document or the owner can file it, and only while it waits for an answer.'), if(empty(outputs('Target')?['type']), 'Choose the document type: contract, price list or technical sheet.', if(not(empty(body('Requirements_not_met'))), concat('Not filed yet. Still needed: ', join(body('Names_not_met'), '; '), '.'), 'Not filed yet. Use real dates written as YYYY-MM-DD, and one of these currencies: USD, EUR, GBP, SGD, AUD.')))))"
+                  "outcome": "@if(or(equals(coalesce(outputs('Item')?['body']?['DIStatus'], ''), 'Filed'), equals(coalesce(outputs('Item')?['body']?['DIStatus'], ''), 'Filing')), 'already_filed', if(and(outputs('May_this_person'), not(empty(outputs('Target')?['type'])), equals(actions('Real_dates')?['status'], 'Succeeded'), equals(join(createArray(outputs('Real_dates')?['documentDate'], outputs('Real_dates')?['effectiveDate'], outputs('Real_dates')?['endDate']), '|'), join(createArray(outputs('Details')?['documentDate'], outputs('Details')?['effectiveDate'], outputs('Details')?['endDate']), '|')), or(empty(outputs('Details')?['currency']), contains(createArray('USD', 'EUR', 'GBP', 'SGD', 'AUD'), outputs('Details')?['currency'])), empty(outputs('Needed'))), 'go', 'blocked'))",
+                  "message": "@if(equals(coalesce(outputs('Item')?['body']?['DIStatus'], ''), 'Filed'), concat('This document is already filed in ', if(equals(split(outputs('Find_file')?['body']?['ServerRelativeUrl'], '/')[3], 'TechnicalSheets'), 'Technical sheets', split(outputs('Find_file')?['body']?['ServerRelativeUrl'], '/')[3]), '.'), if(equals(coalesce(outputs('Item')?['body']?['DIStatus'], ''), 'Filing'), 'This document is being filed right now.', if(not(outputs('May_this_person')), if(equals(coalesce(outputs('Item')?['body']?['DIStatus'], ''), 'Manual filing'), 'This document waits for the owner, who files it by hand.', if(equals(coalesce(outputs('Item')?['body']?['DIStatus'], ''), 'In review'), 'This document waits for a reviewer.', if(equals(coalesce(outputs('Item')?['body']?['DIStatus'], ''), 'Rejected'), 'The reviewer rejected this document. Upload a corrected file under a new name.', 'Only the person who uploaded this document or the owner can file it, and only while it waits for an answer.'))), if(empty(outputs('Target')?['type']), 'Choose the document type: contract, price list or technical sheet.', if(not(empty(outputs('Needed'))), concat('Not filed yet. Still needed: ', join(outputs('Needed'), '; '), '.', if(or(empty(body('Rules_left')), equals(triggerBody()?['text_5'], 'reviewer')), '', ' The document itself has to show this, or a reviewer has to accept the gap. Upload the file again under a new name to get a card for that.')), 'Not filed yet. Use real dates written as YYYY-MM-DD, and one of these currencies: USD, EUR, GBP, SGD, AUD.')))))"
                 },
                 "runtimeConfiguration": {
                   "secureData": {
@@ -940,6 +1009,7 @@
                         "item/LogFinalLibrary": "@outputs('Library')?['name']",
                         "item/LogFinal": "@string(outputs('Details'))",
                         "item/LogActor/Claims": "@concat('i:0#.f|membership|', toLower(trim(coalesce(triggerBody()?['text_4'], ''))))",
+                        "item/LogRules": "@if(empty(outputs('Accepted_by_reviewer')), '', concat('Accepted by the reviewer: ', join(outputs('Accepted_by_reviewer'), '; ')))",
                         "item/LogComment": "@triggerBody()?['text_7']",
                         "item/LogWhen": "@utcNow()",
                         "item/LogRun": "@concat('https://make.powerautomate.com/environments/', workflow()?['tags']?['environmentName'], '/flows/', workflow()?['name'], '/runs/', workflow()?['run']?['name'])"
@@ -1063,6 +1133,7 @@
                           "item/LogFinalLibrary": "",
                           "item/LogFinal": "@string(outputs('Details'))",
                           "item/LogActor/Claims": "@concat('i:0#.f|membership|', toLower(trim(coalesce(triggerBody()?['text_4'], ''))))",
+                          "item/LogRules": "@if(empty(outputs('Accepted_by_reviewer')), '', concat('Accepted by the reviewer: ', join(outputs('Accepted_by_reviewer'), '; ')))",
                           "item/LogComment": "@triggerBody()?['text_7']",
                           "item/LogWhen": "@utcNow()",
                           "item/LogRun": "@concat('https://make.powerautomate.com/environments/', workflow()?['tags']?['environmentName'], '/flows/', workflow()?['name'], '/runs/', workflow()?['run']?['name'])"

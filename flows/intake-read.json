@@ -328,7 +328,8 @@
                   "unclear": "@body('Unclear')",
                   "dateErrors": "@body('Date_errors')",
                   "rules": "@body('Rules')",
-                  "needsReview": "@not(empty(body('Rules_for_a_reviewer')))"
+                  "needsReview": "@not(empty(body('Rules_for_a_reviewer')))",
+                  "forReviewer": "@body('Rules_for_a_reviewer')"
                 },
                 "runtimeConfiguration": {"secureData": {"properties": ["inputs"]}}
               }

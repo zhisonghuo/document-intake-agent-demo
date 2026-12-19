@@ -630,17 +630,52 @@
                           }
                         }
                       },
+                      "Titles_for_reviewer": {
+                        "type": "Select",
+                        "runAfter": {},
+                        "inputs": {
+                          "from": "@coalesce(outputs('Result')?['forReviewer'], json('[]'))",
+                          "select": "@item()?['title']"
+                        },
+                        "runtimeConfiguration": {
+                          "secureData": {
+                            "properties": [
+                              "inputs",
+                              "outputs"
+                            ]
+                          }
+                        }
+                      },
+                      "Fields_for_reviewer": {
+                        "type": "Select",
+                        "runAfter": {},
+                        "inputs": {
+                          "from": "@coalesce(outputs('Result')?['forReviewer'], json('[]'))",
+                          "select": "@item()?['field']"
+                        },
+                        "runtimeConfiguration": {
+                          "secureData": {
+                            "properties": [
+                              "inputs",
+                              "outputs"
+                            ]
+                          }
+                        }
+                      },
                       "Still_needed": {
                         "type": "Query",
-                        "description": "Without a valid type Intake - File asks for that first.",
+                        "description": "Without a valid type Intake - File asks for that first. A detail that only the document can show is no question for this person.",
                         "runAfter": {
                           "Final": [
+                            "Succeeded"
+                          ],
+                          "Fields_for_reviewer": [
                             "Succeeded"
                           ]
                         },
                         "inputs": {
                           "from": "@union(coalesce(outputs('Result')?['missing'], json('[]')), coalesce(outputs('Result')?['unclear'], json('[]')))",
-                          "where": "@and(not(empty(json('{\"contract\":\"Contract\",\"price_list\":\"Price list\",\"technical_sheet\":\"Technical sheet\"}')?[outputs('Type')])), empty(outputs('Final')?[item()]))"
+                          "where": "@and(not(empty(json('{\"contract\":\"Contract\",\"price_list\":\"Price list\",\"technical_sheet\":\"Technical sheet\"}')?[outputs('Type')])), empty(outputs('Final')?[item()]), not(contains(body('Fields_for_reviewer'), item())))"
                         },
                         "runtimeConfiguration": {
                           "secureData": {
@@ -717,6 +752,9 @@
                           ],
                           "Final": [
                             "Succeeded"
+                          ],
+                          "Titles_for_reviewer": [
+                            "Succeeded"
                           ]
                         },
                         "expression": {
@@ -730,6 +768,12 @@
                             {
                               "equals": [
                                 "@outputs('May_be_filed')",
+                                true
+                              ]
+                            },
+                            {
+                              "equals": [
+                                "@empty(body('Titles_for_reviewer'))",
                                 true
                               ]
                             },
@@ -926,7 +970,8 @@
                                 "text_4": "@outputs('Person')?['email']",
                                 "text_5": "@outputs('Person')?['role']",
                                 "text_6": "",
-                                "text_7": ""
+                                "text_7": "",
+                                "text_8": "@string(body('Titles_for_reviewer'))"
                               }
                             },
                             "runtimeConfiguration": {

@@ -5,8 +5,8 @@
   "actions": [
     {
       "type": "Action.Submit",
-      "id": "approve",
-      "title": "Approve and file",
+      "id": "review",
+      "title": "Send to reviewer",
       "style": "positive",
       "data": {
         "action": "approve"
@@ -73,6 +73,13 @@
       "wrap": true
     },
     {
+      "type": "TextBlock",
+      "text": "A reviewer has to decide, because the document itself does not show this: end date is after effective date (not met).",
+      "wrap": true,
+      "color": "Attention",
+      "isVisible": true
+    },
+    {
       "type": "Container",
       "items": [
         {
@@ -104,20 +111,16 @@
           "errorMessage": "Enter the document date"
         },
         {
-          "type": "Input.Date",
-          "id": "effectiveDate",
-          "label": "Effective date",
-          "value": "2027-02-01",
-          "isRequired": true,
-          "errorMessage": "Enter the effective date"
+          "type": "TextBlock",
+          "id": "effectiveDate_shown",
+          "wrap": true,
+          "text": "**Effective date**: 2027-02-01"
         },
         {
-          "type": "Input.Date",
-          "id": "endDate",
-          "label": "End date (please check, it must be after the effective date)",
-          "value": "2026-01-31",
-          "isRequired": true,
-          "errorMessage": "Enter the end date"
+          "type": "TextBlock",
+          "id": "endDate_shown",
+          "wrap": true,
+          "text": "**End date (please check, it must be after the effective date)**: 2026-01-31"
         }
       ]
     },

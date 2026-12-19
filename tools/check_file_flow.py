@@ -90,7 +90,7 @@ class SharePoint:
         return (int(rights["High"]), int(rights["Low"])) != (0, 0)
 
     def log(self, file_id: str) -> list[dict]:
-        return self.call("GET", f"lists/getbytitle('Approval log')/items?$select=Id,Title,LogEvent,LogType,LogFinalLibrary,LogFinal,LogComment,LogWhen,LogRun,LogActor/EMail,LogActor/Name&$expand=LogActor&$filter=LogDocId eq '{file_id}'")["value"]
+        return self.call("GET", f"lists/getbytitle('Approval log')/items?$select=Id,Title,LogEvent,LogType,LogFinalLibrary,LogFinal,LogComment,LogRules,LogWhen,LogRun,LogActor/EMail,LogActor/Name&$expand=LogActor&$filter=LogDocId eq '{file_id}'")["value"]
 
 
 class Check:
@@ -103,9 +103,9 @@ class Check:
         print(f"{'ok   ' if good else 'WRONG'} {self.lines[-1][1]}", flush=True)
 
 
-def call(child: str, file_id: str, kind: str, prices: str, details: dict, person: str, role: str, accepted: str = "", comment: str = "") -> dict:
+def call(child: str, file_id: str, kind: str, prices: str, details: dict, person: str, role: str, accepted: str = "", comment: str = "", open_rules: str = "") -> dict:
     fields = {k: v if isinstance(v, dict) else {"value": v} for k, v in details.items()}
-    values = (file_id, kind, prices, json.dumps(fields), person, role, accepted, comment)
+    values = (file_id, kind, prices, json.dumps(fields), person, role, accepted, comment, open_rules)
     return {"type": "Workflow", "runAfter": {}, "inputs": {"host": {"workflowReferenceName": child}, "body": {f"text_{n}" if n else "text": v for n, v in enumerate(values)}}}
 
 
@@ -173,8 +173,17 @@ def checks() -> int:
         place("by the owner", "Owner.pdf", "CT-101.pdf", status="Manual filing", confidential="Confidential")
         place("accepted by the reviewer", "Accepted.pdf", "PL-015.pdf", status="In review")
         place("accepted by the uploader", "Not accepted.pdf", "PL-015.pdf")
+        place("unsigned, uploader", "Unsigned 1.pdf", "CT-101.pdf")
+        place("unsigned, owner", "Unsigned 2.pdf", "CT-101.pdf", status="Waiting")
+        place("unsigned, accepted", "Unsigned 3.pdf", "CT-101.pdf", status="In review")
+        place("unsigned, something else accepted", "Unsigned 4.pdf", "CT-101.pdf", status="In review")
+        place("in review, uploader", "Unsigned 5.pdf", "CT-101.pdf", status="In review")
+        place("in review, owner as reviewer", "Unsigned 6.pdf", "CT-101.pdf", status="In review")
+        place("reviewer's own", "Unsigned 7.pdf", "CT-101.pdf", who=reviewer, status="In review")
+        place("reviewer's own, owner decides", "Unsigned 8.pdf", "CT-101.pdf", who=reviewer, status="In review")
         place("breaks halfway", "Breaks.pdf", "TS-201.pdf")
         accept = json.dumps(["Price list: currency"])
+        unsigned = json.dumps(["Contract: signed by both parties"])
         number = {"supplier": {"value": "", "lookupId": suppliers[CONTRACT["supplier"]]}}  # a list ID can arrive as a number or as text
         text = {"supplier": {"value": "", "lookupId": str(suppliers[SHEET["supplier"]])}}
         without = {k: v for k, v in PRICES.items() if k != "currency"}
@@ -193,12 +202,21 @@ def checks() -> int:
             "by_owner": call(child, ids["by the owner"], "contract", "false", {**CONTRACT, **number}, owner, "owner"),
             "reviewer_accepts": call(child, ids["accepted by the reviewer"], "price_list", "true", without, reviewer, "reviewer", accept, "Supplier confirms USD later"),
             "uploader_accepts": call(child, ids["accepted by the uploader"], "price_list", "true", without, uploader, "uploader", accept),
+            "unsigned_uploader": call(child, ids["unsigned, uploader"], "contract", "false", CONTRACT, uploader, "uploader", unsigned, "I accept it myself", unsigned),
+            "unsigned_owner": call(child, ids["unsigned, owner"], "contract", "false", CONTRACT, owner, "owner", unsigned, "", unsigned),
+            "unsigned_accepted": call(child, ids["unsigned, accepted"], "contract", "false", CONTRACT, reviewer, "reviewer", unsigned, "Signed copy follows", unsigned),
+            "something_else": call(child, ids["unsigned, something else accepted"], "contract", "false", CONTRACT, reviewer, "reviewer", json.dumps(["Contract: end date"]), "Fine", unsigned),
+            "in_review": call(child, ids["in review, uploader"], "contract", "false", CONTRACT, uploader, "uploader"),
+            "owner_as_reviewer": call(child, ids["in review, owner as reviewer"], "contract", "false", CONTRACT, owner, "reviewer", unsigned, "Fine", unsigned),
+            "own_document": call(child, ids["reviewer's own"], "contract", "false", CONTRACT, reviewer, "reviewer", unsigned, "Fine", unsigned),
+            "owner_stands_in": call(child, ids["reviewer's own, owner decides"], "contract", "false", CONTRACT, owner, "reviewer", unsigned, "Fine", unsigned),
             "breaks": call(child, ids["breaks halfway"], "technical_sheet", "false", {**SHEET, "revision": "C" * 300}, uploader, "uploader"),
             "no_such_file": call(child, "00000000-0000-0000-0000-000000000000", "contract", "false", CONTRACT, uploader, "uploader"),
         })
         check("answers", {n: a["outcome"] for n, a in one.items() if not n.startswith("twice")}, {
             "price_list": "filed", "no_currency": "blocked", "somebody_else": "blocked", "odd_name": "filed", "pretends": "blocked", "taken_off": "filed", "no_prices_seen": "filed", "wrong_order": "blocked",
-            "no_such_date": "blocked", "by_owner": "filed", "reviewer_accepts": "filed", "uploader_accepts": "blocked", "breaks": "failed", "no_such_file": "failed"})
+            "no_such_date": "blocked", "by_owner": "filed", "reviewer_accepts": "filed", "uploader_accepts": "blocked", "unsigned_uploader": "blocked",
+            "unsigned_owner": "blocked", "unsigned_accepted": "filed", "something_else": "blocked", "in_review": "blocked", "owner_as_reviewer": "blocked", "own_document": "blocked", "owner_stands_in": "filed", "breaks": "failed", "no_such_file": "failed"})
         check("two approvals at once: one files, the other is told", sorted(one[n]["outcome"] for n in ("twice_a", "twice_b")), ["already_filed", "filed"])
         expect("price list", "Price list", "Pricing", PRICES, "PL-014.pdf", "Confidential")
         row = sp.log(ids["price list"])
@@ -209,9 +227,16 @@ def checks() -> int:
         expect("no prices seen in it", "Price list", "Pricing", PRICES, "No prices seen.pdf", "Confidential")
         expect("by the owner", "Contract", "Contracts", CONTRACT, "Owner.pdf")
         expect("accepted by the reviewer", "Price list", "Pricing", without, "Accepted.pdf", "Confidential")
+        expect("unsigned, accepted", "Contract", "Contracts", CONTRACT, "Unsigned 3.pdf")
+        check("unsigned, accepted: the log names the rule, the reviewer and the comment", [(r["LogRules"], r["LogActor"]["Name"].split("|")[-1].lower() == reviewer.lower(), r["LogComment"]) for r in sp.log(ids["unsigned, accepted"])],
+              [("Accepted by the reviewer: Contract: signed by both parties", True, "Signed copy follows")])
+        check("reviewer's own, owner decides: filed", sp.look(ids["reviewer's own, owner decides"])["DIStatus"], "Filed")
         check("the uploader has no right left on the Pricing library, a pricing group member has", (sp.sees_library("Pricing", people[uploader]), sp.sees_library("Pricing", people[reviewer])), (False, True))
-        for key in ("no currency", "of somebody else", "pretends to be owner", "ends before it starts", "date that doesn't exist", "accepted by the uploader"):
+        for key in ("no currency", "of somebody else", "pretends to be owner", "ends before it starts", "date that doesn't exist", "accepted by the uploader", "unsigned, uploader"):
             untouched(key)
+        untouched("unsigned, owner", "Waiting")
+        for key in ("unsigned, something else accepted", "in review, uploader", "in review, owner as reviewer", "reviewer's own"):
+            untouched(key, "In review")
         now = sp.look(ids["breaks halfway"])
         check("breaks halfway: Failed, still locked, logged", (now["DIStatus"], now["folder"], now["HasUniqueRoleAssignments"], [r["LogEvent"] for r in sp.log(ids["breaks halfway"])]), ("Failed", "Intake", True, ["Failed"]))
         check("odd name: the link leads to the file", unquote(urlparse(one["odd_name"]["fileUrl"]).path), f"{sp.folder}/TechnicalSheets/{odd}")

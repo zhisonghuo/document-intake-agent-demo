@@ -73,6 +73,13 @@
       "wrap": true
     },
     {
+      "type": "TextBlock",
+      "text": "A reviewer has to decide, because the document itself does not show this: .",
+      "wrap": true,
+      "color": "Attention",
+      "isVisible": false
+    },
+    {
       "type": "Container",
       "items": [
         {

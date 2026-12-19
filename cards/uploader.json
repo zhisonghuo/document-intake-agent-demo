@@ -12,6 +12,12 @@
       "choices": "@body('Supplier_choices')"
     },
     {
+      "type": "TextBlock",
+      "id": "supplier_shown",
+      "wrap": true,
+      "text": "@concat('**', concat('Supplier', if(equals(outputs('Result')?['fields']?['supplier']?['state'], 'unclear'), if(empty(outputs('Result')?['fields']?['supplier']?['value']), ' (please check)', concat(' (please check, the document says: ', replace(replace(outputs('Result')?['fields']?['supplier']?['value'], '[', '('), ']', ')'), ')')), if(empty(string(coalesce(outputs('Result')?['fields']?['supplier']?['lookupId'], ''))), ' (not found in the document)', ''))), '**', if(empty(outputs('Result')?['fields']?['supplier']?['value']), '', concat(': ', replace(replace(outputs('Result')?['fields']?['supplier']?['value'], '[', '('), ']', ')'))))"
+    },
+    {
       "type": "Input.Text",
       "id": "stockNumber",
       "label": "@concat('Stock number', if(equals(outputs('Result')?['fields']?['stockNumber']?['state'], 'unclear'), ' (please check)', if(empty(outputs('Result')?['fields']?['stockNumber']?['value']), ' (not found in the document)', '')))",
@@ -19,6 +25,12 @@
       "isRequired": "@contains(body('Mandatory_fields'), 'stockNumber')",
       "errorMessage": "Enter the stock number",
       "maxLength": 60
+    },
+    {
+      "type": "TextBlock",
+      "id": "stockNumber_shown",
+      "wrap": true,
+      "text": "@concat('**', concat('Stock number', if(equals(outputs('Result')?['fields']?['stockNumber']?['state'], 'unclear'), ' (please check)', if(empty(outputs('Result')?['fields']?['stockNumber']?['value']), ' (not found in the document)', ''))), '**', if(empty(outputs('Result')?['fields']?['stockNumber']?['value']), '', concat(': ', replace(replace(outputs('Result')?['fields']?['stockNumber']?['value'], '[', '('), ']', ')'))))"
     },
     {
       "type": "Input.Date",
@@ -29,6 +41,12 @@
       "errorMessage": "Enter the document date"
     },
     {
+      "type": "TextBlock",
+      "id": "documentDate_shown",
+      "wrap": true,
+      "text": "@concat('**', concat('Document date', if(equals(outputs('Result')?['fields']?['documentDate']?['state'], 'unclear'), ' (please check)', if(empty(outputs('Result')?['fields']?['documentDate']?['value']), ' (not found in the document)', ''))), '**', if(empty(outputs('Result')?['fields']?['documentDate']?['value']), '', concat(': ', replace(replace(outputs('Result')?['fields']?['documentDate']?['value'], '[', '('), ']', ')'))))"
+    },
+    {
       "type": "Input.Date",
       "id": "effectiveDate",
       "label": "@concat('Effective date', if(equals(outputs('Result')?['fields']?['effectiveDate']?['state'], 'unclear'), ' (please check)', if(empty(outputs('Result')?['fields']?['effectiveDate']?['value']), ' (not found in the document)', '')))",
@@ -37,12 +55,24 @@
       "errorMessage": "Enter the effective date"
     },
     {
+      "type": "TextBlock",
+      "id": "effectiveDate_shown",
+      "wrap": true,
+      "text": "@concat('**', concat('Effective date', if(equals(outputs('Result')?['fields']?['effectiveDate']?['state'], 'unclear'), ' (please check)', if(empty(outputs('Result')?['fields']?['effectiveDate']?['value']), ' (not found in the document)', ''))), '**', if(empty(outputs('Result')?['fields']?['effectiveDate']?['value']), '', concat(': ', replace(replace(outputs('Result')?['fields']?['effectiveDate']?['value'], '[', '('), ']', ')'))))"
+    },
+    {
       "type": "Input.Date",
       "id": "endDate",
       "label": "@concat('End date', if(equals(outputs('Result')?['fields']?['endDate']?['state'], 'unclear'), ' (please check)', if(empty(outputs('Result')?['fields']?['endDate']?['value']), ' (not found in the document)', if(contains(outputs('Result')?['dateErrors'], 'endDate'), ' (please check, it must be after the effective date)', ''))))",
       "value": "@coalesce(outputs('Result')?['fields']?['endDate']?['value'], '')",
       "isRequired": "@contains(body('Mandatory_fields'), 'endDate')",
       "errorMessage": "Enter the end date"
+    },
+    {
+      "type": "TextBlock",
+      "id": "endDate_shown",
+      "wrap": true,
+      "text": "@concat('**', concat('End date', if(equals(outputs('Result')?['fields']?['endDate']?['state'], 'unclear'), ' (please check)', if(empty(outputs('Result')?['fields']?['endDate']?['value']), ' (not found in the document)', if(contains(outputs('Result')?['dateErrors'], 'endDate'), ' (please check, it must be after the effective date)', '')))), '**', if(empty(outputs('Result')?['fields']?['endDate']?['value']), '', concat(': ', replace(replace(outputs('Result')?['fields']?['endDate']?['value'], '[', '('), ']', ')'))))"
     },
     {
       "type": "Input.ChoiceSet",
@@ -77,6 +107,12 @@
       ]
     },
     {
+      "type": "TextBlock",
+      "id": "currency_shown",
+      "wrap": true,
+      "text": "@concat('**', concat('Currency', if(equals(outputs('Result')?['fields']?['currency']?['state'], 'unclear'), ' (please check)', if(empty(outputs('Result')?['fields']?['currency']?['value']), ' (not found in the document)', ''))), '**', if(empty(outputs('Result')?['fields']?['currency']?['value']), '', concat(': ', replace(replace(outputs('Result')?['fields']?['currency']?['value'], '[', '('), ']', ')'))))"
+    },
+    {
       "type": "Input.Text",
       "id": "revision",
       "label": "@concat('Revision', if(equals(outputs('Result')?['fields']?['revision']?['state'], 'unclear'), ' (please check)', if(empty(outputs('Result')?['fields']?['revision']?['value']), ' (not found in the document)', '')))",
@@ -84,6 +120,12 @@
       "isRequired": "@contains(body('Mandatory_fields'), 'revision')",
       "errorMessage": "Enter the revision",
       "maxLength": 60
+    },
+    {
+      "type": "TextBlock",
+      "id": "revision_shown",
+      "wrap": true,
+      "text": "@concat('**', concat('Revision', if(equals(outputs('Result')?['fields']?['revision']?['state'], 'unclear'), ' (please check)', if(empty(outputs('Result')?['fields']?['revision']?['value']), ' (not found in the document)', ''))), '**', if(empty(outputs('Result')?['fields']?['revision']?['value']), '', concat(': ', replace(replace(outputs('Result')?['fields']?['revision']?['value'], '[', '('), ']', ')'))))"
     }
   ],
   "buttons": [
@@ -91,6 +133,15 @@
       "type": "Action.Submit",
       "id": "approve",
       "title": "Approve and file",
+      "style": "positive",
+      "data": {
+        "action": "approve"
+      }
+    },
+    {
+      "type": "Action.Submit",
+      "id": "review",
+      "title": "Send to reviewer",
       "style": "positive",
       "data": {
         "action": "approve"
@@ -169,6 +220,13 @@
         "type": "TextBlock",
         "text": "@concat(if(empty(variables('Type_chosen')), 'I think this is a **', 'You said this is a **'), json('{\"contract\":\"contract\",\"price_list\":\"price list\",\"technical_sheet\":\"technical sheet\"}')?[outputs('Result')?['docType']], '**. It will go to **', outputs('Result')?['targetLibrary'], '**', if(equals(outputs('Result')?['targetLibrary'], 'Pricing'), ' (confidential).', '.'))",
         "wrap": true
+      },
+      {
+        "type": "TextBlock",
+        "text": "@concat('A reviewer has to decide, because the document itself does not show this: ', join(body('Review_reasons'), '; '), '.')",
+        "wrap": true,
+        "color": "Attention",
+        "isVisible": "@equals(outputs('Result')?['needsReview'], true)"
       },
       {
         "type": "Container",

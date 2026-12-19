@@ -1,0 +1,119 @@
+{
+  "$schema": "http://adaptivecards.io/schemas/adaptive-card.json",
+  "type": "AdaptiveCard",
+  "version": "1.5",
+  "actions": [
+    {
+      "type": "Action.Submit",
+      "id": "accept",
+      "title": "Accept and file",
+      "style": "positive",
+      "data": {
+        "action": "accept"
+      }
+    },
+    {
+      "type": "Action.Submit",
+      "id": "reject",
+      "title": "Reject",
+      "style": "destructive",
+      "data": {
+        "action": "reject"
+      }
+    }
+  ],
+  "body": [
+    {
+      "type": "TextBlock",
+      "text": "Reminder: please decide about this document",
+      "wrap": true,
+      "isSubtle": true
+    },
+    {
+      "type": "TextBlock",
+      "text": "Sample (1) & more.pdf",
+      "wrap": true,
+      "weight": "Bolder",
+      "size": "Medium",
+      "spacing": "None"
+    },
+    {
+      "type": "TextBlock",
+      "text": "Uploaded by Sample Person. A technical sheet for **Technical sheets**.",
+      "wrap": true
+    },
+    {
+      "type": "ActionSet",
+      "actions": [
+        {
+          "type": "Action.OpenUrl",
+          "title": "Open document",
+          "url": "https://example.invalid/Intake/Sample.pdf"
+        }
+      ]
+    },
+    {
+      "type": "TextBlock",
+      "text": "What the document does not show",
+      "wrap": true,
+      "weight": "Bolder"
+    },
+    {
+      "type": "Container",
+      "items": [
+        {
+          "type": "TextBlock",
+          "wrap": true,
+          "text": "**revision**: not met."
+        },
+        {
+          "type": "TextBlock",
+          "wrap": true,
+          "text": "**test standard**: unclear. I found no text about it."
+        }
+      ]
+    },
+    {
+      "type": "TextBlock",
+      "text": "Its details",
+      "wrap": true,
+      "weight": "Bolder"
+    },
+    {
+      "type": "FactSet",
+      "facts": [
+        {
+          "title": "Supplier",
+          "value": "Norvane Castors"
+        },
+        {
+          "title": "Stock number",
+          "value": "NC-7540"
+        },
+        {
+          "title": "Document date",
+          "value": "2026-09-14"
+        },
+        {
+          "title": "Revision",
+          "value": "not in the document"
+        }
+      ]
+    },
+    {
+      "type": "Input.Text",
+      "id": "comment",
+      "label": "Your reason (kept in the approval log, and sent to the uploader if you reject)",
+      "isMultiline": true,
+      "isRequired": true,
+      "maxLength": 500,
+      "errorMessage": "Write why you accept or reject it"
+    },
+    {
+      "type": "TextBlock",
+      "text": "Please answer by {{DATE(2026-12-22T06:33:00Z, SHORT)}} {{TIME(2026-12-22T06:33:00Z)}}.",
+      "wrap": true,
+      "isSubtle": true
+    }
+  ]
+}

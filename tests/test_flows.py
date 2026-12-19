@@ -213,6 +213,80 @@ ASKER = "shared_sharepointonline_asker"  # the SharePoint access of the person i
 AGENT_TOOLS = ("agent-check-document", "agent-file-document")
 
 
+def file_steps():
+    definition = FLOWS["intake-file"]["flow"]["properties"]["definition"]
+    return definition, {n: a for n, a, _ in walk(definition["actions"])}
+
+
+def test_an_open_rule_blocks_everybody_but_the_reviewer_who_accepts_it():
+    definition, steps = file_steps()
+    assert definition["triggers"]["manual"]["inputs"]["schema"]["properties"]["text_8"]["title"] == "Open requirements"
+    assert steps["Rules_left"]["inputs"]["where"] == "@not(contains(outputs('Accepted_by_reviewer'), item()))"
+    assert steps["Accepted_by_reviewer"]["inputs"].startswith("@if(and(equals(triggerBody()?['text_5'], 'reviewer')")
+    assert steps["Needed"]["inputs"] == "@union(body('Names_not_met'), body('Rules_left'))"
+    assert "empty(outputs('Needed'))" in steps["Decision"]["inputs"]["outcome"]
+
+
+def test_every_caller_tells_intake_file_which_rules_are_open():
+    for name in ("intake-new-document", "agent-file-document"):
+        calls = [a for n, a, _ in walk(FLOWS[name]["flow"]["properties"]["definition"]["actions"])
+                 if a["type"] == "Workflow" and a["inputs"]["host"]["workflowReferenceName"] == "{{flow:Intake - File}}"]
+        assert calls and all(c["inputs"]["body"]["text_8"] == "@string(body('Titles_for_reviewer'))" for c in calls), name
+
+
+def test_nobody_reviews_their_own_document():
+    who = file_steps()[1]["May_this_person"]["inputs"]
+    reviewer = who[who.index("'reviewer'"):]
+    assert "not(outputs('Is_the_uploader'))" in reviewer and "outputs('Reviewer')" in reviewer
+    assert "'In review'" in reviewer
+
+
+def test_the_filed_row_names_what_the_reviewer_accepted():
+    for name in ("Log_filed", "Log_failed"):
+        assert "Accepted by the reviewer: " in file_steps()[1][name]["inputs"]["parameters"]["item/LogRules"]
+
+
+def new_steps():
+    return {n: a for n, a, _ in walk(FLOWS["intake-new-document"]["flow"]["properties"]["definition"]["actions"])}
+
+
+def test_the_reviewer_decides_only_once_and_a_rejected_file_stays():
+    steps = new_steps()
+    assert "'In review'" in steps["Decision"]["inputs"] and "'handled'" in steps["Decision"]["inputs"]
+    assert "outputs('Review_status')" in steps["Save_rejected"]["inputs"]["parameters"]["parameters/headers"]["IF-MATCH"]
+    assert steps["Rejected_item"]["inputs"]["DIStatus"] == "Rejected"
+    reject = steps["Reviewed"]["cases"]["Reject"]["actions"]
+    assert not [n for n, a, _ in walk(reject) if a["type"] == "Workflow"]
+
+
+def test_no_decision_without_a_reason():
+    decision = new_steps()["Decision"]["inputs"]
+    assert "if(empty(trim(string(coalesce(outputs('Review_data')?['comment'], '')))), 'none'" in decision
+
+
+def test_a_reviewer_gets_read_only_and_one_reminder():
+    steps = new_steps()
+    assert "roledefid=1073741826" in steps["Let_reviewer_read"]["inputs"]["parameters"]["parameters/uri"]
+    assert steps["Is_a_reminder_needed"]["expression"] == {"equals": ["@actions('Ask_reviewer')?['status']", "TimedOut"]}
+    assert steps["Outcome_no_decision"]["inputs"]["tellOwner"] is True
+
+
+def test_the_log_never_gets_a_quote():
+    for file, flow in FLOWS.items():
+        for name, step, _ in walk(flow["flow"]["properties"]["definition"]["actions"]):
+            if step.get("inputs", {}) and isinstance(step["inputs"], dict) and step["inputs"].get("parameters", {}).get("table") == "Approval log":
+                assert "quote" not in json.dumps(step["inputs"]).lower(), f"{file}: {name}"
+    for name in ("Review_reasons", "AI_results"):
+        assert "quote" not in json.dumps(new_steps()[name]["inputs"]).lower()
+
+
+def test_every_column_a_flow_writes_exists_on_the_site():
+    setup = (deploy_flow.FOLDER.parent / "setup" / "site_setup.ps1").read_text(encoding="utf-8")
+    for file, flow in FLOWS.items():
+        for name in set(re.findall(r"\b(?:DI[A-Z][a-z]\w+|Review[A-Z]\w+|Log[A-Z]\w+)(?=\W{1,3}:)", json.dumps(flow["flow"]["properties"]["definition"]["actions"]))):
+            assert f"'{name}'" in setup or f"'{name.removesuffix('Id')}'" in setup, f"{file}: {name}"
+
+
 def read_steps():
     definition = FLOWS["intake-read"]["flow"]["properties"]["definition"]
     return {n: a for n, a, _ in walk(definition["actions"])}

@@ -73,6 +73,13 @@
       "wrap": true
     },
     {
+      "type": "TextBlock",
+      "text": "A reviewer has to decide, because the document itself does not show this: .",
+      "wrap": true,
+      "color": "Attention",
+      "isVisible": false
+    },
+    {
       "type": "Container",
       "items": [
         {
@@ -113,13 +120,10 @@
           "errorMessage": "Enter the document date"
         },
         {
-          "type": "Input.Text",
-          "id": "revision",
-          "label": "Revision",
-          "value": "C",
-          "isRequired": true,
-          "errorMessage": "Enter the revision",
-          "maxLength": 60
+          "type": "TextBlock",
+          "id": "revision_shown",
+          "wrap": true,
+          "text": "**Revision**: C"
         }
       ]
     },

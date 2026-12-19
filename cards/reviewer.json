@@ -1,0 +1,98 @@
+{
+  "rule": {
+    "type": "TextBlock",
+    "wrap": true,
+    "text": "@concat('**', replace(replace(last(split(item()?['title'], ': ')), '[', '('), ']', ')'), '**: ', replace(item()?['result'], '_', ' '), '.', if(empty(item()?['quote']), if(equals(item()?['check'], 'AI'), ' I found no text about it.', ''), concat(' In the document: \"', replace(replace(replace(replace(coalesce(item()?['quote'], ''), decodeUriComponent('%0D'), ' '), decodeUriComponent('%0A'), ' '), '[', '('), ']', ')'), '\"')))"
+  },
+  "card": {
+    "$schema": "http://adaptivecards.io/schemas/adaptive-card.json",
+    "type": "AdaptiveCard",
+    "version": "1.5",
+    "body": [
+      {
+        "type": "TextBlock",
+        "text": "Please decide about this document",
+        "wrap": true,
+        "isSubtle": true
+      },
+      {
+        "type": "TextBlock",
+        "text": "@replace(replace(outputs('Times')?['name'], '[', '('), ']', ')')",
+        "wrap": true,
+        "weight": "Bolder",
+        "size": "Medium",
+        "spacing": "None"
+      },
+      {
+        "type": "TextBlock",
+        "text": "@concat('Uploaded by ', replace(replace(coalesce(outputs('Document')?['body']?['Author']?['Title'], 'somebody'), '[', '('), ']', ')'), '. A ', json('{\"contract\":\"contract\",\"price_list\":\"price list\",\"technical_sheet\":\"technical sheet\"}')?[outputs('Result')?['docType']], ' for **', if(outputs('Says_it_has_prices'), 'Pricing', outputs('Result')?['targetLibrary']), '**', if(or(outputs('Says_it_has_prices'), equals(outputs('Result')?['targetLibrary'], 'Pricing')), ' (confidential).', '.'))",
+        "wrap": true
+      },
+      {
+        "type": "ActionSet",
+        "actions": [
+          {
+            "type": "Action.OpenUrl",
+            "title": "Open document",
+            "url": "@outputs('Times')?['link']"
+          }
+        ]
+      },
+      {
+        "type": "TextBlock",
+        "text": "What the document does not show",
+        "wrap": true,
+        "weight": "Bolder"
+      },
+      {
+        "type": "Container",
+        "items": "@body('Rule_blocks')"
+      },
+      {
+        "type": "TextBlock",
+        "text": "Its details",
+        "wrap": true,
+        "weight": "Bolder"
+      },
+      {
+        "type": "FactSet",
+        "facts": "@body('Facts')"
+      },
+      {
+        "type": "Input.Text",
+        "id": "comment",
+        "label": "Your reason (kept in the approval log, and sent to the uploader if you reject)",
+        "isMultiline": true,
+        "isRequired": true,
+        "maxLength": 500,
+        "errorMessage": "Write why you accept or reject it"
+      },
+      {
+        "type": "TextBlock",
+        "text": "Please answer by {{DATE(@{outputs('Review_deadline')}, SHORT)}} {{TIME(@{outputs('Review_deadline')})}}.",
+        "wrap": true,
+        "isSubtle": true
+      }
+    ],
+    "actions": [
+      {
+        "type": "Action.Submit",
+        "id": "accept",
+        "title": "Accept and file",
+        "style": "positive",
+        "data": {
+          "action": "accept"
+        }
+      },
+      {
+        "type": "Action.Submit",
+        "id": "reject",
+        "title": "Reject",
+        "style": "destructive",
+        "data": {
+          "action": "reject"
+        }
+      }
+    ]
+  }
+}
