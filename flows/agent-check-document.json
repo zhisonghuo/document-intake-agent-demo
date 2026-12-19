@@ -501,6 +501,43 @@
                       }
                     }
                   },
+                  "AI_rules": {
+                    "type": "Query",
+                    "runAfter": {},
+                    "inputs": {
+                      "from": "@coalesce(outputs('Result')?['rules'], json('[]'))",
+                      "where": "@equals(item()?['check'], 'AI')"
+                    },
+                    "runtimeConfiguration": {
+                      "secureData": {
+                        "properties": [
+                          "inputs",
+                          "outputs"
+                        ]
+                      }
+                    }
+                  },
+                  "Rules": {
+                    "type": "Select",
+                    "description": "What the AI made of the rules it checks. The quote stays out: the reviewer sees it on the card.",
+                    "runAfter": {
+                      "AI_rules": [
+                        "Succeeded"
+                      ]
+                    },
+                    "inputs": {
+                      "from": "@body('AI_rules')",
+                      "select": "@concat(last(split(item()?['title'], ': ')), ' = ', replace(item()?['result'], '_', ' '))"
+                    },
+                    "runtimeConfiguration": {
+                      "secureData": {
+                        "properties": [
+                          "inputs",
+                          "outputs"
+                        ]
+                      }
+                    }
+                  },
                   "Text": {
                     "type": "Compose",
                     "runAfter": {
@@ -515,9 +552,12 @@
                       ],
                       "Unclear": [
                         "Succeeded"
+                      ],
+                      "Rules": [
+                        "Succeeded"
                       ]
                     },
-                    "inputs": "@concat('- Document: ', outputs('Found')?['FileLeafRef'], decodeUriComponent('%0A-%20'), 'Now in: ', replace(replace(split(outputs('Found')?['FileRef'], '/')[3], 'TechnicalSheets', 'Technical sheets'), 'TestSamples', 'Test samples'), decodeUriComponent('%0A-%20'), 'Type: ', coalesce(json('{\"contract\":\"Contract\",\"price_list\":\"Price list\",\"technical_sheet\":\"Technical sheet\"}')?[outputs('Result')?['docType']], 'None of the three types'), decodeUriComponent('%0A-%20'), 'Contains prices: ', if(outputs('Has_prices'), 'Yes', 'No'), decodeUriComponent('%0A-%20'), 'Goes to: ', if(empty(outputs('Result')?['targetLibrary']), 'Manual filing', if(outputs('Has_prices'), 'Pricing', outputs('Result')?['targetLibrary'])), if(empty(body('Lines')), '', concat(decodeUriComponent('%0A-%20'), join(body('Lines'), decodeUriComponent('%0A-%20')))), decodeUriComponent('%0A-%20'), 'Missing: ', if(empty(body('Missing')), 'none', join(body('Missing'), ', ')), decodeUriComponent('%0A-%20'), 'Unclear: ', if(empty(body('Unclear')), 'none', join(body('Unclear'), ', ')), if(empty(outputs('Result')?['dateErrors']), '', concat(decodeUriComponent('%0A-%20'), 'Wrong: the end date is not after the effective date')))",
+                    "inputs": "@concat('- Document: ', outputs('Found')?['FileLeafRef'], decodeUriComponent('%0A-%20'), 'Now in: ', replace(replace(split(outputs('Found')?['FileRef'], '/')[3], 'TechnicalSheets', 'Technical sheets'), 'TestSamples', 'Test samples'), decodeUriComponent('%0A-%20'), 'Type: ', coalesce(json('{\"contract\":\"Contract\",\"price_list\":\"Price list\",\"technical_sheet\":\"Technical sheet\"}')?[outputs('Result')?['docType']], 'None of the three types'), decodeUriComponent('%0A-%20'), 'Contains prices: ', if(outputs('Has_prices'), 'Yes', 'No'), decodeUriComponent('%0A-%20'), 'Goes to: ', if(empty(outputs('Result')?['targetLibrary']), 'Manual filing', if(outputs('Has_prices'), 'Pricing', outputs('Result')?['targetLibrary'])), if(empty(body('Lines')), '', concat(decodeUriComponent('%0A-%20'), join(body('Lines'), decodeUriComponent('%0A-%20')))), decodeUriComponent('%0A-%20'), 'Missing: ', if(empty(body('Missing')), 'none', join(body('Missing'), ', ')), decodeUriComponent('%0A-%20'), 'Unclear: ', if(empty(body('Unclear')), 'none', join(body('Unclear'), ', ')), if(empty(outputs('Result')?['dateErrors']), '', concat(decodeUriComponent('%0A-%20'), 'Wrong: the end date is not after the effective date')), if(empty(body('Rules')), '', concat(decodeUriComponent('%0A-%20'), 'Rules: ', join(body('Rules'), '; '))))",
                     "runtimeConfiguration": {
                       "secureData": {
                         "properties": [

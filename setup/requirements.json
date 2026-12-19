@@ -3,13 +3,13 @@
   {"title": "Contract: effective date", "docType": "contract", "check": "Field present", "field": "effectiveDate", "rule": "", "mandatory": true, "canSupply": false, "active": true},
   {"title": "Contract: end date", "docType": "contract", "check": "Field present", "field": "endDate", "rule": "", "mandatory": true, "canSupply": false, "active": true},
   {"title": "Contract: end date is after effective date", "docType": "contract", "check": "Date", "field": "endDate", "rule": "The end date must be after the effective date.", "mandatory": true, "canSupply": false, "active": true},
-  {"title": "Contract: signed by both parties", "docType": "contract", "check": "AI", "field": "", "rule": "The contract is signed by both parties.", "mandatory": true, "canSupply": false, "active": false},
+  {"title": "Contract: signed by both parties", "docType": "contract", "check": "AI", "field": "", "rule": "The contract is signed by both parties.", "mandatory": true, "canSupply": false, "active": true},
   {"title": "Price list: supplier", "docType": "price_list", "check": "Field present", "field": "supplier", "rule": "", "mandatory": true, "canSupply": true, "active": true},
   {"title": "Price list: effective date", "docType": "price_list", "check": "Field present", "field": "effectiveDate", "rule": "", "mandatory": true, "canSupply": true, "active": true},
   {"title": "Price list: currency", "docType": "price_list", "check": "Field present", "field": "currency", "rule": "", "mandatory": true, "canSupply": true, "active": true},
-  {"title": "Price list: how long prices are held", "docType": "price_list", "check": "AI", "field": "", "rule": "The price list says how long the prices are held.", "mandatory": true, "canSupply": false, "active": false},
+  {"title": "Price list: how long prices are held", "docType": "price_list", "check": "AI", "field": "", "rule": "The price list says how long the prices are held.", "mandatory": true, "canSupply": false, "active": true},
   {"title": "Technical sheet: supplier", "docType": "technical_sheet", "check": "Field present", "field": "supplier", "rule": "", "mandatory": true, "canSupply": true, "active": true},
   {"title": "Technical sheet: stock number", "docType": "technical_sheet", "check": "Field present", "field": "stockNumber", "rule": "", "mandatory": true, "canSupply": true, "active": true},
   {"title": "Technical sheet: revision", "docType": "technical_sheet", "check": "Field present", "field": "revision", "rule": "", "mandatory": true, "canSupply": false, "active": true},
-  {"title": "Technical sheet: test standard", "docType": "technical_sheet", "check": "AI", "field": "", "rule": "The technical sheet names the standard the product was tested to.", "mandatory": true, "canSupply": false, "active": false}
+  {"title": "Technical sheet: test standard", "docType": "technical_sheet", "check": "AI", "field": "", "rule": "The technical sheet names the standard the product was tested to.", "mandatory": true, "canSupply": false, "active": true}
 ]

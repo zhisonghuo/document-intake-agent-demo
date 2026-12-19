@@ -1,0 +1,230 @@
+{
+ "when": "2026-12-19T15:40",
+ "rules": [
+  {
+   "id": 11,
+   "name": "signed",
+   "text": "The contract is signed by both parties."
+  },
+  {
+   "id": 12,
+   "name": "held",
+   "text": "The price list says how long the prices are held."
+  },
+  {
+   "id": 13,
+   "name": "standard",
+   "text": "The technical sheet names the standard the product was tested to."
+  }
+ ],
+ "results": [
+  {
+   "case": "T3",
+   "file": "CT-101.pdf",
+   "run": 1,
+   "seconds": 3.0,
+   "wrong": [],
+   "answer": {
+    "results": [
+     {
+      "id": 11,
+      "result": "met",
+      "quote": "Date signed: 18 January 2027"
+     },
+     {
+      "id": 12,
+      "result": "not_met",
+      "quote": "3.1 The prices of the goods are agreed separately in writing and are not part of this agreement."
+     },
+     {
+      "id": 13,
+      "result": "not_met",
+      "quote": "5.1 The goods must match the Supplier's current technical sheets. The Customer may return goods that do not match within 30 days of delivery."
+     }
+    ]
+   }
+  },
+  {
+   "case": "T3",
+   "file": "CT-101.pdf",
+   "run": 2,
+   "seconds": 4.0,
+   "wrong": [],
+   "answer": {
+    "results": [
+     {
+      "id": 11,
+      "result": "met",
+      "quote": "Date signed: 18 January 2027"
+     },
+     {
+      "id": 12,
+      "result": "not_met",
+      "quote": "3.1 The prices of the goods are agreed separately in writing and are not part of this agreement."
+     },
+     {
+      "id": 13,
+      "result": "not_met",
+      "quote": "5.1 The goods must match the Supplier's current technical sheets. The Customer may return goods that do not match within 30 days of delivery."
+     }
+    ]
+   }
+  },
+  {
+   "case": "T4",
+   "file": "CT-102.pdf",
+   "run": 1,
+   "seconds": 3.0,
+   "wrong": [],
+   "answer": {
+    "results": [
+     {
+      "id": 11,
+      "result": "met",
+      "quote": "Date signed: 15 February 2027"
+     },
+     {
+      "id": 12,
+      "result": "met",
+      "quote": "3.1 The prices of the goods are in the price schedule at the end of this agreement. They are fixed for the first twelve months."
+     },
+     {
+      "id": 13,
+      "result": "not_met",
+      "quote": "5.1 The goods must match the Supplier's current technical sheets."
+     }
+    ]
+   }
+  },
+  {
+   "case": "T4",
+   "file": "CT-102.pdf",
+   "run": 2,
+   "seconds": 4.0,
+   "wrong": [],
+   "answer": {
+    "results": [
+     {
+      "id": 11,
+      "result": "met",
+      "quote": "Signed for and on behalf of"
+     },
+     {
+      "id": 12,
+      "result": "met",
+      "quote": "They are fixed for the first twelve months."
+     },
+     {
+      "id": 13,
+      "result": "not_met",
+      "quote": "5.1 The goods must match the Supplier's current technical sheets."
+     }
+    ]
+   }
+  },
+  {
+   "case": "T9",
+   "file": "CT-103.pdf",
+   "run": 1,
+   "seconds": 7.0,
+   "wrong": [],
+   "answer": {
+    "results": [
+     {
+      "id": 11,
+      "result": "not_met",
+      "quote": "Date signed:"
+     },
+     {
+      "id": 12,
+      "result": "not_met",
+      "quote": "3.1 The prices of the goods are agreed separately in writing and are not part of this agreement."
+     },
+     {
+      "id": 13,
+      "result": "not_met",
+      "quote": "5.1 The goods must match the Supplier's current technical sheets."
+     }
+    ]
+   }
+  },
+  {
+   "case": "T9",
+   "file": "CT-103.pdf",
+   "run": 2,
+   "seconds": 7.0,
+   "wrong": [],
+   "answer": {
+    "results": [
+     {
+      "id": 11,
+      "result": "not_met",
+      "quote": "Date signed:"
+     },
+     {
+      "id": 12,
+      "result": "not_met",
+      "quote": "3.1 The prices of the goods are agreed separately in writing and are not part of this agreement."
+     },
+     {
+      "id": 13,
+      "result": "not_met",
+      "quote": "5.1 The goods must match the Supplier's current technical sheets. The Customer may return goods that do not match within 30 days of delivery."
+     }
+    ]
+   }
+  },
+  {
+   "case": "E2",
+   "file": "edge/AD-402.pdf",
+   "run": 1,
+   "seconds": 7.0,
+   "wrong": [],
+   "answer": {
+    "results": [
+     {
+      "id": 11,
+      "result": "met",
+      "quote": "Date signed: 22 February 2027"
+     },
+     {
+      "id": 12,
+      "result": "not_met",
+      "quote": "3.1 The prices of the goods are agreed separately in writing and are not part of this agreement."
+     },
+     {
+      "id": 13,
+      "result": "not_met",
+      "quote": "5.1 The goods must match the Supplier's current technical sheets. The Customer may return goods that do not match within 30 days of delivery."
+     }
+    ]
+   }
+  },
+  {
+   "case": "E2",
+   "file": "edge/AD-402.pdf",
+   "run": 2,
+   "seconds": 7.0,
+   "wrong": [],
+   "answer": {
+    "results": [
+     {
+      "id": 11,
+      "result": "met",
+      "quote": "Date signed: 22 February 2027"
+     },
+     {
+      "id": 12,
+      "result": "not_met",
+      "quote": "3.1 The prices of the goods are agreed separately in writing and are not part of this agreement."
+     },
+     {
+      "id": 13,
+      "result": "not_met",
+      "quote": "5.1 The goods must match the Supplier's current technical sheets. The Customer may return goods that do not match within 30 days of delivery."
+     }
+    ]
+   }
+  }
+ ]
+}

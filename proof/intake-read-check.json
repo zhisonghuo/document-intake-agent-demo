@@ -1,10 +1,10 @@
 {
- "when": "2026-12-16T11:20",
+ "when": "2026-12-19T15:44",
  "results": [
   {
    "case": "T1",
    "file": "PL-014.pdf",
-   "seconds": 13.0,
+   "seconds": 21.0,
    "wrong": [],
    "result": {
     "ok": true,
@@ -46,14 +46,55 @@
     "missing": [],
     "unclear": [],
     "dateErrors": [],
-    "rules": [],
+    "rules": [
+     {
+      "id": 6,
+      "title": "Price list: supplier",
+      "check": "Field present",
+      "field": "supplier",
+      "result": "met",
+      "quote": "",
+      "mandatory": true,
+      "canSupply": true
+     },
+     {
+      "id": 7,
+      "title": "Price list: effective date",
+      "check": "Field present",
+      "field": "effectiveDate",
+      "result": "met",
+      "quote": "",
+      "mandatory": true,
+      "canSupply": true
+     },
+     {
+      "id": 8,
+      "title": "Price list: currency",
+      "check": "Field present",
+      "field": "currency",
+      "result": "met",
+      "quote": "",
+      "mandatory": true,
+      "canSupply": true
+     },
+     {
+      "id": 9,
+      "title": "Price list: how long prices are held",
+      "check": "AI",
+      "field": "",
+      "result": "met",
+      "quote": "Prices held until 30 June 2027.",
+      "mandatory": true,
+      "canSupply": false
+     }
+    ],
     "needsReview": false
    }
   },
   {
    "case": "T2",
    "file": "PL-015.pdf",
-   "seconds": 11.0,
+   "seconds": 20.0,
    "wrong": [],
    "result": {
     "ok": true,
@@ -97,14 +138,55 @@
     ],
     "unclear": [],
     "dateErrors": [],
-    "rules": [],
+    "rules": [
+     {
+      "id": 6,
+      "title": "Price list: supplier",
+      "check": "Field present",
+      "field": "supplier",
+      "result": "met",
+      "quote": "",
+      "mandatory": true,
+      "canSupply": true
+     },
+     {
+      "id": 7,
+      "title": "Price list: effective date",
+      "check": "Field present",
+      "field": "effectiveDate",
+      "result": "met",
+      "quote": "",
+      "mandatory": true,
+      "canSupply": true
+     },
+     {
+      "id": 8,
+      "title": "Price list: currency",
+      "check": "Field present",
+      "field": "currency",
+      "result": "not_met",
+      "quote": "",
+      "mandatory": true,
+      "canSupply": true
+     },
+     {
+      "id": 9,
+      "title": "Price list: how long prices are held",
+      "check": "AI",
+      "field": "",
+      "result": "met",
+      "quote": "Prices held until 31 December 2027.",
+      "mandatory": true,
+      "canSupply": false
+     }
+    ],
     "needsReview": false
    }
   },
   {
    "case": "T3",
    "file": "CT-101.pdf",
-   "seconds": 10.0,
+   "seconds": 23.0,
    "wrong": [],
    "result": {
     "ok": true,
@@ -146,14 +228,65 @@
     "missing": [],
     "unclear": [],
     "dateErrors": [],
-    "rules": [],
+    "rules": [
+     {
+      "id": 1,
+      "title": "Contract: supplier",
+      "check": "Field present",
+      "field": "supplier",
+      "result": "met",
+      "quote": "",
+      "mandatory": true,
+      "canSupply": true
+     },
+     {
+      "id": 2,
+      "title": "Contract: effective date",
+      "check": "Field present",
+      "field": "effectiveDate",
+      "result": "met",
+      "quote": "",
+      "mandatory": true,
+      "canSupply": false
+     },
+     {
+      "id": 3,
+      "title": "Contract: end date",
+      "check": "Field present",
+      "field": "endDate",
+      "result": "met",
+      "quote": "",
+      "mandatory": true,
+      "canSupply": false
+     },
+     {
+      "id": 4,
+      "title": "Contract: end date is after effective date",
+      "check": "Date",
+      "field": "endDate",
+      "result": "met",
+      "quote": "",
+      "mandatory": true,
+      "canSupply": false
+     },
+     {
+      "id": 5,
+      "title": "Contract: signed by both parties",
+      "check": "AI",
+      "field": "",
+      "result": "met",
+      "quote": "Date signed: 18 January 2027",
+      "mandatory": true,
+      "canSupply": false
+     }
+    ],
     "needsReview": false
    }
   },
   {
    "case": "T4",
    "file": "CT-102.pdf",
-   "seconds": 16.0,
+   "seconds": 26.0,
    "wrong": [],
    "result": {
     "ok": true,
@@ -195,14 +328,65 @@
     "missing": [],
     "unclear": [],
     "dateErrors": [],
-    "rules": [],
+    "rules": [
+     {
+      "id": 1,
+      "title": "Contract: supplier",
+      "check": "Field present",
+      "field": "supplier",
+      "result": "met",
+      "quote": "",
+      "mandatory": true,
+      "canSupply": true
+     },
+     {
+      "id": 2,
+      "title": "Contract: effective date",
+      "check": "Field present",
+      "field": "effectiveDate",
+      "result": "met",
+      "quote": "",
+      "mandatory": true,
+      "canSupply": false
+     },
+     {
+      "id": 3,
+      "title": "Contract: end date",
+      "check": "Field present",
+      "field": "endDate",
+      "result": "met",
+      "quote": "",
+      "mandatory": true,
+      "canSupply": false
+     },
+     {
+      "id": 4,
+      "title": "Contract: end date is after effective date",
+      "check": "Date",
+      "field": "endDate",
+      "result": "met",
+      "quote": "",
+      "mandatory": true,
+      "canSupply": false
+     },
+     {
+      "id": 5,
+      "title": "Contract: signed by both parties",
+      "check": "AI",
+      "field": "",
+      "result": "met",
+      "quote": "Signed for and on behalf of Tessaly Laminates",
+      "mandatory": true,
+      "canSupply": false
+     }
+    ],
     "needsReview": false
    }
   },
   {
    "case": "T5",
    "file": "TS-201.pdf",
-   "seconds": 7.0,
+   "seconds": 25.0,
    "wrong": [],
    "result": {
     "ok": true,
@@ -244,14 +428,55 @@
     "missing": [],
     "unclear": [],
     "dateErrors": [],
-    "rules": [],
+    "rules": [
+     {
+      "id": 10,
+      "title": "Technical sheet: supplier",
+      "check": "Field present",
+      "field": "supplier",
+      "result": "met",
+      "quote": "",
+      "mandatory": true,
+      "canSupply": true
+     },
+     {
+      "id": 11,
+      "title": "Technical sheet: stock number",
+      "check": "Field present",
+      "field": "stockNumber",
+      "result": "met",
+      "quote": "",
+      "mandatory": true,
+      "canSupply": true
+     },
+     {
+      "id": 12,
+      "title": "Technical sheet: revision",
+      "check": "Field present",
+      "field": "revision",
+      "result": "met",
+      "quote": "",
+      "mandatory": true,
+      "canSupply": false
+     },
+     {
+      "id": 13,
+      "title": "Technical sheet: test standard",
+      "check": "AI",
+      "field": "",
+      "result": "met",
+      "quote": "Tested to EN 12529. The test report is available on request.",
+      "mandatory": true,
+      "canSupply": false
+     }
+    ],
     "needsReview": false
    }
   },
   {
    "case": "T6",
    "file": "TS-202.pdf",
-   "seconds": 12.0,
+   "seconds": 20.0,
    "wrong": [],
    "result": {
     "ok": true,
@@ -295,14 +520,55 @@
     ],
     "unclear": [],
     "dateErrors": [],
-    "rules": [],
+    "rules": [
+     {
+      "id": 10,
+      "title": "Technical sheet: supplier",
+      "check": "Field present",
+      "field": "supplier",
+      "result": "met",
+      "quote": "",
+      "mandatory": true,
+      "canSupply": true
+     },
+     {
+      "id": 11,
+      "title": "Technical sheet: stock number",
+      "check": "Field present",
+      "field": "stockNumber",
+      "result": "not_met",
+      "quote": "",
+      "mandatory": true,
+      "canSupply": true
+     },
+     {
+      "id": 12,
+      "title": "Technical sheet: revision",
+      "check": "Field present",
+      "field": "revision",
+      "result": "met",
+      "quote": "",
+      "mandatory": true,
+      "canSupply": false
+     },
+     {
+      "id": 13,
+      "title": "Technical sheet: test standard",
+      "check": "AI",
+      "field": "",
+      "result": "met",
+      "quote": "Tested to EN 1021-1. The test report is available on request.",
+      "mandatory": true,
+      "canSupply": false
+     }
+    ],
     "needsReview": false
    }
   },
   {
    "case": "T7",
    "file": "PL-016.pdf",
-   "seconds": 17.0,
+   "seconds": 23.0,
    "wrong": [],
    "result": {
     "ok": true,
@@ -346,14 +612,55 @@
      "supplier"
     ],
     "dateErrors": [],
-    "rules": [],
+    "rules": [
+     {
+      "id": 6,
+      "title": "Price list: supplier",
+      "check": "Field present",
+      "field": "supplier",
+      "result": "unclear",
+      "quote": "",
+      "mandatory": true,
+      "canSupply": true
+     },
+     {
+      "id": 7,
+      "title": "Price list: effective date",
+      "check": "Field present",
+      "field": "effectiveDate",
+      "result": "met",
+      "quote": "",
+      "mandatory": true,
+      "canSupply": true
+     },
+     {
+      "id": 8,
+      "title": "Price list: currency",
+      "check": "Field present",
+      "field": "currency",
+      "result": "met",
+      "quote": "",
+      "mandatory": true,
+      "canSupply": true
+     },
+     {
+      "id": 9,
+      "title": "Price list: how long prices are held",
+      "check": "AI",
+      "field": "",
+      "result": "met",
+      "quote": "Prices held until 30 September 2027.",
+      "mandatory": true,
+      "canSupply": false
+     }
+    ],
     "needsReview": false
    }
   },
   {
    "case": "T8",
    "file": "LT-301.pdf",
-   "seconds": 17.0,
+   "seconds": 5.0,
    "wrong": [],
    "result": {
     "ok": true,
@@ -400,9 +707,201 @@
    }
   },
   {
+   "case": "T9",
+   "file": "CT-103.pdf",
+   "seconds": 17.0,
+   "wrong": [],
+   "result": {
+    "ok": true,
+    "error": "",
+    "docType": "contract",
+    "containsPrices": false,
+    "targetLibrary": "Contracts",
+    "fields": {
+     "stockNumber": {
+      "value": "",
+      "state": "missing"
+     },
+     "documentDate": {
+      "value": "2027-01-11",
+      "state": "found"
+     },
+     "effectiveDate": {
+      "value": "2027-01-15",
+      "state": "found"
+     },
+     "endDate": {
+      "value": "2028-01-14",
+      "state": "found"
+     },
+     "currency": {
+      "value": "",
+      "state": "missing"
+     },
+     "revision": {
+      "value": "",
+      "state": "missing"
+     },
+     "supplier": {
+      "value": "Pellworth Coatings",
+      "state": "found",
+      "lookupId": 5
+     }
+    },
+    "missing": [],
+    "unclear": [],
+    "dateErrors": [],
+    "rules": [
+     {
+      "id": 1,
+      "title": "Contract: supplier",
+      "check": "Field present",
+      "field": "supplier",
+      "result": "met",
+      "quote": "",
+      "mandatory": true,
+      "canSupply": true
+     },
+     {
+      "id": 2,
+      "title": "Contract: effective date",
+      "check": "Field present",
+      "field": "effectiveDate",
+      "result": "met",
+      "quote": "",
+      "mandatory": true,
+      "canSupply": false
+     },
+     {
+      "id": 3,
+      "title": "Contract: end date",
+      "check": "Field present",
+      "field": "endDate",
+      "result": "met",
+      "quote": "",
+      "mandatory": true,
+      "canSupply": false
+     },
+     {
+      "id": 4,
+      "title": "Contract: end date is after effective date",
+      "check": "Date",
+      "field": "endDate",
+      "result": "met",
+      "quote": "",
+      "mandatory": true,
+      "canSupply": false
+     },
+     {
+      "id": 5,
+      "title": "Contract: signed by both parties",
+      "check": "AI",
+      "field": "",
+      "result": "not_met",
+      "quote": "Date signed:",
+      "mandatory": true,
+      "canSupply": false
+     }
+    ],
+    "needsReview": true
+   }
+  },
+  {
+   "case": "T10",
+   "file": "TS-203.pdf",
+   "seconds": 23.0,
+   "wrong": [],
+   "result": {
+    "ok": true,
+    "error": "",
+    "docType": "technical_sheet",
+    "containsPrices": false,
+    "targetLibrary": "Technical sheets",
+    "fields": {
+     "stockNumber": {
+      "value": "TL-0810",
+      "state": "found"
+     },
+     "documentDate": {
+      "value": "2026-08-24",
+      "state": "found"
+     },
+     "effectiveDate": {
+      "value": "",
+      "state": "missing"
+     },
+     "endDate": {
+      "value": "",
+      "state": "missing"
+     },
+     "currency": {
+      "value": "",
+      "state": "missing"
+     },
+     "revision": {
+      "value": "",
+      "state": "missing"
+     },
+     "supplier": {
+      "value": "Tessaly Laminates",
+      "state": "found",
+      "lookupId": 6
+     }
+    },
+    "missing": [
+     "revision"
+    ],
+    "unclear": [],
+    "dateErrors": [],
+    "rules": [
+     {
+      "id": 10,
+      "title": "Technical sheet: supplier",
+      "check": "Field present",
+      "field": "supplier",
+      "result": "met",
+      "quote": "",
+      "mandatory": true,
+      "canSupply": true
+     },
+     {
+      "id": 11,
+      "title": "Technical sheet: stock number",
+      "check": "Field present",
+      "field": "stockNumber",
+      "result": "met",
+      "quote": "",
+      "mandatory": true,
+      "canSupply": true
+     },
+     {
+      "id": 12,
+      "title": "Technical sheet: revision",
+      "check": "Field present",
+      "field": "revision",
+      "result": "not_met",
+      "quote": "",
+      "mandatory": true,
+      "canSupply": false
+     },
+     {
+      "id": 13,
+      "title": "Technical sheet: test standard",
+      "check": "AI",
+      "field": "",
+      "result": "met",
+      "quote": "Tested to EN 438-3. The test report is available on request.",
+      "mandatory": true,
+      "canSupply": false
+     }
+    ],
+    "needsReview": true
+   }
+  },
+  {
    "case": "T5-contract",
    "file": "TS-201.pdf",
-   "seconds": 16.0,
+   "seconds": 22.0,
    "wrong": [],
    "result": {
     "ok": true,
@@ -447,14 +946,65 @@
     ],
     "unclear": [],
     "dateErrors": [],
-    "rules": [],
-    "needsReview": false
+    "rules": [
+     {
+      "id": 1,
+      "title": "Contract: supplier",
+      "check": "Field present",
+      "field": "supplier",
+      "result": "met",
+      "quote": "",
+      "mandatory": true,
+      "canSupply": true
+     },
+     {
+      "id": 2,
+      "title": "Contract: effective date",
+      "check": "Field present",
+      "field": "effectiveDate",
+      "result": "not_met",
+      "quote": "",
+      "mandatory": true,
+      "canSupply": false
+     },
+     {
+      "id": 3,
+      "title": "Contract: end date",
+      "check": "Field present",
+      "field": "endDate",
+      "result": "not_met",
+      "quote": "",
+      "mandatory": true,
+      "canSupply": false
+     },
+     {
+      "id": 4,
+      "title": "Contract: end date is after effective date",
+      "check": "Date",
+      "field": "endDate",
+      "result": "unclear",
+      "quote": "",
+      "mandatory": true,
+      "canSupply": false
+     },
+     {
+      "id": 5,
+      "title": "Contract: signed by both parties",
+      "check": "AI",
+      "field": "",
+      "result": "not_met",
+      "quote": "TECHNICAL SHEET",
+      "mandatory": true,
+      "canSupply": false
+     }
+    ],
+    "needsReview": true
    }
   },
   {
    "case": "T5-prices",
    "file": "TS-201.pdf",
-   "seconds": 20.0,
+   "seconds": 24.0,
    "wrong": [],
    "result": {
     "ok": true,
@@ -496,14 +1046,55 @@
     "missing": [],
     "unclear": [],
     "dateErrors": [],
-    "rules": [],
+    "rules": [
+     {
+      "id": 10,
+      "title": "Technical sheet: supplier",
+      "check": "Field present",
+      "field": "supplier",
+      "result": "met",
+      "quote": "",
+      "mandatory": true,
+      "canSupply": true
+     },
+     {
+      "id": 11,
+      "title": "Technical sheet: stock number",
+      "check": "Field present",
+      "field": "stockNumber",
+      "result": "met",
+      "quote": "",
+      "mandatory": true,
+      "canSupply": true
+     },
+     {
+      "id": 12,
+      "title": "Technical sheet: revision",
+      "check": "Field present",
+      "field": "revision",
+      "result": "met",
+      "quote": "",
+      "mandatory": true,
+      "canSupply": false
+     },
+     {
+      "id": 13,
+      "title": "Technical sheet: test standard",
+      "check": "AI",
+      "field": "",
+      "result": "met",
+      "quote": "Tested to EN 12529. The test report is available on request.",
+      "mandatory": true,
+      "canSupply": false
+     }
+    ],
     "needsReview": false
    }
   },
   {
    "case": "png",
    "file": "TS-201.PNG",
-   "seconds": 9.0,
+   "seconds": 19.0,
    "wrong": [],
    "result": {
     "ok": true,
@@ -545,14 +1136,55 @@
     "missing": [],
     "unclear": [],
     "dateErrors": [],
-    "rules": [],
+    "rules": [
+     {
+      "id": 10,
+      "title": "Technical sheet: supplier",
+      "check": "Field present",
+      "field": "supplier",
+      "result": "met",
+      "quote": "",
+      "mandatory": true,
+      "canSupply": true
+     },
+     {
+      "id": 11,
+      "title": "Technical sheet: stock number",
+      "check": "Field present",
+      "field": "stockNumber",
+      "result": "met",
+      "quote": "",
+      "mandatory": true,
+      "canSupply": true
+     },
+     {
+      "id": 12,
+      "title": "Technical sheet: revision",
+      "check": "Field present",
+      "field": "revision",
+      "result": "met",
+      "quote": "",
+      "mandatory": true,
+      "canSupply": false
+     },
+     {
+      "id": 13,
+      "title": "Technical sheet: test standard",
+      "check": "AI",
+      "field": "",
+      "result": "met",
+      "quote": "Tested to EN 12529. The test report is available on request.",
+      "mandatory": true,
+      "canSupply": false
+     }
+    ],
     "needsReview": false
    }
   },
   {
    "case": "docx",
    "file": "Notes.docx",
-   "seconds": 3.0,
+   "seconds": 1.0,
    "wrong": [],
    "result": {
     "ok": false,
@@ -562,7 +1194,7 @@
   {
    "case": "broken",
    "file": "Broken.pdf",
-   "seconds": 16.0,
+   "seconds": 11.0,
    "wrong": [],
    "result": {
     "ok": false,
@@ -572,7 +1204,7 @@
   {
    "case": "dates",
    "file": "Wrong dates.pdf",
-   "seconds": 8.0,
+   "seconds": 19.0,
    "wrong": [],
    "result": {
     "ok": true,
@@ -616,8 +1248,59 @@
     "dateErrors": [
      "endDate"
     ],
-    "rules": [],
-    "needsReview": false
+    "rules": [
+     {
+      "id": 1,
+      "title": "Contract: supplier",
+      "check": "Field present",
+      "field": "supplier",
+      "result": "met",
+      "quote": "",
+      "mandatory": true,
+      "canSupply": true
+     },
+     {
+      "id": 2,
+      "title": "Contract: effective date",
+      "check": "Field present",
+      "field": "effectiveDate",
+      "result": "met",
+      "quote": "",
+      "mandatory": true,
+      "canSupply": false
+     },
+     {
+      "id": 3,
+      "title": "Contract: end date",
+      "check": "Field present",
+      "field": "endDate",
+      "result": "met",
+      "quote": "",
+      "mandatory": true,
+      "canSupply": false
+     },
+     {
+      "id": 4,
+      "title": "Contract: end date is after effective date",
+      "check": "Date",
+      "field": "endDate",
+      "result": "not_met",
+      "quote": "",
+      "mandatory": true,
+      "canSupply": false
+     },
+     {
+      "id": 5,
+      "title": "Contract: signed by both parties",
+      "check": "AI",
+      "field": "",
+      "result": "not_met",
+      "quote": "Signed for the supplier: A. Example     Signed for the customer: B. Example",
+      "mandatory": true,
+      "canSupply": false
+     }
+    ],
+    "needsReview": true
    }
   }
  ]

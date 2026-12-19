@@ -213,6 +213,46 @@ ASKER = "shared_sharepointonline_asker"  # the SharePoint access of the person i
 AGENT_TOOLS = ("agent-check-document", "agent-file-document")
 
 
+def read_steps():
+    definition = FLOWS["intake-read"]["flow"]["properties"]["definition"]
+    return {n: a for n, a, _ in walk(definition["actions"])}
+
+
+def test_the_three_prompt_calls_fit_into_the_time_callers_wait():
+    """A calling flow gives up after 120 seconds."""
+    prompts = [a for a in read_steps().values() if operation(a) == "aibuilderpredict_customprompt"]
+    assert len(prompts) == 3 and sum(int(re.fullmatch(r"PT(\d+)S", a["limit"]["timeout"])[1]) for a in prompts) <= 110
+
+
+def test_rules_are_only_checked_by_the_ai_when_the_type_has_some():
+    steps = read_steps()
+    assert steps["Are_there_AI_rules"]["expression"] == {"not": {"equals": ["@empty(body('AI_rules'))", True]}}
+    call = steps["Are_there_AI_rules"]["actions"]["Check_requirements"]["inputs"]["parameters"]
+    assert call["recordId"] == "{{prompt:DI Check requirements}}" and call["item/requestv2/rules"] == "@string(body('Rules_to_check'))"
+
+
+def test_a_check_that_failed_never_counts_as_met():
+    """No answer, an unknown word or "met" without a quote: all become unclear, and a person decides."""
+    steps = read_steps()
+    assert steps["Rules"]["runAfter"]["Are_there_AI_rules"] == ["Succeeded", "Failed", "TimedOut"]
+    result = steps["Rules"]["inputs"]["select"]["result"]
+    assert "'met'), not(empty(trim(coalesce(" in result and result.count("'unclear'") == 3
+
+
+def test_who_decides_about_a_gap():
+    where = read_steps()["Rules_for_a_reviewer"]["inputs"]["where"]
+    assert "equals(item()?['check'], 'AI'), not(equals(item()?['result'], 'met'))" in where
+    assert "equals(item()?['check'], 'Field present'), not(equals(item()?['canSupply'], true)), not(equals(item()?['result'], 'met'))" in where
+    assert "equals(item()?['check'], 'Date'), equals(item()?['result'], 'not_met')" in where
+    result = read_steps()["Result"]["inputs"]
+    assert result["rules"] == "@body('Rules')" and result["needsReview"] == "@not(empty(body('Rules_for_a_reviewer')))"
+
+
+def test_the_check_tool_tells_the_result_of_the_ai_rules():
+    _, actions = agent_tool("agent-check-document")
+    assert "'Rules: '" in actions["Text"]["inputs"] and "Rules" in actions["Text"]["runAfter"]
+
+
 def agent_tool(name):
     definition = FLOWS[name]["flow"]["properties"]["definition"]
     return definition, {n: a for n, a, _ in walk(definition["actions"])}
