@@ -193,7 +193,7 @@
                   "parameters": {
                     "dataset": "@parameters('Document intake - site address (zhisong_DISiteUrl)')",
                     "parameters/method": "GET",
-                    "parameters/uri": "_api/web/lists(guid'@{outputs('Find_file')?['body']?['ListId']}')/items(@{outputs('Find_file')?['body']?['ListItemAllFields']?['Id']})?$select=Id,DIStatus,DIConfidential,Author/EMail,Author/Name&$expand=Author",
+                    "parameters/uri": "_api/web/lists(guid'@{outputs('Find_file')?['body']?['ListId']}')/items(@{outputs('Find_file')?['body']?['ListItemAllFields']?['Id']})?$select=Id,DIStatus,DIConfidential,Author/Id,Author/EMail,Author/Name&$expand=Author",
                     "parameters/headers": {
                       "Accept": "application/json;odata=minimalmetadata",
                       "Content-Type": "application/json;odata=nometadata"
@@ -958,6 +958,52 @@
                           "outputs"
                         ]
                       }
+                    }
+                  },
+                  "Was_it_Pricing": {
+                    "type": "If",
+                    "runAfter": {
+                      "Log_filed": [
+                        "Succeeded",
+                        "Failed",
+                        "TimedOut"
+                      ]
+                    },
+                    "expression": {
+                      "equals": [
+                        "@outputs('Library')?['name']",
+                        "Pricing"
+                      ]
+                    },
+                    "actions": {
+                      "Forget_the_uploader": {
+                        "type": "OpenApiConnection",
+                        "description": "The move takes the uploader's read right along, and SharePoint then leaves 'Limited Access' on the library: enough to see how many files it holds. Error 404 means there was nothing left to remove.",
+                        "runAfter": {},
+                        "inputs": {
+                          "host": {
+                            "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline",
+                            "connectionName": "shared_sharepointonline",
+                            "operationId": "HttpRequest"
+                          },
+                          "parameters": {
+                            "dataset": "@parameters('Document intake - site address (zhisong_DISiteUrl)')",
+                            "parameters/method": "POST",
+                            "parameters/uri": "_api/web/lists/getbytitle('Pricing')/roleassignments/getbyprincipalid(@{outputs('Item')?['body']?['Author']?['Id']})/deleteobject()",
+                            "parameters/headers": {
+                              "Accept": "application/json;odata=nometadata",
+                              "Content-Type": "application/json;odata=nometadata"
+                            }
+                          },
+                          "authentication": "@parameters('$authentication')",
+                          "retryPolicy": {
+                            "type": "none"
+                          }
+                        }
+                      }
+                    },
+                    "else": {
+                      "actions": {}
                     }
                   }
                 },

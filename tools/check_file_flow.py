@@ -84,6 +84,11 @@ class SharePoint:
         rights = self.call("GET", f"GetFileById('{file_id}')/ListItemAllFields/getusereffectivepermissions(@u)", params={"@u": f"'{person['LoginName']}'"})
         return bool(int(rights["Low"]) & 1)
 
+    def sees_library(self, title: str, person: dict) -> bool:
+        """Any right at all: "Limited Access" is enough to open the empty library page and read the number of files."""
+        rights = self.call("GET", f"lists/getbytitle('{title}')/getusereffectivepermissions(@u)", params={"@u": f"'{person['LoginName']}'"})
+        return (int(rights["High"]), int(rights["Low"])) != (0, 0)
+
     def log(self, file_id: str) -> list[dict]:
         return self.call("GET", f"lists/getbytitle('Approval log')/items?$select=Id,Title,LogEvent,LogType,LogFinalLibrary,LogFinal,LogComment,LogWhen,LogRun,LogActor/EMail,LogActor/Name&$expand=LogActor&$filter=LogDocId eq '{file_id}'")["value"]
 
@@ -204,6 +209,7 @@ def checks() -> int:
         expect("no prices seen in it", "Price list", "Pricing", PRICES, "No prices seen.pdf", "Confidential")
         expect("by the owner", "Contract", "Contracts", CONTRACT, "Owner.pdf")
         expect("accepted by the reviewer", "Price list", "Pricing", without, "Accepted.pdf", "Confidential")
+        check("the uploader has no right left on the Pricing library, a pricing group member has", (sp.sees_library("Pricing", people[uploader]), sp.sees_library("Pricing", people[reviewer])), (False, True))
         for key in ("no currency", "of somebody else", "pretends to be owner", "ends before it starts", "date that doesn't exist", "accepted by the uploader"):
             untouched(key)
         now = sp.look(ids["breaks halfway"])

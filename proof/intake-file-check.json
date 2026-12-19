@@ -1,5 +1,5 @@
 {
- "when": "2026-12-17T15:16",
+ "when": "2026-12-19T13:50",
  "answers": {
   "breaks": {
    "outcome": "failed",
@@ -74,16 +74,16 @@
    "message": "Taken off.pdf is filed in Pricing."
   },
   "twice_a": {
-   "outcome": "already_filed",
-   "library": "",
-   "fileUrl": "",
-   "message": "Somebody else is filing this document right now."
-  },
-  "twice_b": {
    "outcome": "filed",
    "library": "Technical sheets",
    "fileUrl": "{SITE_URL}/TechnicalSheets/TS-201.pdf",
    "message": "TS-201.pdf is filed in Technical sheets."
+  },
+  "twice_b": {
+   "outcome": "already_filed",
+   "library": "",
+   "fileUrl": "",
+   "message": "Somebody else is filing this document right now."
   },
   "uploader_accepts": {
    "outcome": "blocked",
@@ -118,14 +118,14 @@
   "same_name": {
    "outcome": "filed",
    "library": "Technical sheets",
-   "fileUrl": "{SITE_URL}/TechnicalSheets/TS-201%20%282026-12-17%2007.14%29.pdf",
-   "message": "TS-201.pdf is filed in Technical sheets as TS-201 (2026-12-17 07.14).pdf, because that name was taken."
+   "fileUrl": "{SITE_URL}/TechnicalSheets/TS-201%20%282026-12-19%2005.48%29.pdf",
+   "message": "TS-201.pdf is filed in Technical sheets as TS-201 (2026-12-19 05.48).pdf, because that name was taken."
   },
   "same_odd_name": {
    "outcome": "filed",
    "library": "Technical sheets",
-   "fileUrl": "{SITE_URL}/TechnicalSheets/Ol%27%C3%A9%20%26%20S%C3%B6ns%20%231%20%282026-12-17%2007.14%29.pdf",
-   "message": "Ol'é & Söns #1.pdf is filed in Technical sheets as Ol'é & Söns #1 (2026-12-17 07.14).pdf, because that name was taken."
+   "fileUrl": "{SITE_URL}/TechnicalSheets/Ol%27%C3%A9%20%26%20S%C3%B6ns%20%231%20%282026-12-19%2005.48%29.pdf",
+   "message": "Ol'é & Söns #1.pdf is filed in Technical sheets as Ol'é & Söns #1 (2026-12-19 05.48).pdf, because that name was taken."
   }
  },
  "checks": [
@@ -339,6 +339,10 @@
   },
   {
    "ok": true,
+   "check": "the uploader has no right left on the Pricing library, a pricing group member has"
+  },
+  {
+   "ok": true,
    "check": "no currency: still locked in Intake, nothing written"
   },
   {
@@ -379,7 +383,7 @@
   },
   {
    "ok": true,
-   "check": "same name: filed in Technical sheets as TS-201 (2026-12-17 07.14).pdf"
+   "check": "same name: filed in Technical sheets as TS-201 (2026-12-19 05.48).pdf"
   },
   {
    "ok": true,
@@ -411,7 +415,7 @@
   },
   {
    "ok": true,
-   "check": "same odd name: filed in Technical sheets as Ol'é & Söns #1 (2026-12-17 07.14).pdf"
+   "check": "same odd name: filed in Technical sheets as Ol'é & Söns #1 (2026-12-19 05.48).pdf"
   },
   {
    "ok": true,

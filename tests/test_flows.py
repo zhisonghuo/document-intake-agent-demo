@@ -132,6 +132,19 @@ def test_intake_file_marks_filed_only_after_reading_back():
     assert list(steps["As_expected"]["actions"]) == ["Set_filed"]
 
 
+def test_the_uploader_keeps_no_right_on_the_pricing_library():
+    """The move takes the uploader's read right along. SharePoint then leaves "Limited Access" on the library, enough to read its file count."""
+    definition = FLOWS["intake-file"]["flow"]["properties"]["definition"]["actions"]
+    filed = definition["May_file"]["actions"]["Is_it_filed"]["actions"]
+    step = filed["Was_it_Pricing"]
+    assert step["expression"] == {"equals": ["@outputs('Library')?['name']", "Pricing"]}
+    assert step["runAfter"] == {"Log_filed": ["Succeeded", "Failed", "TimedOut"]}
+    call = step["actions"]["Forget_the_uploader"]["inputs"]["parameters"]
+    assert call["parameters/uri"] == "_api/web/lists/getbytitle('Pricing')/roleassignments/getbyprincipalid(@{outputs('Item')?['body']?['Author']?['Id']})/deleteobject()"
+    assert "Author/Id" in definition["Check"]["actions"]["Item"]["inputs"]["parameters"]["parameters/uri"]
+    assert "Forget_the_uploader" not in json.dumps(definition["Outcome"])  # the file is filed, also when this step fails
+
+
 def test_a_new_document_is_locked_before_anything_else():
     steps = FLOWS["intake-new-document"]["flow"]["properties"]["definition"]["actions"]["Process"]["actions"]
     changes = [n for n, a in steps.items() if writes(a)]
