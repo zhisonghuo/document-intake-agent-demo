@@ -121,8 +121,18 @@ def test_personal_email_blocks(repo):
 
 
 def test_made_up_and_technical_addresses_pass(repo):
-    repo.write("notes.md", "reviewer@fenmarrow.example, x@odata.bind, someone@example.com\n")
+    repo.write("notes.md", "mia@fenmarrow.example, x@odata.bind, someone@example.com\n")
     assert repo.check() == 0
+
+
+def test_account_name_of_a_test_user_blocks_as_a_word_only(repo, capsys):
+    repo.env.write_text("REVIEWER_UPN=zoe@quokkaville.example\n", encoding="utf-8")
+    repo.write("ok.md", "Zoetrope and benzoene are ordinary words.\n")
+    assert repo.check() == 0
+    repo.write("tool.py", "people = {}\nowner, zoe = 1, 2\n")
+    assert repo.check() == 1
+    out = capsys.readouterr().out
+    assert "tool.py:2: private value (REVIEWER_UPN)" in out and "ok.md" not in out
 
 
 @pytest.mark.parametrize("which", ["env", "deny"])

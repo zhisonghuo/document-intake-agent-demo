@@ -10,6 +10,8 @@ inputs:
 outputs:
   - propertyName: result
 
+  - propertyName: checkCode
+
 action:
   kind: InvokeFlowTaskAction
   flowId: {{flow:Agent - Check document}}

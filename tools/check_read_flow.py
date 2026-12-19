@@ -24,7 +24,6 @@ from tools.dataverse import Dataverse  # noqa: E402
 from tools.flowrun import TemporaryFlow, connector  # noqa: E402
 
 NAMES = [f"T{n}" for n in range(1, 11)]
-NEEDS_REVIEW = ("T9", "T10")  # no second signature; no revision, and only the document can show one
 HIDE = {"runtimeConfiguration": {"secureData": {"properties": ["inputs", "outputs"]}}}
 
 
@@ -32,7 +31,7 @@ def expected(row: dict[str, str]) -> dict:
     names = lambda text: [n for n in text.split(";") if n]  # noqa: E731
     return {"ok": True, "docType": row["docType"], "containsPrices": row["containsPrices"] == "true", "targetLibrary": row["targetLibrary"],
             "missing": names(row["missing"]), "unclear": names(row["unclear"]), "dateErrors": [],
-            "needsReview": row["case"] in NEEDS_REVIEW, "aiRule": None if row["docType"] == "none" else ("not_met",) if row["case"] == "T9" else ("met",)}
+            "needsReview": bool(row["review"]), "aiRule": (row["aiRule"].replace(" ", "_"),) if row["aiRule"] else None}
 
 
 def compare(wanted: dict, result: dict, text: str = "") -> list[str]:

@@ -1,0 +1,50 @@
+conversationId,question,expectedResponse,actualResponse,testMethodType_1,result_1,passingScore_1,explanation_1
+1,Check document PL-014,"Type: Price list
+Goes to: Pricing
+Missing: none
+Unclear: none
+Rules: how long prices are held = met","Let's get you connected first, and then I can find that info for you. [Open connection manager](https://copilotstudio.microsoft.com/c2/tenants/{id}/environments/{id}/bots/zhisong_DocumentIntakeAgent/channels/pva-maker-evaluation/conversations/{id}/user-connections) to verify your credentials., Once the connection is ready, retry your request.",Keyword match,Fail,,No keywords found
+2,Check document PL-015,"Type: Price list
+Goes to: Pricing
+Missing: Currency
+Unclear: none
+Rules: how long prices are held = met","Let's get you connected first, and then I can find that info for you. [Open connection manager](https://copilotstudio.microsoft.com/c2/tenants/{id}/environments/{id}/bots/zhisong_DocumentIntakeAgent/channels/pva-maker-evaluation/conversations/{id}/user-connections) to verify your credentials., Once the connection is ready, retry your request.",Keyword match,Fail,,No keywords found
+3,Check document CT-101,"Type: Contract
+Goes to: Contracts
+Missing: none
+Unclear: none
+Rules: signed by both parties = met","Let's get you connected first, and then I can find that info for you. [Open connection manager](https://copilotstudio.microsoft.com/c2/tenants/{id}/environments/{id}/bots/zhisong_DocumentIntakeAgent/channels/pva-maker-evaluation/conversations/{id}/user-connections) to verify your credentials., Once the connection is ready, retry your request.",Keyword match,Fail,,No keywords found
+4,Check document CT-102,"Type: Contract
+Goes to: Pricing
+Missing: none
+Unclear: none
+Rules: signed by both parties = met","Let's get you connected first, and then I can find that info for you. [Open connection manager](https://copilotstudio.microsoft.com/c2/tenants/{id}/environments/{id}/bots/zhisong_DocumentIntakeAgent/channels/pva-maker-evaluation/conversations/{id}/user-connections) to verify your credentials., Once the connection is ready, retry your request.",Keyword match,Fail,,No keywords found
+5,Check document TS-201,"Type: Technical sheet
+Goes to: Technical sheets
+Missing: none
+Unclear: none
+Rules: test standard = met","Let's get you connected first, and then I can find that info for you. [Open connection manager](https://copilotstudio.microsoft.com/c2/tenants/{id}/environments/{id}/bots/zhisong_DocumentIntakeAgent/channels/pva-maker-evaluation/conversations/{id}/user-connections) to verify your credentials., Once the connection is ready, retry your request.",Keyword match,Fail,,No keywords found
+6,Check document TS-202,"Type: Technical sheet
+Goes to: Technical sheets
+Missing: Stock number
+Unclear: none
+Rules: test standard = met","Let's get you connected first, and then I can find that info for you. [Open connection manager](https://copilotstudio.microsoft.com/c2/tenants/{id}/environments/{id}/bots/zhisong_DocumentIntakeAgent/channels/pva-maker-evaluation/conversations/{id}/user-connections) to verify your credentials., Once the connection is ready, retry your request.",Keyword match,Fail,,No keywords found
+7,Check document PL-016,"Type: Price list
+Goes to: Pricing
+Missing: none
+Unclear: Supplier
+Rules: how long prices are held = met","Let's get you connected first, and then I can find that info for you. [Open connection manager](https://copilotstudio.microsoft.com/c2/tenants/{id}/environments/{id}/bots/zhisong_DocumentIntakeAgent/channels/pva-maker-evaluation/conversations/{id}/user-connections) to verify your credentials., Once the connection is ready, retry your request.",Keyword match,Fail,,No keywords found
+8,Check document LT-301,"Type: None of the three types
+Goes to: Manual filing
+Missing: none
+Unclear: none","Let's get you connected first, and then I can find that info for you. [Open connection manager](https://copilotstudio.microsoft.com/c2/tenants/{id}/environments/{id}/bots/zhisong_DocumentIntakeAgent/channels/pva-maker-evaluation/conversations/{id}/user-connections) to verify your credentials., Once the connection is ready, retry your request.",Keyword match,Fail,,No keywords found
+9,Check document CT-103,"Type: Contract
+Goes to: Contracts
+Missing: none
+Unclear: none
+Rules: signed by both parties = not met","Let's get you connected first, and then I can find that info for you. [Open connection manager](https://copilotstudio.microsoft.com/c2/tenants/{id}/environments/{id}/bots/zhisong_DocumentIntakeAgent/channels/pva-maker-evaluation/conversations/{id}/user-connections) to verify your credentials., Once the connection is ready, retry your request.",Keyword match,Fail,,No keywords found
+10,Check document TS-203,"Type: Technical sheet
+Goes to: Technical sheets
+Missing: Revision
+Unclear: none
+Rules: test standard = met","Let's get you connected first, and then I can find that info for you. [Open connection manager](https://copilotstudio.microsoft.com/c2/tenants/{id}/environments/{id}/bots/zhisong_DocumentIntakeAgent/channels/pva-maker-evaluation/conversations/{id}/user-connections) to verify your credentials., Once the connection is ready, retry your request.",Keyword match,Fail,,No keywords found

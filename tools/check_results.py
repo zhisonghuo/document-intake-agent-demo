@@ -35,8 +35,13 @@ def expected(row: dict[str, str]) -> dict:
     if row["docType"] in TYPES:  # a document of no known type waits for the owner without any details
         want |= {"type": TYPES[row["docType"]], "confidential": "Confidential" if row["finalLibrary"] == "Pricing" else "Internal",
                  "details": {field: (supplied.get(field, row[field]) or None) if field in FIELDS[row["docType"]] else None for field in COLUMNS}}
-    want["events"] = ["Proposed"] + (["Corrected"] if supplied else []) + (["Approved", "Filed"] if filed else [])
+    want["events"] = ["Proposed"] + (["Corrected"] if supplied else []) + (["Sent to review"] if row["review"] else []) + (["Rejected"] if row["review"] == "rejected" else []) + (["Approved", "Filed"] if filed else [])
     return want
+
+
+def chosen(rows, phase: str) -> list[dict[str, str]]:
+    """Phase 2 runs the documents of phase 1 again."""
+    return [row for row in rows if row["phase"].isdigit() and row["phase"] <= phase]
 
 
 def actual(item: dict, log: list[dict], suppliers: dict[int, str]) -> dict:
@@ -100,7 +105,7 @@ def main() -> int:
             found.setdefault(file["Name"], []).append(file["UniqueId"])
     results = []
     with open(ROOT / "test-set" / "expected.csv", encoding="utf-8", newline="") as file:
-        for row in (r for r in csv.DictReader(file) if r["phase"] == phase):
+        for row in chosen(csv.DictReader(file), phase):
             ids = found.get(Path(row["file"]).name, [])
             if len(ids) != 1:
                 results.append((row, [f"found {len(ids)} times"]))

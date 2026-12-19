@@ -34,7 +34,7 @@ def test_a_tool_has_exactly_the_inputs_of_its_flow(tool):
 def test_inputs_have_real_names():
     """With text_3, text_4, ... the AI put every value one input too early when one was left out (seen 2026-12-17)."""
     tool = next(f for f in FILES if f.stem == "file-document").read_text(encoding="utf-8")
-    assert re.findall(r"propertyName: (\w+)\n    name", tool) == ["fileName", "documentType", "prices", "supplier", "stockNumber", "documentDate", "effectiveDate", "endDate", "currency", "revision"]
+    assert re.findall(r"propertyName: (\w+)\n    name", tool) == ["fileName", "documentType", "prices", "supplier", "stockNumber", "documentDate", "effectiveDate", "endDate", "currency", "revision", "checkCode"]
 
 
 def test_the_agent_asks_only_for_required_inputs(tool):
@@ -63,17 +63,17 @@ def test_the_instructions_use_the_tools_real_names():
 
 
 def test_filing_needs_a_yes_that_shows_what_will_be_filed():
-    """The platform asks, not the AI, and the question shows every input the tool is about to get."""
+    """The platform asks, not the AI, and the question shows every input the tool is about to get (the check code says nothing to a person)."""
     text = next(f for f in FILES if f.stem == "file-document").read_text(encoding="utf-8")
     question = re.search(r"^confirmation:\n  activity: \|-\n    (.+)\n  mode: Strict$", text, re.M)[1]
-    assert set(re.findall(r"propertyName: (\w+)\n    name", text)) == set(re.findall(r"Topic\.Input\.(\w+)", question))
+    assert set(re.findall(r"propertyName: (\w+)\n    name", text)) - {"checkCode"} == set(re.findall(r"Topic\.Input\.(\w+)", question))
 
 
 def test_the_question_covers_what_was_read_and_says_what_no_does():
     """Before 2026-12-17 it showed only what the person had typed, so a complete document was approved blind, and a plain no got silence."""
     text = next(f for f in FILES if f.stem == "file-document").read_text(encoding="utf-8")
     described = dict(re.findall(r"propertyName: (\w+)\n    name: .+\n    description: \"(.+)\"", text))
-    assert all("as Check a document listed it" in words for name, words in described.items() if name not in ("fileName", "documentType", "prices"))
+    assert all("as Check a document listed it" in words for name, words in described.items() if name not in ("fileName", "documentType", "prices", "checkCode"))
     assert "listed" not in described["prices"]  # about prices, only the person's own words count
     question = re.search(r"^    Shall I file .+$", text, re.M)[0]
     assert question.endswith(" Reply yes to file it. If you reply no, nothing is filed and you can tell me what should be different.")

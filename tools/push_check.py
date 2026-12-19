@@ -31,23 +31,26 @@ class CheckFailed(Exception):
     """The check itself could not run. That blocks the push like a hit does."""
 
 
-def private_terms(env_path: Path) -> dict[str, set[str]]:
-    """Key name -> lower-case strings to look for: the whole value, its host or domain, and the tenant's own name."""
-    terms: dict[str, set[str]] = {}
+def private_terms(env_path: Path) -> dict[str, re.Pattern[str]]:
+    """Key name -> what to look for: the whole value, its host or domain, the tenant's own name, and as a whole word
+    the account name in front of an @."""
+    terms: dict[str, re.Pattern[str]] = {}
     for key, value in envfile.read(env_path).items():
         found = {value}
-        host = ""
+        host = account = ""
         if value.lower().startswith("http"):
             host = re.sub(r"^https?://", "", value, flags=re.I).split("/")[0]
         elif "@" in value:
-            host = value.split("@")[-1]
+            account, host = value.lower().split("@", 1)
         if host:
             found.add(host)
         if host and ("://" in value or host.lower().endswith(".onmicrosoft.com")):
             found.add(host.split(".")[0])
-        found = {t.lower() for t in found if len(t) >= 4}
-        if found:
-            terms[key] = found
+        looks = [re.escape(t.lower()) for t in sorted(found) if len(t) >= 4]
+        if account:
+            looks.append(rf"(?<![a-z0-9]){re.escape(account)}(?![a-z0-9])")
+        if looks:
+            terms[key] = re.compile("|".join(looks))
     return terms
 
 
@@ -72,17 +75,17 @@ def read_text(name: str, data: bytes) -> str | None:
 
 
 class Checker:
-    def __init__(self, deny: list[str], private: dict[str, set[str]]):
+    def __init__(self, deny: list[str], private: dict[str, re.Pattern[str]]):
         self.deny, self.private = deny, private
         self.hits: list[str] = []
         self.by_eye: list[str] = []
 
     def private_values(self, where: str, text: str) -> None:
         low = text.lower()
-        for key, terms in self.private.items():
-            at = [low.find(t) for t in terms if t in low]
-            if at:
-                self.hits.append(f"{where}:{low.count(chr(10), 0, min(at)) + 1}: private value ({key})")
+        for key, look in self.private.items():
+            hit = look.search(low)
+            if hit:
+                self.hits.append(f"{where}:{low.count(chr(10), 0, hit.start()) + 1}: private value ({key})")
 
     def name(self, name: str, where: str = "") -> None:
         self.hits += [where + hit for hit in check_public.scan_name(name, self.deny)]

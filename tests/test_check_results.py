@@ -1,7 +1,7 @@
 import csv
 from pathlib import Path
 
-from tools.check_results import actual, compare, expected
+from tools.check_results import actual, chosen, compare, expected
 
 ROOT = Path(__file__).resolve().parent.parent
 ROWS = {row["case"]: row for row in csv.DictReader(open(ROOT / "test-set" / "expected.csv", encoding="utf-8", newline=""))}
@@ -44,13 +44,25 @@ def test_supplied_values_replace_the_document_and_need_a_corrected_row():
     assert expected(ROWS["T6"])["details"]["stockNumber"] == "HU-402"
 
 
+def test_a_reviewed_document_needs_its_own_log_rows():
+    assert expected(ROWS["T9"])["events"] == ["Proposed", "Sent to review", "Rejected"]
+    assert (expected(ROWS["T9"])["library"], expected(ROWS["T9"])["status"], expected(ROWS["T9"])["uniquePermissions"]) == ("Intake", "Rejected", True)
+    assert expected(ROWS["T10"])["events"] == ["Proposed", "Sent to review", "Approved", "Filed"]
+    assert expected(ROWS["T10"])["details"]["revision"] is None
+
+
+def test_phase_2_takes_all_ten_documents():
+    assert [row["case"] for row in chosen(ROWS.values(), "1")] == [f"T{n}" for n in range(1, 9)]
+    assert [row["case"] for row in chosen(ROWS.values(), "2")] == [f"T{n}" for n in range(1, 11)]
+
+
 def test_manual_filing_stays_locked_in_intake():
     t8 = expected(ROWS["T8"])
     assert t8 == {"library": "Intake", "status": "Manual filing", "uniquePermissions": True, "events": ["Proposed"]}
 
 
 def test_only_the_fields_of_the_type_are_expected():
-    """expected.csv holds what is printed in the document; a contract's currency is not stored (DESIGN 4.3)."""
+    """expected.csv holds what is printed in the document; a contract's currency is not stored."""
     t3 = expected(ROWS["T3"])["details"]
     assert ROWS["T3"]["currency"] == "USD" and t3["currency"] is None
     assert t3["endDate"] == "2029-01-31"

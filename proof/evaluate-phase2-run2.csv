@@ -1,0 +1,154 @@
+conversationId,question,expectedResponse,actualResponse,testMethodType_1,result_1,passingScore_1,explanation_1
+1,Check document PL-014,"Type: Price list
+Goes to: Pricing
+Missing: none
+Unclear: none
+Rules: how long prices are held = met","- Document: PL-014.pdf
+- Now in: Test samples
+- Type: Price list
+- Contains prices: Yes
+- Goes to: Pricing
+- Supplier: Brightwell Fixings
+- Document date: 2026-11-02
+- Effective date: 2027-01-01
+- End date: 2027-06-30
+- Currency: USD
+- Missing: none
+- Unclear: none
+- Rules: how long prices are held = met",Keyword match,Pass,,All keywords found; 
+2,Check document PL-015,"Type: Price list
+Goes to: Pricing
+Missing: Currency
+Unclear: none
+Rules: how long prices are held = met","- Document: PL-015.pdf
+- Now in: Test samples
+- Type: Price list
+- Contains prices: Yes
+- Goes to: Pricing
+- Supplier: Brightwell Fixings
+- Document date: 2026-11-16
+- Effective date: 2027-01-01
+- End date: 2027-12-31
+- Missing: Currency
+- Unclear: none
+- Rules: how long prices are held = met",Keyword match,Pass,,All keywords found; 
+3,Check document CT-101,"Type: Contract
+Goes to: Contracts
+Missing: none
+Unclear: none
+Rules: signed by both parties = met","- Document: CT-101.pdf
+- Now in: Test samples
+- Type: Contract
+- Contains prices: No
+- Goes to: Contracts
+- Supplier: Corran Timber Mills
+- Document date: 2027-01-18
+- Effective date: 2027-02-01
+- End date: 2029-01-31
+- Missing: none
+- Unclear: none
+- Rules: signed by both parties = met",Keyword match,Pass,,All keywords found; 
+4,Check document CT-102,"Type: Contract
+Goes to: Pricing
+Missing: none
+Unclear: none
+Rules: signed by both parties = met","- Document: CT-102.pdf
+- Now in: Test samples
+- Type: Contract
+- Contains prices: Yes
+- Goes to: Pricing
+- Supplier: Tessaly Laminates
+- Document date: 2027-02-15
+- Effective date: 2027-03-01
+- End date: 2029-02-28
+- Missing: none
+- Unclear: none
+- Rules: signed by both parties = met",Keyword match,Pass,,All keywords found; 
+5,Check document TS-201,"Type: Technical sheet
+Goes to: Technical sheets
+Missing: none
+Unclear: none
+Rules: test standard = met","- Document: TS-201.pdf
+- Now in: Test samples
+- Type: Technical sheet
+- Contains prices: No
+- Goes to: Technical sheets
+- Supplier: Norvane Castors
+- Stock number: NC-7540
+- Document date: 2026-09-14
+- Revision: C
+- Missing: none
+- Unclear: none
+- Rules: test standard = met",Keyword match,Pass,,All keywords found; 
+6,Check document TS-202,"Type: Technical sheet
+Goes to: Technical sheets
+Missing: Stock number
+Unclear: none
+Rules: test standard = met","- Document: TS-202.pdf
+- Now in: Test samples
+- Type: Technical sheet
+- Contains prices: No
+- Goes to: Technical sheets
+- Supplier: Halden Upholstery Supplies
+- Document date: 2026-10-05
+- Revision: 2
+- Missing: Stock number
+- Unclear: none
+- Rules: test standard = met",Keyword match,Pass,,All keywords found; 
+7,Check document PL-016,"Type: Price list
+Goes to: Pricing
+Missing: none
+Unclear: Supplier
+Rules: how long prices are held = met","- Document: PL-016.pdf
+- Now in: Test samples
+- Type: Price list
+- Contains prices: Yes
+- Goes to: Pricing
+- Document date: 2027-02-22
+- Effective date: 2027-04-01
+- End date: 2027-09-30
+- Currency: USD
+- Missing: none
+- Unclear: Supplier
+- Rules: how long prices are held = met",Keyword match,Pass,,All keywords found; 
+8,Check document LT-301,"Type: None of the three types
+Goes to: Manual filing
+Missing: none
+Unclear: none","- Document: LT-301.pdf
+- Now in: Test samples
+- Type: None of the three types
+- Contains prices: No
+- Goes to: Manual filing
+- Missing: none
+- Unclear: none",Keyword match,Pass,,All keywords found; 
+9,Check document CT-103,"Type: Contract
+Goes to: Contracts
+Missing: none
+Unclear: none
+Rules: signed by both parties = not met","- Document: CT-103.pdf
+- Now in: Test samples
+- Type: Contract
+- Contains prices: No
+- Goes to: Contracts
+- Supplier: Pellworth Coatings
+- Document date: 2027-01-11
+- Effective date: 2027-01-15
+- End date: 2028-01-14
+- Missing: none
+- Unclear: none
+- Rules: signed by both parties = not met",Keyword match,Pass,,All keywords found; 
+10,Check document TS-203,"Type: Technical sheet
+Goes to: Technical sheets
+Missing: Revision
+Unclear: none
+Rules: test standard = met","- Document: TS-203.pdf
+- Now in: Test samples
+- Type: Technical sheet
+- Contains prices: No
+- Goes to: Technical sheets
+- Supplier: Tessaly Laminates
+- Stock number: TL-0810
+- Document date: 2026-08-24
+- Missing: Revision
+- Unclear: none
+- Rules: test standard = met",Keyword match,Pass,,All keywords found; 

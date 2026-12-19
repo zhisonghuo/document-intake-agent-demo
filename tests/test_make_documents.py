@@ -103,7 +103,7 @@ def test_every_page_says_it_is_synthetic(made):
 
 def test_no_denylist_names(made):
     if not check_public.DEFAULT_DENYLIST.exists():
-        pytest.skip("the private list of client names is not on this computer")
+        pytest.skip("the private deny-list is not on this computer")
     deny = check_public.load_denylist(check_public.DEFAULT_DENYLIST)
     for case, text in made["text"].items():
         assert check_public.scan_text(case, text, deny) == []

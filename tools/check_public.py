@@ -37,7 +37,7 @@ RULES: list[tuple[str, re.Pattern[str]]] = [
     ("publisher contact detail", re.compile(r"<(City|County|Country|StateOrProvince|Line[123]|PostalCode|PostOfficeBox|Telephone[123]|Fax|Latitude|Longitude|PrimaryContactName|EMailAddress)(?:\s[^>]*)?>\s*[^<\s]", re.I)),
 ]
 
-# The list of client names is shared with the earlier demo and lives outside every repo.
+# The private deny-list lives outside the repo.
 DEFAULT_DENYLIST = Path(os.environ.get("LOCALAPPDATA", str(Path.home()))) / "ap-invoice-demo" / "denylist.txt"
 
 

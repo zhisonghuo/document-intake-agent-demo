@@ -79,7 +79,7 @@
               "parameters": {
                 "dataset": "@parameters('Document intake - site address (zhisong_DISiteUrl)')",
                 "parameters/method": "GET",
-                "parameters/uri": "_api/web/lists/getbytitle('Intake')/items?$select=FileLeafRef,FileRef,DIConfidential&$top=20&$filter=FileLeafRef eq '@{uriComponent(replace(trim(coalesce(triggerBody()?['text'], '')), '''', ''''''))}' or startswith(FileLeafRef,'@{uriComponent(replace(trim(coalesce(triggerBody()?['text'], '')), '''', ''''''))}.')",
+                "parameters/uri": "_api/web/lists/getbytitle('Intake')/items?$select=FileLeafRef,FileRef,DIConfidential,File/UniqueId&$expand=File&$top=20&$filter=FileLeafRef eq '@{uriComponent(replace(trim(coalesce(triggerBody()?['text'], '')), '''', ''''''))}' or startswith(FileLeafRef,'@{uriComponent(replace(trim(coalesce(triggerBody()?['text'], '')), '''', ''''''))}.')",
                 "parameters/headers": {
                   "Accept": "application/json;odata=nometadata",
                   "Content-Type": "application/json;odata=nometadata"
@@ -330,6 +330,19 @@
               }
             },
             "actions": {
+              "Code": {
+                "type": "Compose",
+                "description": "Belongs to this one file. The file tool wants it back, so details of another document can't be used by mistake.",
+                "runAfter": {},
+                "inputs": "@toLower(substring(replace(string(coalesce(outputs('Found')?['File']?['UniqueId'], '00000000')), '-', ''), 0, 8))",
+                "runtimeConfiguration": {
+                  "secureData": {
+                    "properties": [
+                      "inputs"
+                    ]
+                  }
+                }
+              },
               "Open": {
                 "type": "OpenApiConnection",
                 "description": "With the access of the person who asks: SharePoint refuses what they can't open.",
@@ -591,7 +604,8 @@
             "inputs": {
               "statusCode": 200,
               "body": {
-                "result": "@{if(not(empty(outputs('Text'))), outputs('Text'), if(and(not(equals(actions('Look_in_Intake')?['status'], 'Succeeded')), not(equals(actions('Look_in_Test_samples')?['status'], 'Succeeded')), not(equals(actions('Look_in_Contracts')?['status'], 'Succeeded')), not(equals(actions('Look_in_Technical_sheets')?['status'], 'Succeeded')), not(equals(actions('Look_in_Pricing')?['status'], 'Succeeded'))), 'I can''t open the document site with your account right now.', if(empty(outputs('Found')), 'I can''t find a document with that name that you can open.', if(equals(outputs('Result')?['error'], 'unsupported'), 'I can only read PDF, PNG and JPG files.', 'I can''t read this document right now. Please try again in a few minutes.'))))}"
+                "result": "@{if(not(empty(outputs('Text'))), outputs('Text'), if(and(not(equals(actions('Look_in_Intake')?['status'], 'Succeeded')), not(equals(actions('Look_in_Test_samples')?['status'], 'Succeeded')), not(equals(actions('Look_in_Contracts')?['status'], 'Succeeded')), not(equals(actions('Look_in_Technical_sheets')?['status'], 'Succeeded')), not(equals(actions('Look_in_Pricing')?['status'], 'Succeeded'))), 'I can''t open the document site with your account right now.', if(empty(outputs('Found')), 'I can''t find a document with that name that you can open.', if(equals(outputs('Result')?['error'], 'unsupported'), 'I can only read PDF, PNG and JPG files.', 'I can''t read this document right now. Please try again in a few minutes.'))))}",
+                "checkCode": "@{coalesce(outputs('Code'), '')}"
               },
               "schema": {
                 "type": "object",
@@ -599,6 +613,11 @@
                   "result": {
                     "type": "string",
                     "title": "result",
+                    "x-ms-dynamically-added": true
+                  },
+                  "checkCode": {
+                    "type": "string",
+                    "title": "checkCode",
                     "x-ms-dynamically-added": true
                   }
                 }

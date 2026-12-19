@@ -368,6 +368,20 @@ def test_the_file_tool_takes_the_person_from_the_sign_in():
     assert not [t for t in titles if re.search("person|who|role|owner|mail|user", t, re.I)]
 
 
+def test_details_of_one_document_cannot_file_another():
+    """Seen 2026-12-19: "File B" while the question about A was open changed only the file name in that question."""
+    _, check = agent_tool("agent-check-document")
+    assert "File/UniqueId" in check["Look_in_Intake"]["inputs"]["parameters"]["parameters/uri"]
+    assert "outputs('Code')" in check["Respond"]["inputs"]["body"]["checkCode"] and "outputs('Code')" not in check["Respond"]["inputs"]["body"]["result"]
+    definition, file = agent_tool("agent-file-document")
+    schema = definition["triggers"]["manual"]["inputs"]["schema"]
+    assert "checkCode" in schema["properties"] and "checkCode" not in schema["required"]  # nobody is asked for it; without it nothing is filed
+    assert file["Code"]["inputs"] == check["Code"]["inputs"]
+    gate = file["Is_it_the_checked_document"]
+    assert "outputs('Code')" in json.dumps(gate["expression"]) and "triggerBody()?['checkCode']" in json.dumps(gate["expression"])
+    assert "File" in {n for n, _, _ in walk(gate["actions"])} and not gate["else"]["actions"].keys() - {"Not_checked"}
+
+
 def test_only_the_owner_can_say_there_are_no_prices():
     _, actions = agent_tool("agent-file-document")
     assert "equals(outputs('Person')?['role'], 'owner')" in actions["Prices"]["inputs"]["takenOff"]

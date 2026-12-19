@@ -51,6 +51,8 @@
     "missing": [],
     "unclear": [],
     "supplied": {},
+    "aiRule": "met",
+    "review": "",
     "finalLibrary": "Pricing",
     "finalStatus": "Filed",
     "fields": {
@@ -242,6 +244,8 @@
     "supplied": {
      "currency": "USD"
     },
+    "aiRule": "met",
+    "review": "",
     "finalLibrary": "Pricing",
     "finalStatus": "Filed",
     "fields": {
@@ -356,6 +360,8 @@
     "missing": [],
     "unclear": [],
     "supplied": {},
+    "aiRule": "met",
+    "review": "",
     "finalLibrary": "Contracts",
     "finalStatus": "Filed",
     "fields": {
@@ -399,6 +405,8 @@
     "missing": [],
     "unclear": [],
     "supplied": {},
+    "aiRule": "met",
+    "review": "",
     "finalLibrary": "Pricing",
     "finalStatus": "Filed",
     "fields": {
@@ -480,6 +488,8 @@
     "missing": [],
     "unclear": [],
     "supplied": {},
+    "aiRule": "met",
+    "review": "",
     "finalLibrary": "Technical sheets",
     "finalStatus": "Filed",
     "fields": {
@@ -537,6 +547,8 @@
     "supplied": {
      "stockNumber": "HU-402"
     },
+    "aiRule": "met",
+    "review": "",
     "finalLibrary": "Technical sheets",
     "finalStatus": "Filed",
     "fields": {
@@ -593,6 +605,8 @@
     "supplied": {
      "supplier": "Brightwell Fixings"
     },
+    "aiRule": "met",
+    "review": "",
     "finalLibrary": "Pricing",
     "finalStatus": "Filed",
     "fields": {
@@ -685,6 +699,8 @@
     "missing": [],
     "unclear": [],
     "supplied": {},
+    "aiRule": "",
+    "review": "",
     "finalLibrary": "Intake",
     "finalStatus": "Manual filing",
     "fields": {
@@ -719,6 +735,8 @@
     "missing": [],
     "unclear": [],
     "supplied": {},
+    "aiRule": "not met",
+    "review": "rejected",
     "finalLibrary": "Intake",
     "finalStatus": "Rejected",
     "fields": {
@@ -762,6 +780,8 @@
     ],
     "unclear": [],
     "supplied": {},
+    "aiRule": "met",
+    "review": "accepted",
     "finalLibrary": "Technical sheets",
     "finalStatus": "Filed",
     "fields": {
@@ -814,6 +834,8 @@
     "missing": [],
     "unclear": [],
     "supplied": {},
+    "aiRule": "met",
+    "review": "",
     "finalLibrary": "Pricing",
     "finalStatus": "Filed",
     "fields": {
@@ -907,9 +929,9 @@
     "unclear": [
      "effectiveDate"
     ],
-    "supplied": {
-     "effectiveDate": "2027-04-03"
-    },
+    "supplied": {},
+    "aiRule": "met",
+    "review": "accepted",
     "finalLibrary": "Contracts",
     "finalStatus": "Filed",
     "fields": {

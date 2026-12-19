@@ -33,7 +33,7 @@ if ("$(Get-PnPTenantId -Connection $site)" -ne $settings.TENANT_ID) { throw 'Sig
 $stems = Import-Csv (Join-Path $repo 'test-set/expected.csv') | ForEach-Object { [IO.Path]::GetFileNameWithoutExtension($_.file) }
 function Test-DemoName([string]$Name) {
     $stem = [IO.Path]::GetFileNameWithoutExtension($Name) -replace ' \(\d{4}-\d\d-\d\d \d\d\.\d\d\)$', ''
-    ($stems -contains $stem) -or ($stem -match '^X\d+-')
+    ($stems -contains $stem) -or ($stem -match '^[XR]\d+-')
 }
 
 $files = foreach ($library in 'Intake', 'Contracts', 'Technical sheets', 'Pricing') {

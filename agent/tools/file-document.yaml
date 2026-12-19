@@ -65,6 +65,12 @@ inputs:
     description: "The revision as Check a document listed it, or what the person gave instead. Leave it empty if it is missing or unclear and the person didn't give it"
     shouldPromptUser: false
 
+  - kind: AutomaticTaskInput
+    propertyName: checkCode
+    name: Check code
+    description: "The checkCode that Check a document returned for this same file. Never the code of another file. Leave it empty if this file was not checked in this chat. Never ask the person for it"
+    shouldPromptUser: false
+
 outputs:
   - propertyName: result
 

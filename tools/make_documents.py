@@ -210,7 +210,7 @@ def make_scan(path: Path, seed: int = 7, dpi: int = 120) -> None:
 
 
 def write_expected(cases: list[dict], out_dir: Path) -> None:
-    columns = ["case", "file", "phase", "docType", "containsPrices", "targetLibrary", "missing", "unclear", "supplied", "finalLibrary", "finalStatus"]
+    columns = ["case", "file", "phase", "docType", "containsPrices", "targetLibrary", "missing", "unclear", "supplied", "aiRule", "review", "finalLibrary", "finalStatus"]
     with open(out_dir / "expected.csv", "w", newline="", encoding="utf-8") as f:
         writer = csv.writer(f, lineterminator="\n")
         writer.writerow(columns + FIELDS)
@@ -218,7 +218,7 @@ def write_expected(cases: list[dict], out_dir: Path) -> None:
             e = case["expected"]
             supplied = ";".join(f"{k}={v}" for k, v in e["supplied"].items())
             writer.writerow([case["case"], case["file"], case["phase"], e["docType"], str(e["containsPrices"]).lower(), e["targetLibrary"], ";".join(e["missing"]), ";".join(e["unclear"]),
-                             supplied, e["finalLibrary"], e["finalStatus"], *[e["fields"].get(field, "") for field in FIELDS]])
+                             supplied, e["aiRule"], e["review"], e["finalLibrary"], e["finalStatus"], *[e["fields"].get(field, "") for field in FIELDS]])
 
 
 def generate(out_dir: Path = OUT_DIR) -> list[Path]:
