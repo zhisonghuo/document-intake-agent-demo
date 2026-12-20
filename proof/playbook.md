@@ -21,7 +21,7 @@ For the people who upload, approve and review. One page.
 
 **"Has prices" means** unit prices, rates, discounts or a price table. It does **not** mean payment terms, late fees, deposits, liability caps or the total value of a contract.
 
-You can tick "contains prices", but when the AI ticked it, you can't untick it. Is it wrong? Choose *Leave in intake* and ask the owner to file it with the agent. This way a mistake by you hides a document, it doesn't expose one.
+You can tick "contains prices", but when the AI ticked it, you can't untick it. Is it wrong? Choose *Leave in intake* and ask the owner to file it with the agent. And the other way round: if you see a price that the AI missed, tick the box. Otherwise the file goes to a library that everybody on the site can open.
 
 ## What must be there
 
@@ -39,7 +39,7 @@ If the second kind is missing, the card offers **Send to reviewer** in place of 
 |---|---|
 | The card has expired | Write "File" and the file name to the agent. Needs a reviewer? Then upload it again under a new name |
 | *Manual filing* | Not a PDF or picture, or not one of the three types. Upload a PDF, or the owner files it with the agent |
-| *Failed* | You and the owner get a message. The file is still in Intake, locked. The owner looks at the run and files it |
+| *Failed* | You and the owner get a message. The file is still locked, mostly in Intake, in rare cases already in its new library. The owner looks at the run and finishes it with the agent |
 | *Rejected* | Read the reason, get a corrected document, upload it **under a new name** |
 | You found a mistake in a waiting file | The file is locked after it was read. Upload the corrected one under a new name |
 | The same name exists already | Both are kept. The new one gets the date in its name |

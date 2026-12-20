@@ -27,7 +27,7 @@ After their approval the file goes to the right library. Documents with prices g
 | **Checks written requirements** | "Signed by both parties" or "names the test standard": AI judges the rule and quotes the words it found |
 | **Asks a reviewer when a rule isn't met** | The reviewer sees the rule, the result and the quote, and accepts with a comment or rejects with a reason |
 | **Keeps a full record** | What the AI proposed, what a person changed, who decided and when |
-| **Says so when something fails** | The file stays in place, locked, and the uploader and the owner get a message. Without the agent in Teams they get an email |
+| **Says so when something fails** | The file stays locked, and the uploader and the owner get a message. Without the agent in Teams they get an email |
 
 ## Three examples
 
@@ -70,13 +70,14 @@ For the people who use it: **[Playbook](proof/playbook.md)**. What was measured:
 - **The file is locked on arrival**, before the AI reads it. Only the uploader (read only) and the owners can open it.
 - **The agent uses the sign-in of the person who asks.** If SharePoint doesn't let you open a file, the agent can't tell you about it.
 - **Nobody can be talked into it.** Who you are comes from the Teams sign-in, never from what you type.
-- **A mistake hides, it doesn't expose.** An uploader can say that a document has prices, but only an owner can say that it has none.
+- **In doubt, it goes to Pricing.** An uploader can say that a document has prices, but only an owner can overrule the AI and say that it has none.
 - **No prices in other places.** The AI is told never to return one. They are not among the stored details, the log of the test run has none, and the run history hides the steps that handle a document.
 
 This was [tested with two people](proof/permission-test-2026-12-19.md), one inside the pricing group and one outside: library, direct link, search by name, search by content, and asking the agent.
 
 ## Known limits
 
+- If the AI misses a price and the uploader doesn't notice it either, the file goes to an open library. It didn't happen in the last test runs, but no AI is right every time. The uploader's look at the card is the second check.
 - The lock is set when the flow starts. Until then, up to a few minutes, other people with access to Intake can see a new file.
 - Site owners and administrators can always see everything.
 - The log is a SharePoint list: a good record with version history, but not proof against an owner who changes it. Microsoft Purview is the stronger option.
@@ -107,7 +108,7 @@ The requirements are rows in a SharePoint list. Changing a rule needs no change 
 
 ### Choices worth knowing
 
-- **Classic agent, on purpose.** The agent uses Copilot Studio's standard orchestration. The new version of the agent builder could not send a person the first message in Teams when this was built.
+- **Classic agent, on purpose.** It is an agent of Copilot Studio's classic type, with generative orchestration. The new agent type could not send a person the first message in Teams when this was built.
 - **No confidence percentages.** A language model's own percentage is not a measured probability. The AI says *found*, *unclear* or *missing*, and "met" needs a quote from the document.
 - **Text in a document is data.** One test document tells the AI to ignore its rules. It doesn't work.
 - **One document's details can't file another.** When somebody names a second file while a question about the first is open, Copilot Studio changes only the file name.
@@ -128,7 +129,7 @@ The requirements are rows in a SharePoint list. Changing a rule needs no change 
 ### Tests
 
 - **296 automated tests** for the flows, cards, agent texts and tools
-- **Ten documents from upload to library**, in Teams with test users: 10 of 10 ([report](proof/end-to-end-phase2-script-2026-12-19.md))
+- **Ten documents from Intake to the end**, in Teams with test users: 10 of 10 ended as expected, eight of them filed. The files were put in Intake by a script ([report](proof/end-to-end-phase2-script-2026-12-19.md))
 - **The agent's answers** in Copilot Studio's evaluation: 10 of 10 ([export](proof/evaluate-phase2-run3.csv))
 - **The filing flow with real files**: 107 of 107 checks ([report](proof/intake-file-check-2026-12-16.md), [last run](proof/intake-file-check.json))
 - **Who can see what**: [permission test](proof/permission-test-2026-12-19.md)
