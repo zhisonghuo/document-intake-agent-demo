@@ -15,6 +15,7 @@ Every document has an answer sheet (`test-set/expected.csv`). The details were w
 | The filing flow with real files | Faults in the first runs (count not kept), later 91 of 92 | 107 of 107 | At first: endless retries, a misleading file name, a wrong label in Pricing, and a test that tried the wrong person ([report](intake-file-check-2026-12-16.md)). Later: the uploader could still see how many files are in Pricing |
 | The uploader's card | A contract ticked as having prices went to an open library | Filed in Pricing | Found and fixed while testing the card ([report](intake-new-document-check-2026-12-16.md)) |
 | Extra cases in Teams (expired card, wrong type, failure, reviewer) | 1 fault | Pass, with gaps | Details of one document were offered for another; the filing tool now refuses that. Gaps: one case not tested, and for four others a message or an upload was not checked this time ([report](end-to-end-phase2-script-2026-12-19.md)) |
+| Six files uploaded in the same second | 3 of 6 | 3 of 3 (the failed ones, uploaded one by one) | The step that asks in Teams ended with error 504. Nothing was lost, but it is **not fixed** ([report](upload-together-2026-12-20.md)) |
 
 ## What a person still does
 

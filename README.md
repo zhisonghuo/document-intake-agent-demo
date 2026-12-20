@@ -84,6 +84,8 @@ This was [tested with two people](proof/permission-test-2026-12-19.md), one insi
 - Chats with the agent are kept in its conversation history, which the person who builds the agent can read.
 - The AI model behind the prompts changes from time to time. Repeat the tests after a change.
 - Only PDF, PNG and JPG. Other files wait for a person.
+- When several files arrive in the same second, the question in Teams can fail. With six files, it failed for three. They stayed locked in Intake, the uploader and the owner were told, and a second upload one by one worked ([report](proof/upload-together-2026-12-20.md)).
+- After such a failure only the owner can finish the file, but the agent in chat still offers it to the uploader first.
 
 **When you don't need this:** if your documents hold nothing confidential and nobody has to approve them, SharePoint's own autofill columns can fill in details without a project like this.
 
@@ -134,7 +136,7 @@ The requirements are rows in a SharePoint list. Changing a rule needs no change 
 - **The filing flow with real files**: 107 of 107 checks ([report](proof/intake-file-check-2026-12-16.md), [last run](proof/intake-file-check.json))
 - **Who can see what**: [permission test](proof/permission-test-2026-12-19.md)
 
-**Not tested yet:** real documents, large numbers of files at the same time, and importing the solution into a second environment.
+**Not tested yet:** real documents, large numbers of files (six at once already showed a limit, see [Known limits](#known-limits)), and importing the solution into a second environment.
 
 ### Run it yourself
 
