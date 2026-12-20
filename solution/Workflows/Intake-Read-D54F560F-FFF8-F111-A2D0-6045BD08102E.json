@@ -1,0 +1,802 @@
+{
+  "properties": {
+    "connectionReferences": {
+      "shared_commondataserviceforapps": {
+        "runtimeSource": "embedded",
+        "connection": {
+          "connectionReferenceLogicalName": "zhisong_didataverse"
+        },
+        "api": {
+          "name": "shared_commondataserviceforapps"
+        }
+      },
+      "shared_sharepointonline": {
+        "runtimeSource": "embedded",
+        "connection": {
+          "connectionReferenceLogicalName": "zhisong_disharepoint"
+        },
+        "api": {
+          "name": "shared_sharepointonline"
+        }
+      }
+    },
+    "definition": {
+      "$schema": "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#",
+      "contentVersion": "1.0.0.0",
+      "parameters": {
+        "$authentication": {
+          "defaultValue": {},
+          "type": "SecureObject"
+        },
+        "$connections": {
+          "defaultValue": {},
+          "type": "Object"
+        },
+        "Document intake - site address (zhisong_DISiteUrl)": {
+          "type": "String",
+          "metadata": {
+            "schemaName": "zhisong_DISiteUrl",
+            "description": "The SharePoint site with the Intake library."
+          }
+        }
+      },
+      "triggers": {
+        "manual": {
+          "type": "Request",
+          "kind": "Button",
+          "inputs": {
+            "schema": {
+              "type": "object",
+              "required": [
+                "text",
+                "text_1"
+              ],
+              "properties": {
+                "text": {
+                  "type": "string",
+                  "title": "File name",
+                  "description": "With its extension",
+                  "x-ms-dynamically-added": true,
+                  "x-ms-content-hint": "TEXT"
+                },
+                "text_1": {
+                  "type": "string",
+                  "title": "File content",
+                  "description": "As base64",
+                  "x-ms-dynamically-added": true,
+                  "x-ms-content-hint": "TEXT"
+                },
+                "text_2": {
+                  "type": "string",
+                  "title": "Document type chosen by a person",
+                  "description": "contract, price_list or technical_sheet. Empty: the AI's type",
+                  "x-ms-dynamically-added": true,
+                  "x-ms-content-hint": "TEXT"
+                },
+                "text_3": {
+                  "type": "string",
+                  "title": "Contains prices according to a person",
+                  "description": "true, or empty: what the AI found",
+                  "x-ms-dynamically-added": true,
+                  "x-ms-content-hint": "TEXT"
+                }
+              }
+            }
+          },
+          "runtimeConfiguration": {
+            "secureData": {
+              "properties": [
+                "inputs",
+                "outputs"
+              ]
+            }
+          }
+        }
+      },
+      "actions": {
+        "File_type": {
+          "type": "Compose",
+          "description": "The kind of file, or empty when the prompt can't read it.",
+          "runAfter": {},
+          "inputs": "@coalesce(json('{\"pdf\":\"application/pdf\",\"png\":\"image/png\",\"jpg\":\"image/jpeg\",\"jpeg\":\"image/jpeg\"}')?[toLower(last(split(trim(triggerBody()?['text']), '.')))], '')",
+          "runtimeConfiguration": {
+            "secureData": {
+              "properties": [
+                "inputs"
+              ]
+            }
+          }
+        },
+        "Can_be_read": {
+          "type": "If",
+          "runAfter": {
+            "File_type": [
+              "Succeeded"
+            ]
+          },
+          "expression": {
+            "not": {
+              "equals": [
+                "@outputs('File_type')",
+                ""
+              ]
+            }
+          },
+          "actions": {
+            "First_try": {
+              "type": "Scope",
+              "runAfter": {},
+              "actions": {
+                "Read_document": {
+                  "type": "OpenApiConnection",
+                  "runAfter": {},
+                  "limit": {
+                    "timeout": "PT40S"
+                  },
+                  "inputs": {
+                    "host": {
+                      "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps",
+                      "connectionName": "shared_commondataserviceforapps",
+                      "operationId": "aibuilderpredict_customprompt"
+                    },
+                    "parameters": {
+                      "recordId": "252135ef-5159-425d-937e-da20614562cf",
+                      "item/requestv2/document/base64Encoded": "@dataUriToBinary(concat('data:', outputs('File_type'), ';base64,', triggerBody()?['text_1']))"
+                    },
+                    "authentication": "@parameters('$authentication')",
+                    "retryPolicy": {
+                      "type": "none"
+                    }
+                  },
+                  "runtimeConfiguration": {
+                    "secureData": {
+                      "properties": [
+                        "inputs",
+                        "outputs"
+                      ]
+                    }
+                  }
+                },
+                "First_answer": {
+                  "type": "Compose",
+                  "runAfter": {
+                    "Read_document": [
+                      "Succeeded"
+                    ]
+                  },
+                  "inputs": "@json(outputs('Read_document')?['body/responsev2/predictionOutput/text'])",
+                  "runtimeConfiguration": {
+                    "secureData": {
+                      "properties": [
+                        "inputs"
+                      ]
+                    }
+                  }
+                }
+              }
+            },
+            "Second_try": {
+              "type": "Scope",
+              "description": "Only after a failed first try. Callers wait 120 seconds: 40 for each try, and 30 for the requirements check.",
+              "runAfter": {
+                "First_try": [
+                  "Failed",
+                  "TimedOut"
+                ]
+              },
+              "actions": {
+                "Read_document_again": {
+                  "type": "OpenApiConnection",
+                  "runAfter": {},
+                  "limit": {
+                    "timeout": "PT40S"
+                  },
+                  "inputs": {
+                    "host": {
+                      "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps",
+                      "connectionName": "shared_commondataserviceforapps",
+                      "operationId": "aibuilderpredict_customprompt"
+                    },
+                    "parameters": {
+                      "recordId": "252135ef-5159-425d-937e-da20614562cf",
+                      "item/requestv2/document/base64Encoded": "@dataUriToBinary(concat('data:', outputs('File_type'), ';base64,', triggerBody()?['text_1']))"
+                    },
+                    "authentication": "@parameters('$authentication')",
+                    "retryPolicy": {
+                      "type": "none"
+                    }
+                  },
+                  "runtimeConfiguration": {
+                    "secureData": {
+                      "properties": [
+                        "inputs",
+                        "outputs"
+                      ]
+                    }
+                  }
+                },
+                "Second_answer": {
+                  "type": "Compose",
+                  "runAfter": {
+                    "Read_document_again": [
+                      "Succeeded"
+                    ]
+                  },
+                  "inputs": "@json(outputs('Read_document_again')?['body/responsev2/predictionOutput/text'])",
+                  "runtimeConfiguration": {
+                    "secureData": {
+                      "properties": [
+                        "inputs"
+                      ]
+                    }
+                  }
+                }
+              }
+            },
+            "Suppliers": {
+              "type": "OpenApiConnection",
+              "runAfter": {},
+              "inputs": {
+                "host": {
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline",
+                  "connectionName": "shared_sharepointonline",
+                  "operationId": "GetItems"
+                },
+                "parameters": {
+                  "dataset": "@parameters('Document intake - site address (zhisong_DISiteUrl)')",
+                  "table": "Suppliers",
+                  "$top": 5000
+                },
+                "authentication": "@parameters('$authentication')",
+                "retryPolicy": {
+                  "type": "fixed",
+                  "count": 1,
+                  "interval": "PT5S"
+                }
+              }
+            },
+            "Requirements": {
+              "type": "OpenApiConnection",
+              "runAfter": {},
+              "inputs": {
+                "host": {
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline",
+                  "connectionName": "shared_sharepointonline",
+                  "operationId": "GetItems"
+                },
+                "parameters": {
+                  "dataset": "@parameters('Document intake - site address (zhisong_DISiteUrl)')",
+                  "table": "Document requirements",
+                  "$filter": "ReqActive eq 1 and ReqMandatory eq 1",
+                  "$orderby": "ID asc",
+                  "$top": 5000
+                },
+                "authentication": "@parameters('$authentication')",
+                "retryPolicy": {
+                  "type": "fixed",
+                  "count": 1,
+                  "interval": "PT5S"
+                }
+              }
+            },
+            "Answer": {
+              "type": "Compose",
+              "runAfter": {
+                "First_try": [
+                  "Succeeded",
+                  "Failed",
+                  "TimedOut"
+                ],
+                "Second_try": [
+                  "Succeeded",
+                  "Skipped"
+                ],
+                "Suppliers": [
+                  "Succeeded"
+                ],
+                "Requirements": [
+                  "Succeeded"
+                ]
+              },
+              "inputs": "@coalesce(outputs('First_answer'), outputs('Second_answer'))",
+              "runtimeConfiguration": {
+                "secureData": {
+                  "properties": [
+                    "inputs"
+                  ]
+                }
+              }
+            },
+            "Document": {
+              "type": "Compose",
+              "description": "A person's choice wins over the AI. Anything but a clear 'no prices' counts as prices.",
+              "runAfter": {
+                "Answer": [
+                  "Succeeded"
+                ]
+              },
+              "inputs": {
+                "type": "@if(empty(triggerBody()?['text_2']), coalesce(outputs('Answer')?['docType'], 'none'), triggerBody()?['text_2'])",
+                "prices": "@or(equals(triggerBody()?['text_3'], 'true'), not(equals(outputs('Answer')?['containsPrices'], false)))"
+              },
+              "runtimeConfiguration": {
+                "secureData": {
+                  "properties": [
+                    "inputs"
+                  ]
+                }
+              }
+            },
+            "Supplier_in_list": {
+              "type": "Query",
+              "runAfter": {
+                "Answer": [
+                  "Succeeded"
+                ]
+              },
+              "inputs": {
+                "from": "@outputs('Suppliers')?['body/value']",
+                "where": "@equals(toLower(trim(item()?['Title'])), toLower(trim(coalesce(outputs('Answer')?['fields']?['supplier']?['value'], ''))))"
+              },
+              "runtimeConfiguration": {
+                "secureData": {
+                  "properties": [
+                    "inputs",
+                    "outputs"
+                  ]
+                }
+              }
+            },
+            "Supplier": {
+              "type": "Compose",
+              "description": "A name that isn't in the list is unclear: a person picks the supplier, the flow never adds one.",
+              "runAfter": {
+                "Supplier_in_list": [
+                  "Succeeded"
+                ]
+              },
+              "inputs": {
+                "value": "@coalesce(first(body('Supplier_in_list'))?['Title'], outputs('Answer')?['fields']?['supplier']?['value'], '')",
+                "state": "@if(not(empty(body('Supplier_in_list'))), 'found', if(and(empty(outputs('Answer')?['fields']?['supplier']?['value']), not(equals(outputs('Answer')?['fields']?['supplier']?['state'], 'unclear'))), 'missing', 'unclear'))",
+                "lookupId": "@first(body('Supplier_in_list'))?['ID']"
+              },
+              "runtimeConfiguration": {
+                "secureData": {
+                  "properties": [
+                    "inputs"
+                  ]
+                }
+              }
+            },
+            "Fields": {
+              "type": "Compose",
+              "runAfter": {
+                "Supplier": [
+                  "Succeeded"
+                ]
+              },
+              "inputs": "@setProperty(outputs('Answer')?['fields'], 'supplier', outputs('Supplier'))",
+              "runtimeConfiguration": {
+                "secureData": {
+                  "properties": [
+                    "inputs"
+                  ]
+                }
+              }
+            },
+            "Rules_for_this_type": {
+              "type": "Query",
+              "runAfter": {
+                "Document": [
+                  "Succeeded"
+                ],
+                "Fields": [
+                  "Succeeded"
+                ]
+              },
+              "inputs": {
+                "from": "@outputs('Requirements')?['body/value']",
+                "where": "@equals(item()?['ReqDocType']?['Value'], outputs('Document')?['type'])"
+              },
+              "runtimeConfiguration": {
+                "secureData": {
+                  "properties": [
+                    "inputs",
+                    "outputs"
+                  ]
+                }
+              }
+            },
+            "Rules_missing": {
+              "type": "Query",
+              "description": "Missing: not in the document, or called found without a value.",
+              "runAfter": {
+                "Rules_for_this_type": [
+                  "Succeeded"
+                ]
+              },
+              "inputs": {
+                "from": "@body('Rules_for_this_type')",
+                "where": "@and(equals(item()?['ReqCheck']?['Value'], 'Field present'), empty(outputs('Fields')?[item()?['ReqField']?['Value']]?['value']), not(equals(outputs('Fields')?[item()?['ReqField']?['Value']]?['state'], 'unclear')))"
+              },
+              "runtimeConfiguration": {
+                "secureData": {
+                  "properties": [
+                    "inputs",
+                    "outputs"
+                  ]
+                }
+              }
+            },
+            "Missing": {
+              "type": "Select",
+              "runAfter": {
+                "Rules_missing": [
+                  "Succeeded"
+                ]
+              },
+              "inputs": {
+                "from": "@body('Rules_missing')",
+                "select": "@item()?['ReqField']?['Value']"
+              },
+              "runtimeConfiguration": {
+                "secureData": {
+                  "properties": [
+                    "inputs",
+                    "outputs"
+                  ]
+                }
+              }
+            },
+            "Rules_unclear": {
+              "type": "Query",
+              "runAfter": {
+                "Rules_for_this_type": [
+                  "Succeeded"
+                ]
+              },
+              "inputs": {
+                "from": "@body('Rules_for_this_type')",
+                "where": "@and(equals(item()?['ReqCheck']?['Value'], 'Field present'), equals(outputs('Fields')?[item()?['ReqField']?['Value']]?['state'], 'unclear'))"
+              },
+              "runtimeConfiguration": {
+                "secureData": {
+                  "properties": [
+                    "inputs",
+                    "outputs"
+                  ]
+                }
+              }
+            },
+            "Unclear": {
+              "type": "Select",
+              "runAfter": {
+                "Rules_unclear": [
+                  "Succeeded"
+                ]
+              },
+              "inputs": {
+                "from": "@body('Rules_unclear')",
+                "select": "@item()?['ReqField']?['Value']"
+              },
+              "runtimeConfiguration": {
+                "secureData": {
+                  "properties": [
+                    "inputs",
+                    "outputs"
+                  ]
+                }
+              }
+            },
+            "Rules_with_wrong_dates": {
+              "type": "Query",
+              "description": "Dates are YYYY-MM-DD, so comparing them as text gives the right order.",
+              "runAfter": {
+                "Rules_for_this_type": [
+                  "Succeeded"
+                ]
+              },
+              "inputs": {
+                "from": "@body('Rules_for_this_type')",
+                "where": "@and(equals(item()?['ReqCheck']?['Value'], 'Date'), not(empty(outputs('Fields')?['effectiveDate']?['value'])), not(empty(outputs('Fields')?['endDate']?['value'])), lessOrEquals(coalesce(outputs('Fields')?['endDate']?['value'], ''), coalesce(outputs('Fields')?['effectiveDate']?['value'], '')))"
+              },
+              "runtimeConfiguration": {
+                "secureData": {
+                  "properties": [
+                    "inputs",
+                    "outputs"
+                  ]
+                }
+              }
+            },
+            "Date_errors": {
+              "type": "Select",
+              "runAfter": {
+                "Rules_with_wrong_dates": [
+                  "Succeeded"
+                ]
+              },
+              "inputs": {
+                "from": "@body('Rules_with_wrong_dates')",
+                "select": "@item()?['ReqField']?['Value']"
+              },
+              "runtimeConfiguration": {
+                "secureData": {
+                  "properties": [
+                    "inputs",
+                    "outputs"
+                  ]
+                }
+              }
+            },
+            "AI_rules": {
+              "type": "Query",
+              "runAfter": {
+                "Rules_for_this_type": [
+                  "Succeeded"
+                ]
+              },
+              "inputs": {
+                "from": "@body('Rules_for_this_type')",
+                "where": "@equals(item()?['ReqCheck']?['Value'], 'AI')"
+              },
+              "runtimeConfiguration": {
+                "secureData": {
+                  "properties": [
+                    "inputs",
+                    "outputs"
+                  ]
+                }
+              }
+            },
+            "Are_there_AI_rules": {
+              "type": "If",
+              "description": "The second prompt only runs when this type of document has rules for it.",
+              "runAfter": {
+                "AI_rules": [
+                  "Succeeded"
+                ]
+              },
+              "expression": {
+                "not": {
+                  "equals": [
+                    "@empty(body('AI_rules'))",
+                    true
+                  ]
+                }
+              },
+              "actions": {
+                "Rules_to_check": {
+                  "type": "Select",
+                  "runAfter": {},
+                  "inputs": {
+                    "from": "@body('AI_rules')",
+                    "select": {
+                      "id": "@item()?['ID']",
+                      "text": "@item()?['ReqRule']"
+                    }
+                  },
+                  "runtimeConfiguration": {
+                    "secureData": {
+                      "properties": [
+                        "inputs",
+                        "outputs"
+                      ]
+                    }
+                  }
+                },
+                "Check_requirements": {
+                  "type": "OpenApiConnection",
+                  "runAfter": {
+                    "Rules_to_check": [
+                      "Succeeded"
+                    ]
+                  },
+                  "limit": {
+                    "timeout": "PT30S"
+                  },
+                  "inputs": {
+                    "host": {
+                      "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps",
+                      "connectionName": "shared_commondataserviceforapps",
+                      "operationId": "aibuilderpredict_customprompt"
+                    },
+                    "parameters": {
+                      "recordId": "f490bcbf-ba2e-4a26-9dc1-aeec9e33809d",
+                      "item/requestv2/rules": "@string(body('Rules_to_check'))",
+                      "item/requestv2/document/base64Encoded": "@dataUriToBinary(concat('data:', outputs('File_type'), ';base64,', triggerBody()?['text_1']))"
+                    },
+                    "authentication": "@parameters('$authentication')",
+                    "retryPolicy": {
+                      "type": "none"
+                    }
+                  },
+                  "runtimeConfiguration": {
+                    "secureData": {
+                      "properties": [
+                        "inputs",
+                        "outputs"
+                      ]
+                    }
+                  }
+                },
+                "Results_by_rule": {
+                  "type": "Select",
+                  "runAfter": {
+                    "Check_requirements": [
+                      "Succeeded"
+                    ]
+                  },
+                  "inputs": {
+                    "from": "@json(outputs('Check_requirements')?['body/responsev2/predictionOutput/text'])?['results']",
+                    "select": "@concat('\"', string(int(item()?['id'])), '\":', string(item()))"
+                  },
+                  "runtimeConfiguration": {
+                    "secureData": {
+                      "properties": [
+                        "inputs",
+                        "outputs"
+                      ]
+                    }
+                  }
+                },
+                "Judged": {
+                  "type": "Compose",
+                  "description": "One object with the rule's ID as the key, so each rule finds its own result.",
+                  "runAfter": {
+                    "Results_by_rule": [
+                      "Succeeded"
+                    ]
+                  },
+                  "inputs": "@json(concat('{', join(body('Results_by_rule'), ','), '}'))",
+                  "runtimeConfiguration": {
+                    "secureData": {
+                      "properties": [
+                        "inputs"
+                      ]
+                    }
+                  }
+                }
+              },
+              "else": {
+                "actions": {}
+              }
+            },
+            "Rules": {
+              "type": "Select",
+              "description": "Every rule of this type with its result. An AI rule without a usable answer is unclear, never met: a person decides then.",
+              "runAfter": {
+                "Are_there_AI_rules": [
+                  "Succeeded",
+                  "Failed",
+                  "TimedOut"
+                ],
+                "Missing": [
+                  "Succeeded"
+                ],
+                "Unclear": [
+                  "Succeeded"
+                ],
+                "Date_errors": [
+                  "Succeeded"
+                ]
+              },
+              "inputs": {
+                "from": "@body('Rules_for_this_type')",
+                "select": {
+                  "id": "@item()?['ID']",
+                  "title": "@item()?['Title']",
+                  "check": "@item()?['ReqCheck']?['Value']",
+                  "field": "@coalesce(item()?['ReqField']?['Value'], '')",
+                  "result": "@if(equals(item()?['ReqCheck']?['Value'], 'AI'), if(and(equals(outputs('Judged')?[string(item()?['ID'])]?['result'], 'met'), not(empty(trim(coalesce(outputs('Judged')?[string(item()?['ID'])]?['quote'], ''))))), 'met', if(equals(outputs('Judged')?[string(item()?['ID'])]?['result'], 'not_met'), 'not_met', 'unclear')), if(equals(item()?['ReqCheck']?['Value'], 'Date'), if(contains(body('Date_errors'), item()?['ReqField']?['Value']), 'not_met', if(or(empty(outputs('Fields')?['effectiveDate']?['value']), empty(outputs('Fields')?['endDate']?['value'])), 'unclear', 'met')), if(contains(body('Missing'), item()?['ReqField']?['Value']), 'not_met', if(contains(body('Unclear'), item()?['ReqField']?['Value']), 'unclear', 'met'))))",
+                  "quote": "@if(equals(item()?['ReqCheck']?['Value'], 'AI'), take(trim(coalesce(outputs('Judged')?[string(item()?['ID'])]?['quote'], '')), 300), '')",
+                  "mandatory": "@item()?['ReqMandatory']",
+                  "canSupply": "@item()?['ReqCanSupply']"
+                }
+              },
+              "runtimeConfiguration": {
+                "secureData": {
+                  "properties": [
+                    "inputs",
+                    "outputs"
+                  ]
+                }
+              }
+            },
+            "Rules_for_a_reviewer": {
+              "type": "Query",
+              "description": "Gaps the uploader can't close: the document itself has to show these.",
+              "runAfter": {
+                "Rules": [
+                  "Succeeded"
+                ]
+              },
+              "inputs": {
+                "from": "@body('Rules')",
+                "where": "@or(and(equals(item()?['check'], 'AI'), not(equals(item()?['result'], 'met'))), and(equals(item()?['check'], 'Field present'), not(equals(item()?['canSupply'], true)), not(equals(item()?['result'], 'met'))), and(equals(item()?['check'], 'Date'), equals(item()?['result'], 'not_met')))"
+              },
+              "runtimeConfiguration": {
+                "secureData": {
+                  "properties": [
+                    "inputs",
+                    "outputs"
+                  ]
+                }
+              }
+            },
+            "Result": {
+              "type": "Compose",
+              "runAfter": {
+                "Rules_for_a_reviewer": [
+                  "Succeeded"
+                ]
+              },
+              "inputs": {
+                "ok": true,
+                "error": "",
+                "docType": "@outputs('Document')?['type']",
+                "containsPrices": "@outputs('Document')?['prices']",
+                "targetLibrary": "@if(empty(json('{\"contract\":\"Contracts\",\"price_list\":\"Pricing\",\"technical_sheet\":\"Technical sheets\"}')?[outputs('Document')?['type']]), '', if(outputs('Document')?['prices'], 'Pricing', json('{\"contract\":\"Contracts\",\"price_list\":\"Pricing\",\"technical_sheet\":\"Technical sheets\"}')?[outputs('Document')?['type']]))",
+                "fields": "@outputs('Fields')",
+                "missing": "@body('Missing')",
+                "unclear": "@body('Unclear')",
+                "dateErrors": "@body('Date_errors')",
+                "rules": "@body('Rules')",
+                "needsReview": "@not(empty(body('Rules_for_a_reviewer')))",
+                "forReviewer": "@body('Rules_for_a_reviewer')"
+              },
+              "runtimeConfiguration": {
+                "secureData": {
+                  "properties": [
+                    "inputs"
+                  ]
+                }
+              }
+            }
+          },
+          "else": {
+            "actions": {}
+          }
+        },
+        "Respond": {
+          "type": "Response",
+          "kind": "PowerApp",
+          "description": "Always answers, also when something above failed.",
+          "runAfter": {
+            "Can_be_read": [
+              "Succeeded",
+              "Failed",
+              "TimedOut",
+              "Skipped"
+            ]
+          },
+          "inputs": {
+            "statusCode": 200,
+            "body": {
+              "result": "@{if(equals(outputs('File_type'), ''), '{\"ok\":false,\"error\":\"unsupported\"}', if(empty(outputs('Result')), '{\"ok\":false,\"error\":\"read_failed\"}', string(outputs('Result'))))}"
+            },
+            "schema": {
+              "type": "object",
+              "properties": {
+                "result": {
+                  "type": "string",
+                  "title": "result",
+                  "x-ms-dynamically-added": true
+                }
+              }
+            }
+          },
+          "runtimeConfiguration": {
+            "secureData": {
+              "properties": [
+                "inputs"
+              ]
+            }
+          }
+        }
+      }
+    },
+    "templateName": null
+  },
+  "schemaVersion": "1.0.0.0"
+}

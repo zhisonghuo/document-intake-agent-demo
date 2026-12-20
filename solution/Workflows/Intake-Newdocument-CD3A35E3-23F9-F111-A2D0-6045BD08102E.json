@@ -1,0 +1,3360 @@
+{
+  "properties": {
+    "connectionReferences": {
+      "shared_office365": {
+        "runtimeSource": "embedded",
+        "connection": {
+          "connectionReferenceLogicalName": "zhisong_dioutlook"
+        },
+        "api": {
+          "name": "shared_office365"
+        }
+      },
+      "shared_sharepointonline": {
+        "runtimeSource": "embedded",
+        "connection": {
+          "connectionReferenceLogicalName": "zhisong_disharepoint"
+        },
+        "api": {
+          "name": "shared_sharepointonline"
+        }
+      },
+      "shared_teams": {
+        "runtimeSource": "embedded",
+        "connection": {
+          "connectionReferenceLogicalName": "zhisong_diteams"
+        },
+        "api": {
+          "name": "shared_teams"
+        }
+      }
+    },
+    "definition": {
+      "$schema": "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#",
+      "contentVersion": "1.0.0.0",
+      "parameters": {
+        "$authentication": {
+          "defaultValue": {},
+          "type": "SecureObject"
+        },
+        "$connections": {
+          "defaultValue": {},
+          "type": "Object"
+        },
+        "Document intake - site address (zhisong_DISiteUrl)": {
+          "type": "String",
+          "metadata": {
+            "schemaName": "zhisong_DISiteUrl",
+            "description": "The SharePoint site with the Intake library."
+          }
+        },
+        "Document intake - owner e-mail (zhisong_DIOwnerEmail)": {
+          "type": "String",
+          "metadata": {
+            "schemaName": "zhisong_DIOwnerEmail",
+            "description": "Told about files that need a person, and may correct them."
+          }
+        },
+        "Document intake - reviewer e-mail (zhisong_DIReviewerEmail)": {
+          "type": "String",
+          "metadata": {
+            "schemaName": "zhisong_DIReviewerEmail",
+            "description": "Decides when a document does not meet a requirement."
+          }
+        }
+      },
+      "triggers": {
+        "When_a_file_is_created": {
+          "type": "OpenApiConnection",
+          "recurrence": {
+            "frequency": "Minute",
+            "interval": 1
+          },
+          "splitOn": "@triggerOutputs()?['body/value']",
+          "inputs": {
+            "host": {
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline",
+              "connectionName": "shared_sharepointonline",
+              "operationId": "GetOnNewFileItems"
+            },
+            "parameters": {
+              "dataset": "@parameters('Document intake - site address (zhisong_DISiteUrl)')",
+              "table": "Intake"
+            },
+            "authentication": "@parameters('$authentication')"
+          }
+        }
+      },
+      "actions": {
+        "Type_chosen": {
+          "type": "InitializeVariable",
+          "runAfter": {},
+          "inputs": {
+            "variables": [
+              {
+                "name": "Type_chosen",
+                "type": "string",
+                "value": ""
+              }
+            ]
+          }
+        },
+        "Finished_yet": {
+          "type": "InitializeVariable",
+          "runAfter": {
+            "Type_chosen": [
+              "Succeeded"
+            ]
+          },
+          "inputs": {
+            "variables": [
+              {
+                "name": "Finished",
+                "type": "boolean",
+                "value": false
+              }
+            ]
+          }
+        },
+        "Process": {
+          "type": "Scope",
+          "runAfter": {
+            "Finished_yet": [
+              "Succeeded"
+            ]
+          },
+          "actions": {
+            "Lock": {
+              "type": "OpenApiConnection",
+              "description": "First of all, before anything is read: nobody but the owners gets in.",
+              "runAfter": {},
+              "inputs": {
+                "host": {
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline",
+                  "connectionName": "shared_sharepointonline",
+                  "operationId": "HttpRequest"
+                },
+                "parameters": {
+                  "dataset": "@parameters('Document intake - site address (zhisong_DISiteUrl)')",
+                  "parameters/method": "POST",
+                  "parameters/uri": "_api/web/lists/getbytitle('Intake')/items(@{triggerBody()?['ID']})/breakroleinheritance(copyRoleAssignments=false,clearSubscopes=true)",
+                  "parameters/headers": {
+                    "Accept": "application/json;odata=nometadata",
+                    "Content-Type": "application/json;odata=nometadata"
+                  }
+                },
+                "authentication": "@parameters('$authentication')",
+                "retryPolicy": {
+                  "type": "fixed",
+                  "count": 1,
+                  "interval": "PT5S"
+                }
+              }
+            },
+            "Document": {
+              "type": "OpenApiConnection",
+              "runAfter": {
+                "Lock": [
+                  "Succeeded"
+                ]
+              },
+              "inputs": {
+                "host": {
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline",
+                  "connectionName": "shared_sharepointonline",
+                  "operationId": "HttpRequest"
+                },
+                "parameters": {
+                  "dataset": "@parameters('Document intake - site address (zhisong_DISiteUrl)')",
+                  "parameters/method": "GET",
+                  "parameters/uri": "_api/web/lists/getbytitle('Intake')/items(@{triggerBody()?['ID']})?$select=Id,AuthorId,Author/EMail,Author/Name,Author/Title,File/UniqueId,File/Name,File/ServerRelativeUrl,File/TimeCreated&$expand=Author,File",
+                  "parameters/headers": {
+                    "Accept": "application/json;odata=nometadata",
+                    "Content-Type": "application/json;odata=nometadata"
+                  }
+                },
+                "authentication": "@parameters('$authentication')",
+                "retryPolicy": {
+                  "type": "fixed",
+                  "count": 1,
+                  "interval": "PT5S"
+                }
+              }
+            },
+            "Owners": {
+              "type": "OpenApiConnection",
+              "runAfter": {},
+              "inputs": {
+                "host": {
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline",
+                  "connectionName": "shared_sharepointonline",
+                  "operationId": "HttpRequest"
+                },
+                "parameters": {
+                  "dataset": "@parameters('Document intake - site address (zhisong_DISiteUrl)')",
+                  "parameters/method": "GET",
+                  "parameters/uri": "_api/web/associatedownergroup?$select=Id",
+                  "parameters/headers": {
+                    "Accept": "application/json;odata=nometadata",
+                    "Content-Type": "application/json;odata=nometadata"
+                  }
+                },
+                "authentication": "@parameters('$authentication')",
+                "retryPolicy": {
+                  "type": "fixed",
+                  "count": 1,
+                  "interval": "PT5S"
+                }
+              }
+            },
+            "Let_owners_in": {
+              "type": "OpenApiConnection",
+              "description": "Full control",
+              "runAfter": {
+                "Lock": [
+                  "Succeeded"
+                ],
+                "Owners": [
+                  "Succeeded"
+                ]
+              },
+              "inputs": {
+                "host": {
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline",
+                  "connectionName": "shared_sharepointonline",
+                  "operationId": "HttpRequest"
+                },
+                "parameters": {
+                  "dataset": "@parameters('Document intake - site address (zhisong_DISiteUrl)')",
+                  "parameters/method": "POST",
+                  "parameters/uri": "_api/web/lists/getbytitle('Intake')/items(@{triggerBody()?['ID']})/roleassignments/addroleassignment(principalid=@{outputs('Owners')?['body']?['Id']},roledefid=1073741829)",
+                  "parameters/headers": {
+                    "Accept": "application/json;odata=nometadata",
+                    "Content-Type": "application/json;odata=nometadata"
+                  }
+                },
+                "authentication": "@parameters('$authentication')",
+                "retryPolicy": {
+                  "type": "fixed",
+                  "count": 1,
+                  "interval": "PT5S"
+                }
+              }
+            },
+            "Let_uploader_read": {
+              "type": "OpenApiConnection",
+              "description": "Read only, so the file can't change after the AI has read it.",
+              "runAfter": {
+                "Document": [
+                  "Succeeded"
+                ],
+                "Let_owners_in": [
+                  "Succeeded"
+                ]
+              },
+              "inputs": {
+                "host": {
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline",
+                  "connectionName": "shared_sharepointonline",
+                  "operationId": "HttpRequest"
+                },
+                "parameters": {
+                  "dataset": "@parameters('Document intake - site address (zhisong_DISiteUrl)')",
+                  "parameters/method": "POST",
+                  "parameters/uri": "_api/web/lists/getbytitle('Intake')/items(@{triggerBody()?['ID']})/roleassignments/addroleassignment(principalid=@{outputs('Document')?['body']?['AuthorId']},roledefid=1073741826)",
+                  "parameters/headers": {
+                    "Accept": "application/json;odata=nometadata",
+                    "Content-Type": "application/json;odata=nometadata"
+                  }
+                },
+                "authentication": "@parameters('$authentication')",
+                "retryPolicy": {
+                  "type": "fixed",
+                  "count": 1,
+                  "interval": "PT5S"
+                }
+              }
+            },
+            "Set_new": {
+              "type": "OpenApiConnection",
+              "runAfter": {
+                "Let_uploader_read": [
+                  "Succeeded"
+                ]
+              },
+              "inputs": {
+                "host": {
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline",
+                  "connectionName": "shared_sharepointonline",
+                  "operationId": "HttpRequest"
+                },
+                "parameters": {
+                  "dataset": "@parameters('Document intake - site address (zhisong_DISiteUrl)')",
+                  "parameters/method": "POST",
+                  "parameters/uri": "_api/web/lists/getbytitle('Intake')/items(@{triggerBody()?['ID']})",
+                  "parameters/headers": {
+                    "Accept": "application/json;odata=nometadata",
+                    "Content-Type": "application/json;odata=nometadata",
+                    "X-HTTP-Method": "MERGE",
+                    "IF-MATCH": "*"
+                  },
+                  "parameters/body": "{\"DIStatus\":\"New\"}"
+                },
+                "authentication": "@parameters('$authentication')",
+                "retryPolicy": {
+                  "type": "fixed",
+                  "count": 1,
+                  "interval": "PT5S"
+                }
+              }
+            },
+            "Content": {
+              "type": "OpenApiConnection",
+              "runAfter": {
+                "Set_new": [
+                  "Succeeded"
+                ]
+              },
+              "inputs": {
+                "host": {
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline",
+                  "connectionName": "shared_sharepointonline",
+                  "operationId": "GetFileContent"
+                },
+                "parameters": {
+                  "dataset": "@parameters('Document intake - site address (zhisong_DISiteUrl)')",
+                  "id": "@triggerBody()?['{Identifier}']",
+                  "inferContentType": true
+                },
+                "authentication": "@parameters('$authentication')",
+                "retryPolicy": {
+                  "type": "fixed",
+                  "count": 1,
+                  "interval": "PT5S"
+                }
+              },
+              "runtimeConfiguration": {
+                "secureData": {
+                  "properties": [
+                    "inputs",
+                    "outputs"
+                  ]
+                }
+              }
+            },
+            "Types": {
+              "type": "OpenApiConnection",
+              "runAfter": {},
+              "inputs": {
+                "host": {
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline",
+                  "connectionName": "shared_sharepointonline",
+                  "operationId": "HttpRequest"
+                },
+                "parameters": {
+                  "dataset": "@parameters('Document intake - site address (zhisong_DISiteUrl)')",
+                  "parameters/method": "GET",
+                  "parameters/uri": "_api/web/lists/getbytitle('Intake')/contenttypes?$select=Name,StringId",
+                  "parameters/headers": {
+                    "Accept": "application/json;odata=nometadata",
+                    "Content-Type": "application/json;odata=nometadata"
+                  }
+                },
+                "authentication": "@parameters('$authentication')",
+                "retryPolicy": {
+                  "type": "fixed",
+                  "count": 1,
+                  "interval": "PT5S"
+                }
+              }
+            },
+            "Suppliers": {
+              "type": "OpenApiConnection",
+              "runAfter": {},
+              "inputs": {
+                "host": {
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline",
+                  "connectionName": "shared_sharepointonline",
+                  "operationId": "GetItems"
+                },
+                "parameters": {
+                  "dataset": "@parameters('Document intake - site address (zhisong_DISiteUrl)')",
+                  "table": "Suppliers",
+                  "$orderby": "Title asc",
+                  "$top": 5000
+                },
+                "authentication": "@parameters('$authentication')",
+                "retryPolicy": {
+                  "type": "fixed",
+                  "count": 1,
+                  "interval": "PT5S"
+                }
+              }
+            },
+            "Requirements": {
+              "type": "OpenApiConnection",
+              "runAfter": {},
+              "inputs": {
+                "host": {
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline",
+                  "connectionName": "shared_sharepointonline",
+                  "operationId": "GetItems"
+                },
+                "parameters": {
+                  "dataset": "@parameters('Document intake - site address (zhisong_DISiteUrl)')",
+                  "table": "Document requirements",
+                  "$filter": "ReqActive eq 1 and ReqMandatory eq 1",
+                  "$orderby": "ID asc",
+                  "$top": 5000
+                },
+                "authentication": "@parameters('$authentication')",
+                "retryPolicy": {
+                  "type": "fixed",
+                  "count": 1,
+                  "interval": "PT5S"
+                }
+              }
+            },
+            "Until_answered": {
+              "type": "Until",
+              "description": "One round per card. Every change of the type gives a new card, three at most. A review can add two more cards.",
+              "runAfter": {
+                "Content": [
+                  "Succeeded"
+                ],
+                "Types": [
+                  "Succeeded"
+                ],
+                "Suppliers": [
+                  "Succeeded"
+                ],
+                "Requirements": [
+                  "Succeeded"
+                ]
+              },
+              "expression": "@equals(variables('Finished'), true)",
+              "limit": {
+                "count": 3,
+                "timeout": "P20D"
+              },
+              "actions": {
+                "Last_round_unless_asked": {
+                  "type": "SetVariable",
+                  "description": "A Do until goes on after a failed step. This way a failure ends the loop instead of sending the card again.",
+                  "runAfter": {},
+                  "inputs": {
+                    "name": "Finished",
+                    "value": true
+                  }
+                },
+                "Stored": {
+                  "type": "OpenApiConnection",
+                  "description": "Once marked as containing prices, a document stays so when it is read again.",
+                  "runAfter": {
+                    "Last_round_unless_asked": [
+                      "Succeeded"
+                    ]
+                  },
+                  "inputs": {
+                    "host": {
+                      "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline",
+                      "connectionName": "shared_sharepointonline",
+                      "operationId": "HttpRequest"
+                    },
+                    "parameters": {
+                      "dataset": "@parameters('Document intake - site address (zhisong_DISiteUrl)')",
+                      "parameters/method": "GET",
+                      "parameters/uri": "_api/web/GetFileById('@{outputs('Document')?['body']?['File']?['UniqueId']}')/ListItemAllFields?$select=DIConfidential",
+                      "parameters/headers": {
+                        "Accept": "application/json;odata=nometadata",
+                        "Content-Type": "application/json;odata=nometadata"
+                      }
+                    },
+                    "authentication": "@parameters('$authentication')",
+                    "retryPolicy": {
+                      "type": "fixed",
+                      "count": 1,
+                      "interval": "PT5S"
+                    }
+                  }
+                },
+                "Read": {
+                  "type": "Workflow",
+                  "description": "Intake - Read gets the content; a type chosen by the uploader wins over the AI.",
+                  "runAfter": {
+                    "Stored": [
+                      "Succeeded"
+                    ]
+                  },
+                  "inputs": {
+                    "host": {
+                      "workflowReferenceName": "d54f560f-fff8-f111-a2d0-6045bd08102e"
+                    },
+                    "body": {
+                      "text": "@outputs('Document')?['body']?['File']?['Name']",
+                      "text_1": "@{base64(body('Content'))}",
+                      "text_2": "@variables('Type_chosen')",
+                      "text_3": "@if(equals(outputs('Stored')?['body']?['DIConfidential'], 'Confidential'), 'true', '')"
+                    }
+                  },
+                  "runtimeConfiguration": {
+                    "secureData": {
+                      "properties": [
+                        "inputs",
+                        "outputs"
+                      ]
+                    }
+                  }
+                },
+                "Result": {
+                  "type": "Compose",
+                  "runAfter": {
+                    "Read": [
+                      "Succeeded"
+                    ]
+                  },
+                  "inputs": "@json(body('Read')?['result'])",
+                  "runtimeConfiguration": {
+                    "secureData": {
+                      "properties": [
+                        "inputs"
+                      ]
+                    }
+                  }
+                },
+                "Can_be_proposed": {
+                  "type": "If",
+                  "description": "There is a library for it: the document was read and has one of the three types.",
+                  "runAfter": {
+                    "Result": [
+                      "Succeeded"
+                    ]
+                  },
+                  "expression": {
+                    "not": {
+                      "equals": [
+                        "@coalesce(outputs('Result')?['targetLibrary'], '')",
+                        ""
+                      ]
+                    }
+                  },
+                  "actions": {
+                    "Shown_fields": {
+                      "type": "Compose",
+                      "description": "The details that belong to this type.",
+                      "runAfter": {},
+                      "inputs": "@json('{\"contract\":[\"supplier\",\"documentDate\",\"effectiveDate\",\"endDate\"],\"price_list\":[\"supplier\",\"documentDate\",\"effectiveDate\",\"endDate\",\"currency\"],\"technical_sheet\":[\"supplier\",\"stockNumber\",\"documentDate\",\"revision\"]}')?[outputs('Result')?['docType']]",
+                      "runtimeConfiguration": {
+                        "secureData": {
+                          "properties": [
+                            "inputs"
+                          ]
+                        }
+                      }
+                    },
+                    "Proposed": {
+                      "type": "Compose",
+                      "runAfter": {
+                        "Shown_fields": [
+                          "Succeeded"
+                        ]
+                      },
+                      "inputs": {
+                        "supplier": "@if(contains(outputs('Shown_fields'), 'supplier'), string(coalesce(outputs('Result')?['fields']?['supplier']?['lookupId'], '')), '')",
+                        "stockNumber": "@if(contains(outputs('Shown_fields'), 'stockNumber'), coalesce(outputs('Result')?['fields']?['stockNumber']?['value'], ''), '')",
+                        "documentDate": "@if(contains(outputs('Shown_fields'), 'documentDate'), coalesce(outputs('Result')?['fields']?['documentDate']?['value'], ''), '')",
+                        "effectiveDate": "@if(contains(outputs('Shown_fields'), 'effectiveDate'), coalesce(outputs('Result')?['fields']?['effectiveDate']?['value'], ''), '')",
+                        "endDate": "@if(contains(outputs('Shown_fields'), 'endDate'), coalesce(outputs('Result')?['fields']?['endDate']?['value'], ''), '')",
+                        "currency": "@if(contains(outputs('Shown_fields'), 'currency'), coalesce(outputs('Result')?['fields']?['currency']?['value'], ''), '')",
+                        "revision": "@if(contains(outputs('Shown_fields'), 'revision'), coalesce(outputs('Result')?['fields']?['revision']?['value'], ''), '')"
+                      },
+                      "runtimeConfiguration": {
+                        "secureData": {
+                          "properties": [
+                            "inputs"
+                          ]
+                        }
+                      }
+                    },
+                    "Proposed_details": {
+                      "type": "Compose",
+                      "description": "For the log: the same with the supplier's name.",
+                      "runAfter": {
+                        "Proposed": [
+                          "Succeeded"
+                        ]
+                      },
+                      "inputs": {
+                        "supplier": "@coalesce(outputs('Result')?['fields']?['supplier']?['value'], '')",
+                        "stockNumber": "@outputs('Proposed')?['stockNumber']",
+                        "documentDate": "@outputs('Proposed')?['documentDate']",
+                        "effectiveDate": "@outputs('Proposed')?['effectiveDate']",
+                        "endDate": "@outputs('Proposed')?['endDate']",
+                        "currency": "@outputs('Proposed')?['currency']",
+                        "revision": "@outputs('Proposed')?['revision']"
+                      },
+                      "runtimeConfiguration": {
+                        "secureData": {
+                          "properties": [
+                            "inputs"
+                          ]
+                        }
+                      }
+                    },
+                    "Type_in_Intake": {
+                      "type": "Query",
+                      "runAfter": {},
+                      "inputs": {
+                        "from": "@outputs('Types')?['body']?['value']",
+                        "where": "@equals(item()?['Name'], json('{\"contract\":\"Contract\",\"price_list\":\"Price list\",\"technical_sheet\":\"Technical sheet\"}')?[outputs('Result')?['docType']])"
+                      },
+                      "runtimeConfiguration": {
+                        "secureData": {
+                          "properties": [
+                            "inputs",
+                            "outputs"
+                          ]
+                        }
+                      }
+                    },
+                    "Columns": {
+                      "type": "Compose",
+                      "runAfter": {
+                        "Proposed": [
+                          "Succeeded"
+                        ],
+                        "Type_in_Intake": [
+                          "Succeeded"
+                        ]
+                      },
+                      "inputs": {
+                        "ContentTypeId": "@first(body('Type_in_Intake'))?['StringId']",
+                        "DISupplierId": "@if(empty(outputs('Proposed')?['supplier']), null, int(outputs('Proposed')?['supplier']))",
+                        "DIStockNo": "@if(empty(outputs('Proposed')?['stockNumber']), null, outputs('Proposed')?['stockNumber'])",
+                        "DIDocDate": "@if(empty(outputs('Proposed')?['documentDate']), null, concat(outputs('Proposed')?['documentDate'], 'T00:00:00Z'))",
+                        "DIEffective": "@if(empty(outputs('Proposed')?['effectiveDate']), null, concat(outputs('Proposed')?['effectiveDate'], 'T00:00:00Z'))",
+                        "DIEnd": "@if(empty(outputs('Proposed')?['endDate']), null, concat(outputs('Proposed')?['endDate'], 'T00:00:00Z'))",
+                        "DICurrency": "@if(empty(outputs('Proposed')?['currency']), null, outputs('Proposed')?['currency'])",
+                        "DIRevision": "@if(empty(outputs('Proposed')?['revision']), null, outputs('Proposed')?['revision'])",
+                        "DIConfidential": "@if(outputs('Result')?['containsPrices'], 'Confidential', 'Internal')",
+                        "DIStatus": "Waiting for uploader"
+                      },
+                      "runtimeConfiguration": {
+                        "secureData": {
+                          "properties": [
+                            "inputs"
+                          ]
+                        }
+                      }
+                    },
+                    "Save_proposal": {
+                      "type": "OpenApiConnection",
+                      "runAfter": {
+                        "Columns": [
+                          "Succeeded"
+                        ]
+                      },
+                      "inputs": {
+                        "host": {
+                          "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline",
+                          "connectionName": "shared_sharepointonline",
+                          "operationId": "HttpRequest"
+                        },
+                        "parameters": {
+                          "dataset": "@parameters('Document intake - site address (zhisong_DISiteUrl)')",
+                          "parameters/method": "POST",
+                          "parameters/uri": "_api/web/GetFileById('@{outputs('Document')?['body']?['File']?['UniqueId']}')/ListItemAllFields",
+                          "parameters/headers": {
+                            "Accept": "application/json;odata=nometadata",
+                            "Content-Type": "application/json;odata=nometadata",
+                            "X-HTTP-Method": "MERGE",
+                            "IF-MATCH": "*"
+                          },
+                          "parameters/body": "@{string(outputs('Columns'))}"
+                        },
+                        "authentication": "@parameters('$authentication')",
+                        "retryPolicy": {
+                          "type": "fixed",
+                          "count": 1,
+                          "interval": "PT5S"
+                        }
+                      },
+                      "runtimeConfiguration": {
+                        "secureData": {
+                          "properties": [
+                            "inputs",
+                            "outputs"
+                          ]
+                        }
+                      }
+                    },
+                    "Log_proposed": {
+                      "type": "OpenApiConnection",
+                      "runAfter": {
+                        "Save_proposal": [
+                          "Succeeded"
+                        ],
+                        "Proposed_details": [
+                          "Succeeded"
+                        ],
+                        "AI_results": [
+                          "Succeeded"
+                        ]
+                      },
+                      "inputs": {
+                        "host": {
+                          "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline",
+                          "connectionName": "shared_sharepointonline",
+                          "operationId": "PostItem"
+                        },
+                        "parameters": {
+                          "dataset": "@parameters('Document intake - site address (zhisong_DISiteUrl)')",
+                          "table": "Approval log",
+                          "item/Title": "@outputs('Document')?['body']?['File']?['Name']",
+                          "item/LogDocId": "@outputs('Document')?['body']?['File']?['UniqueId']",
+                          "item/LogEvent/Value": "Proposed",
+                          "item/LogType/Value": "@outputs('Result')?['docType']",
+                          "item/LogProposedLibrary": "@outputs('Result')?['targetLibrary']",
+                          "item/LogProposed": "@string(outputs('Proposed_details'))",
+                          "item/LogRules": "@concat('Missing: ', if(empty(outputs('Result')?['missing']), 'none', join(outputs('Result')?['missing'], ', ')), '. Unclear: ', if(empty(outputs('Result')?['unclear']), 'none', join(outputs('Result')?['unclear'], ', ')), '.', if(empty(body('AI_results')), '', concat(' Rules: ', join(body('AI_results'), '; '), '.')))",
+                          "item/LogWhen": "@utcNow()",
+                          "item/LogRun": "@concat('https://make.powerautomate.com/environments/', workflow()?['tags']?['environmentName'], '/flows/', workflow()?['name'], '/runs/', workflow()?['run']?['name'])"
+                        },
+                        "authentication": "@parameters('$authentication')",
+                        "retryPolicy": {
+                          "type": "fixed",
+                          "count": 1,
+                          "interval": "PT5S"
+                        }
+                      },
+                      "runtimeConfiguration": {
+                        "secureData": {
+                          "properties": [
+                            "inputs",
+                            "outputs"
+                          ]
+                        }
+                      }
+                    },
+                    "AI_rules": {
+                      "type": "Query",
+                      "runAfter": {},
+                      "inputs": {
+                        "from": "@outputs('Result')?['rules']",
+                        "where": "@equals(item()?['check'], 'AI')"
+                      },
+                      "runtimeConfiguration": {
+                        "secureData": {
+                          "properties": [
+                            "inputs",
+                            "outputs"
+                          ]
+                        }
+                      }
+                    },
+                    "AI_results": {
+                      "type": "Select",
+                      "runAfter": {
+                        "AI_rules": [
+                          "Succeeded"
+                        ]
+                      },
+                      "inputs": {
+                        "from": "@body('AI_rules')",
+                        "select": "@concat(last(split(item()?['title'], ': ')), ' = ', replace(item()?['result'], '_', ' '))"
+                      },
+                      "runtimeConfiguration": {
+                        "secureData": {
+                          "properties": [
+                            "inputs",
+                            "outputs"
+                          ]
+                        }
+                      }
+                    },
+                    "Review_reasons": {
+                      "type": "Select",
+                      "runAfter": {},
+                      "inputs": {
+                        "from": "@outputs('Result')?['forReviewer']",
+                        "select": "@concat(last(split(item()?['title'], ': ')), ' (', replace(item()?['result'], '_', ' '), ')')"
+                      },
+                      "runtimeConfiguration": {
+                        "secureData": {
+                          "properties": [
+                            "inputs",
+                            "outputs"
+                          ]
+                        }
+                      }
+                    },
+                    "Mandatory_rules": {
+                      "type": "Query",
+                      "runAfter": {},
+                      "inputs": {
+                        "from": "@outputs('Requirements')?['body/value']",
+                        "where": "@and(equals(item()?['ReqDocType']?['Value'], outputs('Result')?['docType']), equals(item()?['ReqCheck']?['Value'], 'Field present'))"
+                      },
+                      "runtimeConfiguration": {
+                        "secureData": {
+                          "properties": [
+                            "inputs",
+                            "outputs"
+                          ]
+                        }
+                      }
+                    },
+                    "Mandatory_fields": {
+                      "type": "Select",
+                      "runAfter": {
+                        "Mandatory_rules": [
+                          "Succeeded"
+                        ]
+                      },
+                      "inputs": {
+                        "from": "@body('Mandatory_rules')",
+                        "select": "@item()?['ReqField']?['Value']"
+                      },
+                      "runtimeConfiguration": {
+                        "secureData": {
+                          "properties": [
+                            "inputs",
+                            "outputs"
+                          ]
+                        }
+                      }
+                    },
+                    "Document_only_rules": {
+                      "type": "Query",
+                      "description": "The uploader can't supply these: only the document can show them.",
+                      "runAfter": {
+                        "Mandatory_rules": [
+                          "Succeeded"
+                        ]
+                      },
+                      "inputs": {
+                        "from": "@body('Mandatory_rules')",
+                        "where": "@not(equals(item()?['ReqCanSupply'], true))"
+                      },
+                      "runtimeConfiguration": {
+                        "secureData": {
+                          "properties": [
+                            "inputs",
+                            "outputs"
+                          ]
+                        }
+                      }
+                    },
+                    "Document_only": {
+                      "type": "Select",
+                      "runAfter": {
+                        "Document_only_rules": [
+                          "Succeeded"
+                        ]
+                      },
+                      "inputs": {
+                        "from": "@body('Document_only_rules')",
+                        "select": "@item()?['ReqField']?['Value']"
+                      },
+                      "runtimeConfiguration": {
+                        "secureData": {
+                          "properties": [
+                            "inputs",
+                            "outputs"
+                          ]
+                        }
+                      }
+                    },
+                    "Shown_items": {
+                      "type": "Select",
+                      "runAfter": {
+                        "Shown_fields": [
+                          "Succeeded"
+                        ],
+                        "Document_only": [
+                          "Succeeded"
+                        ]
+                      },
+                      "inputs": {
+                        "from": "@outputs('Shown_fields')",
+                        "select": "@if(contains(body('Document_only'), item()), concat(item(), '_shown'), item())"
+                      },
+                      "runtimeConfiguration": {
+                        "secureData": {
+                          "properties": [
+                            "inputs",
+                            "outputs"
+                          ]
+                        }
+                      }
+                    },
+                    "Supplier_choices": {
+                      "type": "Select",
+                      "runAfter": {},
+                      "inputs": {
+                        "from": "@outputs('Suppliers')?['body/value']",
+                        "select": {
+                          "title": "@item()?['Title']",
+                          "value": "@string(item()?['ID'])"
+                        }
+                      }
+                    },
+                    "Times": {
+                      "type": "Compose",
+                      "runAfter": {},
+                      "inputs": {
+                        "name": "@outputs('Document')?['body']?['File']?['Name']",
+                        "link": "@concat(concat('https://', split(parameters('Document intake - site address (zhisong_DISiteUrl)'), '/')[2]), replace(uriComponent(outputs('Document')?['body']?['File']?['ServerRelativeUrl']), '%2F', '/'))",
+                        "uploaded": "@formatDateTime(outputs('Document')?['body']?['File']?['TimeCreated'], 'yyyy-MM-ddTHH:mm:ssZ')",
+                        "deadline": "@addMinutes(utcNow(), 4320, 'yyyy-MM-ddTHH:mm:ssZ')"
+                      }
+                    },
+                    "All_inputs": {
+                      "type": "Compose",
+                      "description": "From cards/uploader.json",
+                      "runAfter": {
+                        "Mandatory_fields": [
+                          "Succeeded"
+                        ],
+                        "Supplier_choices": [
+                          "Succeeded"
+                        ]
+                      },
+                      "inputs": [
+                        {
+                          "type": "Input.ChoiceSet",
+                          "id": "supplier",
+                          "label": "@concat('Supplier', if(equals(outputs('Result')?['fields']?['supplier']?['state'], 'unclear'), if(empty(outputs('Result')?['fields']?['supplier']?['value']), ' (please check)', concat(' (please check, the document says: ', replace(replace(outputs('Result')?['fields']?['supplier']?['value'], '[', '('), ']', ')'), ')')), if(empty(string(coalesce(outputs('Result')?['fields']?['supplier']?['lookupId'], ''))), ' (not found in the document)', '')))",
+                          "value": "@string(coalesce(outputs('Result')?['fields']?['supplier']?['lookupId'], ''))",
+                          "isRequired": "@contains(body('Mandatory_fields'), 'supplier')",
+                          "errorMessage": "Choose the supplier",
+                          "style": "compact",
+                          "placeholder": "Choose the supplier",
+                          "choices": "@body('Supplier_choices')"
+                        },
+                        {
+                          "type": "TextBlock",
+                          "id": "supplier_shown",
+                          "wrap": true,
+                          "text": "@concat('**', concat('Supplier', if(equals(outputs('Result')?['fields']?['supplier']?['state'], 'unclear'), if(empty(outputs('Result')?['fields']?['supplier']?['value']), ' (please check)', concat(' (please check, the document says: ', replace(replace(outputs('Result')?['fields']?['supplier']?['value'], '[', '('), ']', ')'), ')')), if(empty(string(coalesce(outputs('Result')?['fields']?['supplier']?['lookupId'], ''))), ' (not found in the document)', ''))), '**', if(empty(outputs('Result')?['fields']?['supplier']?['value']), '', concat(': ', replace(replace(outputs('Result')?['fields']?['supplier']?['value'], '[', '('), ']', ')'))))"
+                        },
+                        {
+                          "type": "Input.Text",
+                          "id": "stockNumber",
+                          "label": "@concat('Stock number', if(equals(outputs('Result')?['fields']?['stockNumber']?['state'], 'unclear'), ' (please check)', if(empty(outputs('Result')?['fields']?['stockNumber']?['value']), ' (not found in the document)', '')))",
+                          "value": "@coalesce(outputs('Result')?['fields']?['stockNumber']?['value'], '')",
+                          "isRequired": "@contains(body('Mandatory_fields'), 'stockNumber')",
+                          "errorMessage": "Enter the stock number",
+                          "maxLength": 60
+                        },
+                        {
+                          "type": "TextBlock",
+                          "id": "stockNumber_shown",
+                          "wrap": true,
+                          "text": "@concat('**', concat('Stock number', if(equals(outputs('Result')?['fields']?['stockNumber']?['state'], 'unclear'), ' (please check)', if(empty(outputs('Result')?['fields']?['stockNumber']?['value']), ' (not found in the document)', ''))), '**', if(empty(outputs('Result')?['fields']?['stockNumber']?['value']), '', concat(': ', replace(replace(outputs('Result')?['fields']?['stockNumber']?['value'], '[', '('), ']', ')'))))"
+                        },
+                        {
+                          "type": "Input.Date",
+                          "id": "documentDate",
+                          "label": "@concat('Document date', if(equals(outputs('Result')?['fields']?['documentDate']?['state'], 'unclear'), ' (please check)', if(empty(outputs('Result')?['fields']?['documentDate']?['value']), ' (not found in the document)', '')))",
+                          "value": "@coalesce(outputs('Result')?['fields']?['documentDate']?['value'], '')",
+                          "isRequired": "@contains(body('Mandatory_fields'), 'documentDate')",
+                          "errorMessage": "Enter the document date"
+                        },
+                        {
+                          "type": "TextBlock",
+                          "id": "documentDate_shown",
+                          "wrap": true,
+                          "text": "@concat('**', concat('Document date', if(equals(outputs('Result')?['fields']?['documentDate']?['state'], 'unclear'), ' (please check)', if(empty(outputs('Result')?['fields']?['documentDate']?['value']), ' (not found in the document)', ''))), '**', if(empty(outputs('Result')?['fields']?['documentDate']?['value']), '', concat(': ', replace(replace(outputs('Result')?['fields']?['documentDate']?['value'], '[', '('), ']', ')'))))"
+                        },
+                        {
+                          "type": "Input.Date",
+                          "id": "effectiveDate",
+                          "label": "@concat('Effective date', if(equals(outputs('Result')?['fields']?['effectiveDate']?['state'], 'unclear'), ' (please check)', if(empty(outputs('Result')?['fields']?['effectiveDate']?['value']), ' (not found in the document)', '')))",
+                          "value": "@coalesce(outputs('Result')?['fields']?['effectiveDate']?['value'], '')",
+                          "isRequired": "@contains(body('Mandatory_fields'), 'effectiveDate')",
+                          "errorMessage": "Enter the effective date"
+                        },
+                        {
+                          "type": "TextBlock",
+                          "id": "effectiveDate_shown",
+                          "wrap": true,
+                          "text": "@concat('**', concat('Effective date', if(equals(outputs('Result')?['fields']?['effectiveDate']?['state'], 'unclear'), ' (please check)', if(empty(outputs('Result')?['fields']?['effectiveDate']?['value']), ' (not found in the document)', ''))), '**', if(empty(outputs('Result')?['fields']?['effectiveDate']?['value']), '', concat(': ', replace(replace(outputs('Result')?['fields']?['effectiveDate']?['value'], '[', '('), ']', ')'))))"
+                        },
+                        {
+                          "type": "Input.Date",
+                          "id": "endDate",
+                          "label": "@concat('End date', if(equals(outputs('Result')?['fields']?['endDate']?['state'], 'unclear'), ' (please check)', if(empty(outputs('Result')?['fields']?['endDate']?['value']), ' (not found in the document)', if(contains(outputs('Result')?['dateErrors'], 'endDate'), ' (please check, it must be after the effective date)', ''))))",
+                          "value": "@coalesce(outputs('Result')?['fields']?['endDate']?['value'], '')",
+                          "isRequired": "@contains(body('Mandatory_fields'), 'endDate')",
+                          "errorMessage": "Enter the end date"
+                        },
+                        {
+                          "type": "TextBlock",
+                          "id": "endDate_shown",
+                          "wrap": true,
+                          "text": "@concat('**', concat('End date', if(equals(outputs('Result')?['fields']?['endDate']?['state'], 'unclear'), ' (please check)', if(empty(outputs('Result')?['fields']?['endDate']?['value']), ' (not found in the document)', if(contains(outputs('Result')?['dateErrors'], 'endDate'), ' (please check, it must be after the effective date)', '')))), '**', if(empty(outputs('Result')?['fields']?['endDate']?['value']), '', concat(': ', replace(replace(outputs('Result')?['fields']?['endDate']?['value'], '[', '('), ']', ')'))))"
+                        },
+                        {
+                          "type": "Input.ChoiceSet",
+                          "id": "currency",
+                          "label": "@concat('Currency', if(equals(outputs('Result')?['fields']?['currency']?['state'], 'unclear'), ' (please check)', if(empty(outputs('Result')?['fields']?['currency']?['value']), ' (not found in the document)', '')))",
+                          "value": "@coalesce(outputs('Result')?['fields']?['currency']?['value'], '')",
+                          "isRequired": "@contains(body('Mandatory_fields'), 'currency')",
+                          "errorMessage": "Choose the currency",
+                          "style": "compact",
+                          "placeholder": "Choose the currency",
+                          "choices": [
+                            {
+                              "title": "USD",
+                              "value": "USD"
+                            },
+                            {
+                              "title": "EUR",
+                              "value": "EUR"
+                            },
+                            {
+                              "title": "GBP",
+                              "value": "GBP"
+                            },
+                            {
+                              "title": "SGD",
+                              "value": "SGD"
+                            },
+                            {
+                              "title": "AUD",
+                              "value": "AUD"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "TextBlock",
+                          "id": "currency_shown",
+                          "wrap": true,
+                          "text": "@concat('**', concat('Currency', if(equals(outputs('Result')?['fields']?['currency']?['state'], 'unclear'), ' (please check)', if(empty(outputs('Result')?['fields']?['currency']?['value']), ' (not found in the document)', ''))), '**', if(empty(outputs('Result')?['fields']?['currency']?['value']), '', concat(': ', replace(replace(outputs('Result')?['fields']?['currency']?['value'], '[', '('), ']', ')'))))"
+                        },
+                        {
+                          "type": "Input.Text",
+                          "id": "revision",
+                          "label": "@concat('Revision', if(equals(outputs('Result')?['fields']?['revision']?['state'], 'unclear'), ' (please check)', if(empty(outputs('Result')?['fields']?['revision']?['value']), ' (not found in the document)', '')))",
+                          "value": "@coalesce(outputs('Result')?['fields']?['revision']?['value'], '')",
+                          "isRequired": "@contains(body('Mandatory_fields'), 'revision')",
+                          "errorMessage": "Enter the revision",
+                          "maxLength": 60
+                        },
+                        {
+                          "type": "TextBlock",
+                          "id": "revision_shown",
+                          "wrap": true,
+                          "text": "@concat('**', concat('Revision', if(equals(outputs('Result')?['fields']?['revision']?['state'], 'unclear'), ' (please check)', if(empty(outputs('Result')?['fields']?['revision']?['value']), ' (not found in the document)', ''))), '**', if(empty(outputs('Result')?['fields']?['revision']?['value']), '', concat(': ', replace(replace(outputs('Result')?['fields']?['revision']?['value'], '[', '('), ']', ')'))))"
+                        }
+                      ],
+                      "runtimeConfiguration": {
+                        "secureData": {
+                          "properties": [
+                            "inputs"
+                          ]
+                        }
+                      }
+                    },
+                    "Shown_inputs": {
+                      "type": "Query",
+                      "description": "Inputs, and plain text for what only the document can show.",
+                      "runAfter": {
+                        "All_inputs": [
+                          "Succeeded"
+                        ],
+                        "Shown_items": [
+                          "Succeeded"
+                        ]
+                      },
+                      "inputs": {
+                        "from": "@outputs('All_inputs')",
+                        "where": "@contains(body('Shown_items'), item()?['id'])"
+                      },
+                      "runtimeConfiguration": {
+                        "secureData": {
+                          "properties": [
+                            "inputs",
+                            "outputs"
+                          ]
+                        }
+                      }
+                    },
+                    "All_buttons": {
+                      "type": "Compose",
+                      "runAfter": {},
+                      "inputs": [
+                        {
+                          "type": "Action.Submit",
+                          "id": "approve",
+                          "title": "Approve and file",
+                          "style": "positive",
+                          "data": {
+                            "action": "approve"
+                          }
+                        },
+                        {
+                          "type": "Action.Submit",
+                          "id": "review",
+                          "title": "Send to reviewer",
+                          "style": "positive",
+                          "data": {
+                            "action": "approve"
+                          }
+                        },
+                        {
+                          "type": "Action.Submit",
+                          "id": "leave",
+                          "title": "Leave in intake",
+                          "associatedInputs": "none",
+                          "data": {
+                            "action": "leave"
+                          }
+                        },
+                        {
+                          "type": "Action.Submit",
+                          "id": "contract",
+                          "title": "It's a contract",
+                          "associatedInputs": "none",
+                          "data": {
+                            "action": "changeType",
+                            "docType": "contract"
+                          }
+                        },
+                        {
+                          "type": "Action.Submit",
+                          "id": "price_list",
+                          "title": "It's a price list",
+                          "associatedInputs": "none",
+                          "data": {
+                            "action": "changeType",
+                            "docType": "price_list"
+                          }
+                        },
+                        {
+                          "type": "Action.Submit",
+                          "id": "technical_sheet",
+                          "title": "It's a technical sheet",
+                          "associatedInputs": "none",
+                          "data": {
+                            "action": "changeType",
+                            "docType": "technical_sheet"
+                          }
+                        }
+                      ]
+                    },
+                    "Shown_buttons": {
+                      "type": "Query",
+                      "description": "Not the button for the type it already is, and only one of Approve and Send to reviewer.",
+                      "runAfter": {
+                        "All_buttons": [
+                          "Succeeded"
+                        ]
+                      },
+                      "inputs": {
+                        "from": "@outputs('All_buttons')",
+                        "where": "@and(not(equals(item()?['data']?['docType'], outputs('Result')?['docType'])), not(equals(item()?['id'], if(equals(outputs('Result')?['needsReview'], true), 'approve', 'review'))))"
+                      },
+                      "runtimeConfiguration": {
+                        "secureData": {
+                          "properties": [
+                            "inputs",
+                            "outputs"
+                          ]
+                        }
+                      }
+                    },
+                    "Card": {
+                      "type": "Compose",
+                      "description": "From cards/uploader.json",
+                      "runAfter": {
+                        "Shown_inputs": [
+                          "Succeeded"
+                        ],
+                        "Shown_buttons": [
+                          "Succeeded"
+                        ],
+                        "Times": [
+                          "Succeeded"
+                        ],
+                        "Review_reasons": [
+                          "Succeeded"
+                        ]
+                      },
+                      "inputs": {
+                        "$schema": "http://adaptivecards.io/schemas/adaptive-card.json",
+                        "type": "AdaptiveCard",
+                        "version": "1.5",
+                        "body": [
+                          {
+                            "type": "TextBlock",
+                            "text": "@replace(replace(outputs('Times')?['name'], '[', '('), ']', ')')",
+                            "wrap": true,
+                            "weight": "Bolder",
+                            "size": "Medium"
+                          },
+                          {
+                            "type": "TextBlock",
+                            "text": "Uploaded {{DATE(@{outputs('Times')?['uploaded']}, SHORT)}} {{TIME(@{outputs('Times')?['uploaded']})}}",
+                            "wrap": true,
+                            "isSubtle": true,
+                            "spacing": "None"
+                          },
+                          {
+                            "type": "ActionSet",
+                            "actions": [
+                              {
+                                "type": "Action.OpenUrl",
+                                "title": "Open document",
+                                "url": "@outputs('Times')?['link']"
+                              }
+                            ]
+                          },
+                          {
+                            "type": "TextBlock",
+                            "text": "@concat(if(empty(variables('Type_chosen')), 'I think this is a **', 'You said this is a **'), json('{\"contract\":\"contract\",\"price_list\":\"price list\",\"technical_sheet\":\"technical sheet\"}')?[outputs('Result')?['docType']], '**. It will go to **', outputs('Result')?['targetLibrary'], '**', if(equals(outputs('Result')?['targetLibrary'], 'Pricing'), ' (confidential).', '.'))",
+                            "wrap": true
+                          },
+                          {
+                            "type": "TextBlock",
+                            "text": "@concat('A reviewer has to decide, because the document itself does not show this: ', join(body('Review_reasons'), '; '), '.')",
+                            "wrap": true,
+                            "color": "Attention",
+                            "isVisible": "@equals(outputs('Result')?['needsReview'], true)"
+                          },
+                          {
+                            "type": "Container",
+                            "items": "@body('Shown_inputs')"
+                          },
+                          {
+                            "type": "TextBlock",
+                            "text": "Contains prices: goes to Pricing (confidential)",
+                            "wrap": true,
+                            "isVisible": "@outputs('Result')?['containsPrices']",
+                            "weight": "Bolder"
+                          },
+                          {
+                            "type": "Input.Toggle",
+                            "id": "pricesTick",
+                            "title": "This document contains prices",
+                            "value": "false",
+                            "isVisible": "@not(equals(outputs('Result')?['targetLibrary'], 'Pricing'))"
+                          },
+                          {
+                            "type": "TextBlock",
+                            "text": "Please answer by {{DATE(@{outputs('Times')?['deadline']}, SHORT)}} {{TIME(@{outputs('Times')?['deadline']})}}.",
+                            "wrap": true,
+                            "isSubtle": true
+                          }
+                        ],
+                        "actions": "@body('Shown_buttons')"
+                      },
+                      "runtimeConfiguration": {
+                        "secureData": {
+                          "properties": [
+                            "inputs"
+                          ]
+                        }
+                      }
+                    },
+                    "Ask": {
+                      "type": "OpenApiConnectionWebhook",
+                      "description": "The agent asks the uploader in Teams. A late answer looks accepted there but never arrives here, hence the text.",
+                      "runAfter": {
+                        "Card": [
+                          "Succeeded"
+                        ],
+                        "Log_proposed": [
+                          "Succeeded"
+                        ]
+                      },
+                      "inputs": {
+                        "host": {
+                          "apiId": "/providers/Microsoft.PowerApps/apis/shared_teams",
+                          "connectionName": "shared_teams",
+                          "operationId": "PostCardAndWaitForResponse"
+                        },
+                        "parameters": {
+                          "poster": "Power Virtual Agents",
+                          "location": "powerva",
+                          "body/body/recipient/to": "@outputs('Document')?['body']?['Author']?['EMail']",
+                          "body/body/recipient/bot": "zhisong_DocumentIntakeAgent",
+                          "body/body/recipient/installedError": "Succeed",
+                          "body/body/recipient/activeChat": "Send",
+                          "body/body/messageBody": "@string(outputs('Card'))",
+                          "body/body/updateMessage": "Answer sent. I'll confirm here when the document is filed. If you don't hear from me, the card had expired: ask me to file the document."
+                        },
+                        "authentication": "@parameters('$authentication')",
+                        "retryPolicy": {
+                          "type": "fixed",
+                          "count": 1,
+                          "interval": "PT5S"
+                        }
+                      },
+                      "runtimeConfiguration": {
+                        "secureData": {
+                          "properties": [
+                            "inputs",
+                            "outputs"
+                          ]
+                        }
+                      },
+                      "limit": {
+                        "timeout": "PT4320M"
+                      }
+                    },
+                    "Status_now": {
+                      "type": "OpenApiConnection",
+                      "description": "Somebody can have filed the document in chat while the card was waiting.",
+                      "runAfter": {
+                        "Ask": [
+                          "Succeeded",
+                          "TimedOut"
+                        ]
+                      },
+                      "inputs": {
+                        "host": {
+                          "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline",
+                          "connectionName": "shared_sharepointonline",
+                          "operationId": "HttpRequest"
+                        },
+                        "parameters": {
+                          "dataset": "@parameters('Document intake - site address (zhisong_DISiteUrl)')",
+                          "parameters/method": "GET",
+                          "parameters/uri": "_api/web/GetFileById('@{outputs('Document')?['body']?['File']?['UniqueId']}')/ListItemAllFields?$select=DIStatus",
+                          "parameters/headers": {
+                            "Accept": "application/json;odata=minimalmetadata",
+                            "Content-Type": "application/json;odata=nometadata"
+                          }
+                        },
+                        "authentication": "@parameters('$authentication')",
+                        "retryPolicy": {
+                          "type": "fixed",
+                          "count": 1,
+                          "interval": "PT5S"
+                        }
+                      }
+                    },
+                    "Answer": {
+                      "type": "Compose",
+                      "description": "approve, leave, changeType, expired, not_installed, handled or nothing.",
+                      "runAfter": {
+                        "Status_now": [
+                          "Succeeded"
+                        ]
+                      },
+                      "inputs": "@if(equals(actions('Ask')?['status'], 'TimedOut'), if(equals(outputs('Status_now')?['body']?['DIStatus'], 'Waiting for uploader'), 'expired', 'nothing'), if(equals(outputs('Ask')?['body']?['code'], 100), 'not_installed', if(or(equals(outputs('Status_now')?['body']?['DIStatus'], 'Waiting for uploader'), equals(outputs('Ask')?['body']?['Data']?['action'], 'approve')), coalesce(outputs('Ask')?['body']?['Data']?['action'], 'nothing'), 'handled')))",
+                      "runtimeConfiguration": {
+                        "secureData": {
+                          "properties": [
+                            "inputs"
+                          ]
+                        }
+                      }
+                    },
+                    "Act": {
+                      "type": "Switch",
+                      "runAfter": {
+                        "Answer": [
+                          "Succeeded"
+                        ]
+                      },
+                      "expression": "@outputs('Answer')",
+                      "cases": {
+                        "Approve": {
+                          "case": "approve",
+                          "actions": {
+                            "Says_it_has_prices": {
+                              "type": "Compose",
+                              "description": "Teams sends 'True' or 'false'. Only an empty answer or a clear 'false' means no prices.",
+                              "runAfter": {},
+                              "inputs": "@and(not(contains(createArray('', 'false'), toLower(string(coalesce(outputs('Ask')?['body']?['Data']?['pricesTick'], ''))))), not(outputs('Result')?['containsPrices']))",
+                              "runtimeConfiguration": {
+                                "secureData": {
+                                  "properties": [
+                                    "inputs"
+                                  ]
+                                }
+                              }
+                            },
+                            "Final": {
+                              "type": "Compose",
+                              "description": "What the uploader sent, without the spaces around it. Details that only the document can show stay as they were read.",
+                              "runAfter": {},
+                              "inputs": {
+                                "supplier": "@if(contains(outputs('Shown_fields'), 'supplier'), if(contains(body('Document_only'), 'supplier'), outputs('Proposed')?['supplier'], trim(string(coalesce(outputs('Ask')?['body']?['Data']?['supplier'], '')))), '')",
+                                "stockNumber": "@if(contains(outputs('Shown_fields'), 'stockNumber'), if(contains(body('Document_only'), 'stockNumber'), outputs('Proposed')?['stockNumber'], trim(string(coalesce(outputs('Ask')?['body']?['Data']?['stockNumber'], '')))), '')",
+                                "documentDate": "@if(contains(outputs('Shown_fields'), 'documentDate'), if(contains(body('Document_only'), 'documentDate'), outputs('Proposed')?['documentDate'], trim(string(coalesce(outputs('Ask')?['body']?['Data']?['documentDate'], '')))), '')",
+                                "effectiveDate": "@if(contains(outputs('Shown_fields'), 'effectiveDate'), if(contains(body('Document_only'), 'effectiveDate'), outputs('Proposed')?['effectiveDate'], trim(string(coalesce(outputs('Ask')?['body']?['Data']?['effectiveDate'], '')))), '')",
+                                "endDate": "@if(contains(outputs('Shown_fields'), 'endDate'), if(contains(body('Document_only'), 'endDate'), outputs('Proposed')?['endDate'], trim(string(coalesce(outputs('Ask')?['body']?['Data']?['endDate'], '')))), '')",
+                                "currency": "@if(contains(outputs('Shown_fields'), 'currency'), if(contains(body('Document_only'), 'currency'), outputs('Proposed')?['currency'], trim(string(coalesce(outputs('Ask')?['body']?['Data']?['currency'], '')))), '')",
+                                "revision": "@if(contains(outputs('Shown_fields'), 'revision'), if(contains(body('Document_only'), 'revision'), outputs('Proposed')?['revision'], trim(string(coalesce(outputs('Ask')?['body']?['Data']?['revision'], '')))), '')"
+                              },
+                              "runtimeConfiguration": {
+                                "secureData": {
+                                  "properties": [
+                                    "inputs"
+                                  ]
+                                }
+                              }
+                            },
+                            "Titles_for_reviewer": {
+                              "type": "Select",
+                              "runAfter": {},
+                              "inputs": {
+                                "from": "@outputs('Result')?['forReviewer']",
+                                "select": "@item()?['title']"
+                              },
+                              "runtimeConfiguration": {
+                                "secureData": {
+                                  "properties": [
+                                    "inputs",
+                                    "outputs"
+                                  ]
+                                }
+                              }
+                            },
+                            "Final_supplier": {
+                              "type": "Query",
+                              "runAfter": {
+                                "Final": [
+                                  "Succeeded"
+                                ]
+                              },
+                              "inputs": {
+                                "from": "@outputs('Suppliers')?['body/value']",
+                                "where": "@equals(string(item()?['ID']), outputs('Final')?['supplier'])"
+                              },
+                              "runtimeConfiguration": {
+                                "secureData": {
+                                  "properties": [
+                                    "inputs",
+                                    "outputs"
+                                  ]
+                                }
+                              }
+                            },
+                            "Final_details": {
+                              "type": "Compose",
+                              "runAfter": {
+                                "Final_supplier": [
+                                  "Succeeded"
+                                ]
+                              },
+                              "inputs": {
+                                "supplier": "@coalesce(first(body('Final_supplier'))?['Title'], '')",
+                                "stockNumber": "@outputs('Final')?['stockNumber']",
+                                "documentDate": "@outputs('Final')?['documentDate']",
+                                "effectiveDate": "@outputs('Final')?['effectiveDate']",
+                                "endDate": "@outputs('Final')?['endDate']",
+                                "currency": "@outputs('Final')?['currency']",
+                                "revision": "@outputs('Final')?['revision']"
+                              },
+                              "runtimeConfiguration": {
+                                "secureData": {
+                                  "properties": [
+                                    "inputs"
+                                  ]
+                                }
+                              }
+                            },
+                            "Changed": {
+                              "type": "Query",
+                              "description": "The fields where the person's value differs from the AI's.",
+                              "runAfter": {
+                                "Final": [
+                                  "Succeeded"
+                                ]
+                              },
+                              "inputs": {
+                                "from": "@outputs('Shown_fields')",
+                                "where": "@not(equals(string(coalesce(outputs('Proposed')?[item()], '')), string(coalesce(outputs('Final')?[item()], ''))))"
+                              },
+                              "runtimeConfiguration": {
+                                "secureData": {
+                                  "properties": [
+                                    "inputs",
+                                    "outputs"
+                                  ]
+                                }
+                              }
+                            },
+                            "Anything_changed": {
+                              "type": "If",
+                              "runAfter": {
+                                "Changed": [
+                                  "Succeeded"
+                                ],
+                                "Final_details": [
+                                  "Succeeded"
+                                ],
+                                "Says_it_has_prices": [
+                                  "Succeeded"
+                                ]
+                              },
+                              "expression": {
+                                "or": [
+                                  {
+                                    "greater": [
+                                      "@length(body('Changed'))",
+                                      0
+                                    ]
+                                  },
+                                  {
+                                    "equals": [
+                                      "@outputs('Says_it_has_prices')",
+                                      true
+                                    ]
+                                  }
+                                ]
+                              },
+                              "actions": {
+                                "Log_corrected": {
+                                  "type": "OpenApiConnection",
+                                  "runAfter": {},
+                                  "inputs": {
+                                    "host": {
+                                      "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline",
+                                      "connectionName": "shared_sharepointonline",
+                                      "operationId": "PostItem"
+                                    },
+                                    "parameters": {
+                                      "dataset": "@parameters('Document intake - site address (zhisong_DISiteUrl)')",
+                                      "table": "Approval log",
+                                      "item/Title": "@outputs('Document')?['body']?['File']?['Name']",
+                                      "item/LogDocId": "@outputs('Document')?['body']?['File']?['UniqueId']",
+                                      "item/LogEvent/Value": "Corrected",
+                                      "item/LogType/Value": "@outputs('Result')?['docType']",
+                                      "item/LogProposedLibrary": "@outputs('Result')?['targetLibrary']",
+                                      "item/LogProposed": "@string(outputs('Proposed_details'))",
+                                      "item/LogFinal": "@string(outputs('Final_details'))",
+                                      "item/LogChanged": "@concat(join(body('Changed'), ', '), if(outputs('Says_it_has_prices'), if(empty(body('Changed')), 'contains prices', ', contains prices'), ''))",
+                                      "item/LogActor/Claims": "@concat('i:0#.f|membership|', toLower(coalesce(outputs('Ask')?['body']?['Responder']?['Email'], '')))",
+                                      "item/LogWhen": "@utcNow()",
+                                      "item/LogRun": "@concat('https://make.powerautomate.com/environments/', workflow()?['tags']?['environmentName'], '/flows/', workflow()?['name'], '/runs/', workflow()?['run']?['name'])"
+                                    },
+                                    "authentication": "@parameters('$authentication')",
+                                    "retryPolicy": {
+                                      "type": "fixed",
+                                      "count": 1,
+                                      "interval": "PT5S"
+                                    }
+                                  },
+                                  "runtimeConfiguration": {
+                                    "secureData": {
+                                      "properties": [
+                                        "inputs",
+                                        "outputs"
+                                      ]
+                                    }
+                                  }
+                                }
+                              },
+                              "else": {
+                                "actions": {}
+                              }
+                            },
+                            "Details_to_file": {
+                              "type": "Compose",
+                              "runAfter": {
+                                "Final_details": [
+                                  "Succeeded"
+                                ]
+                              },
+                              "inputs": {
+                                "supplier": {
+                                  "value": "@outputs('Final_details')?['supplier']",
+                                  "lookupId": "@outputs('Final')?['supplier']"
+                                },
+                                "stockNumber": {
+                                  "value": "@outputs('Final')?['stockNumber']"
+                                },
+                                "documentDate": {
+                                  "value": "@outputs('Final')?['documentDate']"
+                                },
+                                "effectiveDate": {
+                                  "value": "@outputs('Final')?['effectiveDate']"
+                                },
+                                "endDate": {
+                                  "value": "@outputs('Final')?['endDate']"
+                                },
+                                "currency": {
+                                  "value": "@outputs('Final')?['currency']"
+                                },
+                                "revision": {
+                                  "value": "@outputs('Final')?['revision']"
+                                }
+                              },
+                              "runtimeConfiguration": {
+                                "secureData": {
+                                  "properties": [
+                                    "inputs"
+                                  ]
+                                }
+                              }
+                            },
+                            "Needs_a_reviewer": {
+                              "type": "If",
+                              "description": "Decided by what the document shows, not by what the card sends back.",
+                              "runAfter": {
+                                "Anything_changed": [
+                                  "Succeeded"
+                                ],
+                                "Details_to_file": [
+                                  "Succeeded"
+                                ],
+                                "Titles_for_reviewer": [
+                                  "Succeeded"
+                                ]
+                              },
+                              "expression": {
+                                "equals": [
+                                  "@outputs('Result')?['needsReview']",
+                                  true
+                                ]
+                              },
+                              "actions": {
+                                "Reviewer": {
+                                  "type": "Compose",
+                                  "description": "Nobody reviews their own document: the owner stands in.",
+                                  "runAfter": {},
+                                  "inputs": "@toLower(if(or(equals(toLower(coalesce(outputs('Document')?['body']?['Author']?['EMail'], '')), toLower(parameters('Document intake - reviewer e-mail (zhisong_DIReviewerEmail)'))), equals(toLower(last(split(coalesce(outputs('Document')?['body']?['Author']?['Name'], ''), '|'))), toLower(parameters('Document intake - reviewer e-mail (zhisong_DIReviewerEmail)')))), parameters('Document intake - owner e-mail (zhisong_DIOwnerEmail)'), parameters('Document intake - reviewer e-mail (zhisong_DIReviewerEmail)')))"
+                                },
+                                "Save_in_review": {
+                                  "type": "OpenApiConnection",
+                                  "description": "Only if nobody changed the file since its status was read. From here the uploader can't file it in chat any more.",
+                                  "runAfter": {
+                                    "Reviewer": [
+                                      "Succeeded"
+                                    ]
+                                  },
+                                  "inputs": {
+                                    "host": {
+                                      "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline",
+                                      "connectionName": "shared_sharepointonline",
+                                      "operationId": "HttpRequest"
+                                    },
+                                    "parameters": {
+                                      "dataset": "@parameters('Document intake - site address (zhisong_DISiteUrl)')",
+                                      "parameters/method": "POST",
+                                      "parameters/uri": "_api/web/GetFileById('@{outputs('Document')?['body']?['File']?['UniqueId']}')/ListItemAllFields",
+                                      "parameters/headers": {
+                                        "Accept": "application/json;odata=nometadata",
+                                        "Content-Type": "application/json;odata=nometadata",
+                                        "X-HTTP-Method": "MERGE",
+                                        "IF-MATCH": "@{outputs('Status_now')?['body']?['odata.etag']}"
+                                      },
+                                      "parameters/body": "@{if(or(outputs('Result')?['containsPrices'], outputs('Says_it_has_prices')), '{\"DIStatus\":\"In review\",\"DIConfidential\":\"Confidential\"}', '{\"DIStatus\":\"In review\"}')}"
+                                    },
+                                    "authentication": "@parameters('$authentication')",
+                                    "retryPolicy": {
+                                      "type": "fixed",
+                                      "count": 1,
+                                      "interval": "PT5S"
+                                    }
+                                  },
+                                  "runtimeConfiguration": {
+                                    "secureData": {
+                                      "properties": [
+                                        "inputs",
+                                        "outputs"
+                                      ]
+                                    }
+                                  }
+                                },
+                                "Log_sent": {
+                                  "type": "OpenApiConnection",
+                                  "description": "The rules and their results. Never the quote: it is text from the document.",
+                                  "runAfter": {
+                                    "Save_in_review": [
+                                      "Succeeded"
+                                    ]
+                                  },
+                                  "inputs": {
+                                    "host": {
+                                      "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline",
+                                      "connectionName": "shared_sharepointonline",
+                                      "operationId": "PostItem"
+                                    },
+                                    "parameters": {
+                                      "dataset": "@parameters('Document intake - site address (zhisong_DISiteUrl)')",
+                                      "table": "Approval log",
+                                      "item/Title": "@outputs('Document')?['body']?['File']?['Name']",
+                                      "item/LogDocId": "@outputs('Document')?['body']?['File']?['UniqueId']",
+                                      "item/LogEvent/Value": "Sent to review",
+                                      "item/LogType/Value": "@outputs('Result')?['docType']",
+                                      "item/LogProposedLibrary": "@outputs('Result')?['targetLibrary']",
+                                      "item/LogFinal": "@string(outputs('Final_details'))",
+                                      "item/LogRules": "@concat('Not shown by the document: ', join(body('Review_reasons'), '; '), '.')",
+                                      "item/LogActor/Claims": "@concat('i:0#.f|membership|', toLower(coalesce(outputs('Ask')?['body']?['Responder']?['Email'], '')))",
+                                      "item/LogWhen": "@utcNow()",
+                                      "item/LogRun": "@concat('https://make.powerautomate.com/environments/', workflow()?['tags']?['environmentName'], '/flows/', workflow()?['name'], '/runs/', workflow()?['run']?['name'])"
+                                    },
+                                    "authentication": "@parameters('$authentication')",
+                                    "retryPolicy": {
+                                      "type": "fixed",
+                                      "count": 1,
+                                      "interval": "PT5S"
+                                    }
+                                  },
+                                  "runtimeConfiguration": {
+                                    "secureData": {
+                                      "properties": [
+                                        "inputs",
+                                        "outputs"
+                                      ]
+                                    }
+                                  }
+                                },
+                                "Reviewer_account": {
+                                  "type": "OpenApiConnection",
+                                  "runAfter": {
+                                    "Log_sent": [
+                                      "Succeeded"
+                                    ]
+                                  },
+                                  "inputs": {
+                                    "host": {
+                                      "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline",
+                                      "connectionName": "shared_sharepointonline",
+                                      "operationId": "HttpRequest"
+                                    },
+                                    "parameters": {
+                                      "dataset": "@parameters('Document intake - site address (zhisong_DISiteUrl)')",
+                                      "parameters/method": "POST",
+                                      "parameters/uri": "_api/web/ensureuser",
+                                      "parameters/headers": {
+                                        "Accept": "application/json;odata=nometadata",
+                                        "Content-Type": "application/json;odata=nometadata"
+                                      },
+                                      "parameters/body": "@{concat('{\"logonName\":\"i:0#.f|membership|', outputs('Reviewer'), '\"}')}"
+                                    },
+                                    "authentication": "@parameters('$authentication')",
+                                    "retryPolicy": {
+                                      "type": "fixed",
+                                      "count": 1,
+                                      "interval": "PT5S"
+                                    }
+                                  }
+                                },
+                                "Let_reviewer_read": {
+                                  "type": "OpenApiConnection",
+                                  "description": "Read only, on this one file.",
+                                  "runAfter": {
+                                    "Reviewer_account": [
+                                      "Succeeded"
+                                    ]
+                                  },
+                                  "inputs": {
+                                    "host": {
+                                      "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline",
+                                      "connectionName": "shared_sharepointonline",
+                                      "operationId": "HttpRequest"
+                                    },
+                                    "parameters": {
+                                      "dataset": "@parameters('Document intake - site address (zhisong_DISiteUrl)')",
+                                      "parameters/method": "POST",
+                                      "parameters/uri": "_api/web/GetFileById('@{outputs('Document')?['body']?['File']?['UniqueId']}')/ListItemAllFields/roleassignments/addroleassignment(principalid=@{outputs('Reviewer_account')?['body']?['Id']},roledefid=1073741826)",
+                                      "parameters/headers": {
+                                        "Accept": "application/json;odata=nometadata",
+                                        "Content-Type": "application/json;odata=nometadata"
+                                      }
+                                    },
+                                    "authentication": "@parameters('$authentication')",
+                                    "retryPolicy": {
+                                      "type": "fixed",
+                                      "count": 1,
+                                      "interval": "PT5S"
+                                    }
+                                  }
+                                },
+                                "Say_in_review": {
+                                  "type": "OpenApiConnection",
+                                  "runAfter": {
+                                    "Let_reviewer_read": [
+                                      "Succeeded"
+                                    ]
+                                  },
+                                  "inputs": {
+                                    "host": {
+                                      "apiId": "/providers/Microsoft.PowerApps/apis/shared_teams",
+                                      "connectionName": "shared_teams",
+                                      "operationId": "PostMessageToConversation"
+                                    },
+                                    "parameters": {
+                                      "poster": "Power Virtual Agents",
+                                      "location": "powerva",
+                                      "body/recipient": "@outputs('Document')?['body']?['Author']?['EMail']",
+                                      "body/bot": "zhisong_DocumentIntakeAgent",
+                                      "body/installedError": "Succeed",
+                                      "body/activeChat": "Send",
+                                      "body/messageBody": "@concat('<p>', replace(replace(concat(outputs('Document')?['body']?['File']?['Name'], ' now waits for a reviewer, because the document itself does not show this: ', join(body('Review_reasons'), '; '), '. I will tell you the decision.'), '&', '&amp;'), '<', '&lt;'), '</p>')"
+                                    },
+                                    "authentication": "@parameters('$authentication')",
+                                    "retryPolicy": {
+                                      "type": "fixed",
+                                      "count": 1,
+                                      "interval": "PT5S"
+                                    }
+                                  },
+                                  "runtimeConfiguration": {
+                                    "secureData": {
+                                      "properties": [
+                                        "inputs",
+                                        "outputs"
+                                      ]
+                                    }
+                                  }
+                                },
+                                "Rule_blocks": {
+                                  "type": "Select",
+                                  "runAfter": {},
+                                  "inputs": {
+                                    "from": "@outputs('Result')?['forReviewer']",
+                                    "select": {
+                                      "type": "TextBlock",
+                                      "wrap": true,
+                                      "text": "@concat('**', replace(replace(last(split(item()?['title'], ': ')), '[', '('), ']', ')'), '**: ', replace(item()?['result'], '_', ' '), '.', if(empty(item()?['quote']), if(equals(item()?['check'], 'AI'), ' I found no text about it.', ''), concat(' In the document: \"', replace(replace(replace(replace(coalesce(item()?['quote'], ''), decodeUriComponent('%0D'), ' '), decodeUriComponent('%0A'), ' '), '[', '('), ']', ')'), '\"')))"
+                                    }
+                                  },
+                                  "runtimeConfiguration": {
+                                    "secureData": {
+                                      "properties": [
+                                        "inputs",
+                                        "outputs"
+                                      ]
+                                    }
+                                  }
+                                },
+                                "Facts": {
+                                  "type": "Select",
+                                  "runAfter": {},
+                                  "inputs": {
+                                    "from": "@outputs('Shown_fields')",
+                                    "select": {
+                                      "title": "@json('{\"supplier\":\"Supplier\",\"stockNumber\":\"Stock number\",\"documentDate\":\"Document date\",\"effectiveDate\":\"Effective date\",\"endDate\":\"End date\",\"currency\":\"Currency\",\"revision\":\"Revision\"}')?[item()]",
+                                      "value": "@if(empty(outputs('Final_details')?[item()]), 'not in the document', outputs('Final_details')?[item()])"
+                                    }
+                                  },
+                                  "runtimeConfiguration": {
+                                    "secureData": {
+                                      "properties": [
+                                        "inputs",
+                                        "outputs"
+                                      ]
+                                    }
+                                  }
+                                },
+                                "Review_deadline": {
+                                  "type": "Compose",
+                                  "runAfter": {
+                                    "Let_reviewer_read": [
+                                      "Succeeded"
+                                    ]
+                                  },
+                                  "inputs": "@addMinutes(utcNow(), 4320, 'yyyy-MM-ddTHH:mm:ssZ')"
+                                },
+                                "Reviewer_card": {
+                                  "type": "Compose",
+                                  "description": "From cards/reviewer.json",
+                                  "runAfter": {
+                                    "Rule_blocks": [
+                                      "Succeeded"
+                                    ],
+                                    "Facts": [
+                                      "Succeeded"
+                                    ],
+                                    "Review_deadline": [
+                                      "Succeeded"
+                                    ]
+                                  },
+                                  "inputs": {
+                                    "$schema": "http://adaptivecards.io/schemas/adaptive-card.json",
+                                    "type": "AdaptiveCard",
+                                    "version": "1.5",
+                                    "body": [
+                                      {
+                                        "type": "TextBlock",
+                                        "text": "Please decide about this document",
+                                        "wrap": true,
+                                        "isSubtle": true
+                                      },
+                                      {
+                                        "type": "TextBlock",
+                                        "text": "@replace(replace(outputs('Times')?['name'], '[', '('), ']', ')')",
+                                        "wrap": true,
+                                        "weight": "Bolder",
+                                        "size": "Medium",
+                                        "spacing": "None"
+                                      },
+                                      {
+                                        "type": "TextBlock",
+                                        "text": "@concat('Uploaded by ', replace(replace(coalesce(outputs('Document')?['body']?['Author']?['Title'], 'somebody'), '[', '('), ']', ')'), '. A ', json('{\"contract\":\"contract\",\"price_list\":\"price list\",\"technical_sheet\":\"technical sheet\"}')?[outputs('Result')?['docType']], ' for **', if(outputs('Says_it_has_prices'), 'Pricing', outputs('Result')?['targetLibrary']), '**', if(or(outputs('Says_it_has_prices'), equals(outputs('Result')?['targetLibrary'], 'Pricing')), ' (confidential).', '.'))",
+                                        "wrap": true
+                                      },
+                                      {
+                                        "type": "ActionSet",
+                                        "actions": [
+                                          {
+                                            "type": "Action.OpenUrl",
+                                            "title": "Open document",
+                                            "url": "@outputs('Times')?['link']"
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "type": "TextBlock",
+                                        "text": "What the document does not show",
+                                        "wrap": true,
+                                        "weight": "Bolder"
+                                      },
+                                      {
+                                        "type": "Container",
+                                        "items": "@body('Rule_blocks')"
+                                      },
+                                      {
+                                        "type": "TextBlock",
+                                        "text": "Its details",
+                                        "wrap": true,
+                                        "weight": "Bolder"
+                                      },
+                                      {
+                                        "type": "FactSet",
+                                        "facts": "@body('Facts')"
+                                      },
+                                      {
+                                        "type": "Input.Text",
+                                        "id": "comment",
+                                        "label": "Your reason (kept in the approval log, and sent to the uploader if you reject)",
+                                        "isMultiline": true,
+                                        "isRequired": true,
+                                        "maxLength": 500,
+                                        "errorMessage": "Write why you accept or reject it"
+                                      },
+                                      {
+                                        "type": "TextBlock",
+                                        "text": "Please answer by {{DATE(@{outputs('Review_deadline')}, SHORT)}} {{TIME(@{outputs('Review_deadline')})}}.",
+                                        "wrap": true,
+                                        "isSubtle": true
+                                      }
+                                    ],
+                                    "actions": [
+                                      {
+                                        "type": "Action.Submit",
+                                        "id": "accept",
+                                        "title": "Accept and file",
+                                        "style": "positive",
+                                        "data": {
+                                          "action": "accept"
+                                        }
+                                      },
+                                      {
+                                        "type": "Action.Submit",
+                                        "id": "reject",
+                                        "title": "Reject",
+                                        "style": "destructive",
+                                        "data": {
+                                          "action": "reject"
+                                        }
+                                      }
+                                    ]
+                                  },
+                                  "runtimeConfiguration": {
+                                    "secureData": {
+                                      "properties": [
+                                        "inputs"
+                                      ]
+                                    }
+                                  }
+                                },
+                                "Ask_reviewer": {
+                                  "type": "OpenApiConnectionWebhook",
+                                  "description": "The same way as the uploader is asked.",
+                                  "runAfter": {
+                                    "Reviewer_card": [
+                                      "Succeeded"
+                                    ],
+                                    "Say_in_review": [
+                                      "Succeeded"
+                                    ]
+                                  },
+                                  "inputs": {
+                                    "host": {
+                                      "apiId": "/providers/Microsoft.PowerApps/apis/shared_teams",
+                                      "connectionName": "shared_teams",
+                                      "operationId": "PostCardAndWaitForResponse"
+                                    },
+                                    "parameters": {
+                                      "poster": "Power Virtual Agents",
+                                      "location": "powerva",
+                                      "body/body/recipient/to": "@outputs('Reviewer')",
+                                      "body/body/recipient/bot": "zhisong_DocumentIntakeAgent",
+                                      "body/body/recipient/installedError": "Succeed",
+                                      "body/body/recipient/activeChat": "Send",
+                                      "body/body/messageBody": "@string(outputs('Reviewer_card'))",
+                                      "body/body/updateMessage": "Answer sent. The uploader hears about the decision. If the document does not change, the card had expired: ask the uploader to upload it again."
+                                    },
+                                    "authentication": "@parameters('$authentication')",
+                                    "retryPolicy": {
+                                      "type": "fixed",
+                                      "count": 1,
+                                      "interval": "PT5S"
+                                    }
+                                  },
+                                  "runtimeConfiguration": {
+                                    "secureData": {
+                                      "properties": [
+                                        "inputs",
+                                        "outputs"
+                                      ]
+                                    }
+                                  },
+                                  "limit": {
+                                    "timeout": "PT4320M"
+                                  }
+                                },
+                                "Is_a_reminder_needed": {
+                                  "type": "If",
+                                  "runAfter": {
+                                    "Ask_reviewer": [
+                                      "Succeeded",
+                                      "TimedOut"
+                                    ]
+                                  },
+                                  "expression": {
+                                    "equals": [
+                                      "@actions('Ask_reviewer')?['status']",
+                                      "TimedOut"
+                                    ]
+                                  },
+                                  "actions": {
+                                    "Reminder_deadline": {
+                                      "type": "Compose",
+                                      "runAfter": {},
+                                      "inputs": "@addMinutes(utcNow(), 4320, 'yyyy-MM-ddTHH:mm:ssZ')"
+                                    },
+                                    "Reminder_card": {
+                                      "type": "Compose",
+                                      "description": "The old card can't be answered any more, so the reminder is a whole new card.",
+                                      "runAfter": {
+                                        "Reminder_deadline": [
+                                          "Succeeded"
+                                        ]
+                                      },
+                                      "inputs": "@json(replace(replace(string(outputs('Reviewer_card')), outputs('Review_deadline'), outputs('Reminder_deadline')), 'Please decide about this document', 'Reminder: please decide about this document'))",
+                                      "runtimeConfiguration": {
+                                        "secureData": {
+                                          "properties": [
+                                            "inputs"
+                                          ]
+                                        }
+                                      }
+                                    },
+                                    "Ask_reviewer_again": {
+                                      "type": "OpenApiConnectionWebhook",
+                                      "description": "Once more, then the owner is told.",
+                                      "runAfter": {
+                                        "Reminder_card": [
+                                          "Succeeded"
+                                        ]
+                                      },
+                                      "inputs": {
+                                        "host": {
+                                          "apiId": "/providers/Microsoft.PowerApps/apis/shared_teams",
+                                          "connectionName": "shared_teams",
+                                          "operationId": "PostCardAndWaitForResponse"
+                                        },
+                                        "parameters": {
+                                          "poster": "Power Virtual Agents",
+                                          "location": "powerva",
+                                          "body/body/recipient/to": "@outputs('Reviewer')",
+                                          "body/body/recipient/bot": "zhisong_DocumentIntakeAgent",
+                                          "body/body/recipient/installedError": "Succeed",
+                                          "body/body/recipient/activeChat": "Send",
+                                          "body/body/messageBody": "@string(outputs('Reminder_card'))",
+                                          "body/body/updateMessage": "Answer sent. The uploader hears about the decision. If the document does not change, the card had expired: ask the uploader to upload it again."
+                                        },
+                                        "authentication": "@parameters('$authentication')",
+                                        "retryPolicy": {
+                                          "type": "fixed",
+                                          "count": 1,
+                                          "interval": "PT5S"
+                                        }
+                                      },
+                                      "runtimeConfiguration": {
+                                        "secureData": {
+                                          "properties": [
+                                            "inputs",
+                                            "outputs"
+                                          ]
+                                        }
+                                      },
+                                      "limit": {
+                                        "timeout": "PT4320M"
+                                      }
+                                    }
+                                  },
+                                  "else": {
+                                    "actions": {}
+                                  }
+                                },
+                                "Review_data": {
+                                  "type": "Compose",
+                                  "runAfter": {
+                                    "Is_a_reminder_needed": [
+                                      "Succeeded",
+                                      "Failed",
+                                      "TimedOut"
+                                    ]
+                                  },
+                                  "inputs": "@coalesce(outputs('Ask_reviewer_again')?['body']?['Data'], outputs('Ask_reviewer')?['body']?['Data'], json('{}'))",
+                                  "runtimeConfiguration": {
+                                    "secureData": {
+                                      "properties": [
+                                        "inputs"
+                                      ]
+                                    }
+                                  }
+                                },
+                                "Review_status": {
+                                  "type": "OpenApiConnection",
+                                  "runAfter": {
+                                    "Review_data": [
+                                      "Succeeded"
+                                    ]
+                                  },
+                                  "inputs": {
+                                    "host": {
+                                      "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline",
+                                      "connectionName": "shared_sharepointonline",
+                                      "operationId": "HttpRequest"
+                                    },
+                                    "parameters": {
+                                      "dataset": "@parameters('Document intake - site address (zhisong_DISiteUrl)')",
+                                      "parameters/method": "GET",
+                                      "parameters/uri": "_api/web/GetFileById('@{outputs('Document')?['body']?['File']?['UniqueId']}')/ListItemAllFields?$select=DIStatus",
+                                      "parameters/headers": {
+                                        "Accept": "application/json;odata=minimalmetadata",
+                                        "Content-Type": "application/json;odata=nometadata"
+                                      }
+                                    },
+                                    "authentication": "@parameters('$authentication')",
+                                    "retryPolicy": {
+                                      "type": "fixed",
+                                      "count": 1,
+                                      "interval": "PT5S"
+                                    }
+                                  }
+                                },
+                                "Decision": {
+                                  "type": "Compose",
+                                  "description": "accept, reject, none or handled. An answer without a reason is no answer.",
+                                  "runAfter": {
+                                    "Review_status": [
+                                      "Succeeded"
+                                    ]
+                                  },
+                                  "inputs": "@if(not(equals(outputs('Review_status')?['body']?['DIStatus'], 'In review')), 'handled', if(empty(trim(string(coalesce(outputs('Review_data')?['comment'], '')))), 'none', coalesce(outputs('Review_data')?['action'], 'none')))",
+                                  "runtimeConfiguration": {
+                                    "secureData": {
+                                      "properties": [
+                                        "inputs"
+                                      ]
+                                    }
+                                  }
+                                },
+                                "Reviewed": {
+                                  "type": "Switch",
+                                  "runAfter": {
+                                    "Decision": [
+                                      "Succeeded"
+                                    ]
+                                  },
+                                  "expression": "@outputs('Decision')",
+                                  "cases": {
+                                    "Accept": {
+                                      "case": "accept",
+                                      "actions": {
+                                        "Log_accepted": {
+                                          "type": "OpenApiConnection",
+                                          "runAfter": {},
+                                          "inputs": {
+                                            "host": {
+                                              "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline",
+                                              "connectionName": "shared_sharepointonline",
+                                              "operationId": "PostItem"
+                                            },
+                                            "parameters": {
+                                              "dataset": "@parameters('Document intake - site address (zhisong_DISiteUrl)')",
+                                              "table": "Approval log",
+                                              "item/Title": "@outputs('Document')?['body']?['File']?['Name']",
+                                              "item/LogDocId": "@outputs('Document')?['body']?['File']?['UniqueId']",
+                                              "item/LogEvent/Value": "Approved",
+                                              "item/LogType/Value": "@outputs('Result')?['docType']",
+                                              "item/LogProposedLibrary": "@outputs('Result')?['targetLibrary']",
+                                              "item/LogFinal": "@string(outputs('Final_details'))",
+                                              "item/LogRules": "@concat('Not shown by the document: ', join(body('Review_reasons'), '; '), '.')",
+                                              "item/LogComment": "@trim(string(coalesce(outputs('Review_data')?['comment'], '')))",
+                                              "item/LogActor/Claims": "@concat('i:0#.f|membership|', toLower(coalesce(outputs('Ask_reviewer_again')?['body']?['Responder']?['Email'], outputs('Ask_reviewer')?['body']?['Responder']?['Email'], '')))",
+                                              "item/LogWhen": "@utcNow()",
+                                              "item/LogRun": "@concat('https://make.powerautomate.com/environments/', workflow()?['tags']?['environmentName'], '/flows/', workflow()?['name'], '/runs/', workflow()?['run']?['name'])"
+                                            },
+                                            "authentication": "@parameters('$authentication')",
+                                            "retryPolicy": {
+                                              "type": "fixed",
+                                              "count": 1,
+                                              "interval": "PT5S"
+                                            }
+                                          },
+                                          "runtimeConfiguration": {
+                                            "secureData": {
+                                              "properties": [
+                                                "inputs",
+                                                "outputs"
+                                              ]
+                                            }
+                                          }
+                                        },
+                                        "File_reviewed": {
+                                          "type": "Workflow",
+                                          "description": "Intake - File checks everything again and is the only flow that moves a file.",
+                                          "runAfter": {
+                                            "Log_accepted": [
+                                              "Succeeded"
+                                            ]
+                                          },
+                                          "inputs": {
+                                            "host": {
+                                              "workflowReferenceName": "2aee6517-17f9-f111-a2d0-6045bd08102e"
+                                            },
+                                            "body": {
+                                              "text": "@outputs('Document')?['body']?['File']?['UniqueId']",
+                                              "text_1": "@outputs('Result')?['docType']",
+                                              "text_2": "@if(or(outputs('Result')?['containsPrices'], outputs('Says_it_has_prices')), 'true', 'false')",
+                                              "text_3": "@string(outputs('Details_to_file'))",
+                                              "text_4": "@toLower(coalesce(outputs('Ask_reviewer_again')?['body']?['Responder']?['Email'], outputs('Ask_reviewer')?['body']?['Responder']?['Email'], ''))",
+                                              "text_5": "reviewer",
+                                              "text_6": "@string(body('Titles_for_reviewer'))",
+                                              "text_7": "@trim(string(coalesce(outputs('Review_data')?['comment'], '')))",
+                                              "text_8": "@string(body('Titles_for_reviewer'))"
+                                            }
+                                          },
+                                          "runtimeConfiguration": {
+                                            "secureData": {
+                                              "properties": [
+                                                "inputs",
+                                                "outputs"
+                                              ]
+                                            }
+                                          }
+                                        },
+                                        "Outcome_accepted": {
+                                          "type": "Compose",
+                                          "runAfter": {
+                                            "File_reviewed": [
+                                              "Succeeded"
+                                            ]
+                                          },
+                                          "inputs": {
+                                            "text": "@concat(if(equals(body('File_reviewed')?['outcome'], 'filed'), 'The reviewer accepted it. ', 'The reviewer accepted it, but there was a problem. '), body('File_reviewed')?['message'], if(and(equals(body('File_reviewed')?['outcome'], 'filed'), equals(body('File_reviewed')?['library'], 'Pricing')), ' Only the pricing group can open it there.', ''), if(equals(body('File_reviewed')?['outcome'], 'filed'), '', ' The owner has been told.'))",
+                                            "status": "",
+                                            "tellOwner": "@not(equals(body('File_reviewed')?['outcome'], 'filed'))",
+                                            "confidential": false,
+                                            "again": false,
+                                            "inReview": true
+                                          },
+                                          "runtimeConfiguration": {
+                                            "secureData": {
+                                              "properties": [
+                                                "inputs"
+                                              ]
+                                            }
+                                          }
+                                        }
+                                      }
+                                    },
+                                    "Reject": {
+                                      "case": "reject",
+                                      "actions": {
+                                        "Rejected_item": {
+                                          "type": "Compose",
+                                          "description": "The reason stays with the file, for the uploader and the owners.",
+                                          "runAfter": {},
+                                          "inputs": {
+                                            "DIStatus": "Rejected",
+                                            "ReviewReason": "@trim(string(coalesce(outputs('Review_data')?['comment'], '')))"
+                                          },
+                                          "runtimeConfiguration": {
+                                            "secureData": {
+                                              "properties": [
+                                                "inputs"
+                                              ]
+                                            }
+                                          }
+                                        },
+                                        "Save_rejected": {
+                                          "type": "OpenApiConnection",
+                                          "runAfter": {
+                                            "Rejected_item": [
+                                              "Succeeded"
+                                            ]
+                                          },
+                                          "inputs": {
+                                            "host": {
+                                              "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline",
+                                              "connectionName": "shared_sharepointonline",
+                                              "operationId": "HttpRequest"
+                                            },
+                                            "parameters": {
+                                              "dataset": "@parameters('Document intake - site address (zhisong_DISiteUrl)')",
+                                              "parameters/method": "POST",
+                                              "parameters/uri": "_api/web/GetFileById('@{outputs('Document')?['body']?['File']?['UniqueId']}')/ListItemAllFields",
+                                              "parameters/headers": {
+                                                "Accept": "application/json;odata=nometadata",
+                                                "Content-Type": "application/json;odata=nometadata",
+                                                "X-HTTP-Method": "MERGE",
+                                                "IF-MATCH": "@{outputs('Review_status')?['body']?['odata.etag']}"
+                                              },
+                                              "parameters/body": "@{string(outputs('Rejected_item'))}"
+                                            },
+                                            "authentication": "@parameters('$authentication')",
+                                            "retryPolicy": {
+                                              "type": "fixed",
+                                              "count": 1,
+                                              "interval": "PT5S"
+                                            }
+                                          },
+                                          "runtimeConfiguration": {
+                                            "secureData": {
+                                              "properties": [
+                                                "inputs",
+                                                "outputs"
+                                              ]
+                                            }
+                                          }
+                                        },
+                                        "Log_rejected": {
+                                          "type": "OpenApiConnection",
+                                          "runAfter": {
+                                            "Save_rejected": [
+                                              "Succeeded"
+                                            ]
+                                          },
+                                          "inputs": {
+                                            "host": {
+                                              "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline",
+                                              "connectionName": "shared_sharepointonline",
+                                              "operationId": "PostItem"
+                                            },
+                                            "parameters": {
+                                              "dataset": "@parameters('Document intake - site address (zhisong_DISiteUrl)')",
+                                              "table": "Approval log",
+                                              "item/Title": "@outputs('Document')?['body']?['File']?['Name']",
+                                              "item/LogDocId": "@outputs('Document')?['body']?['File']?['UniqueId']",
+                                              "item/LogEvent/Value": "Rejected",
+                                              "item/LogType/Value": "@outputs('Result')?['docType']",
+                                              "item/LogProposedLibrary": "@outputs('Result')?['targetLibrary']",
+                                              "item/LogRules": "@concat('Not shown by the document: ', join(body('Review_reasons'), '; '), '.')",
+                                              "item/LogComment": "@trim(string(coalesce(outputs('Review_data')?['comment'], '')))",
+                                              "item/LogActor/Claims": "@concat('i:0#.f|membership|', toLower(coalesce(outputs('Ask_reviewer_again')?['body']?['Responder']?['Email'], outputs('Ask_reviewer')?['body']?['Responder']?['Email'], '')))",
+                                              "item/LogWhen": "@utcNow()",
+                                              "item/LogRun": "@concat('https://make.powerautomate.com/environments/', workflow()?['tags']?['environmentName'], '/flows/', workflow()?['name'], '/runs/', workflow()?['run']?['name'])"
+                                            },
+                                            "authentication": "@parameters('$authentication')",
+                                            "retryPolicy": {
+                                              "type": "fixed",
+                                              "count": 1,
+                                              "interval": "PT5S"
+                                            }
+                                          },
+                                          "runtimeConfiguration": {
+                                            "secureData": {
+                                              "properties": [
+                                                "inputs",
+                                                "outputs"
+                                              ]
+                                            }
+                                          }
+                                        },
+                                        "Outcome_rejected": {
+                                          "type": "Compose",
+                                          "runAfter": {
+                                            "Log_rejected": [
+                                              "Succeeded"
+                                            ]
+                                          },
+                                          "inputs": {
+                                            "text": "@concat(outputs('Document')?['body']?['File']?['Name'], ' was rejected. The reviewer wrote: ', trim(string(coalesce(outputs('Review_data')?['comment'], ''))), if(endsWith(trim(string(coalesce(outputs('Review_data')?['comment'], ''))), '.'), '', '.'), ' Please upload a corrected file under a new name.')",
+                                            "status": "",
+                                            "tellOwner": false,
+                                            "confidential": false,
+                                            "again": false
+                                          },
+                                          "runtimeConfiguration": {
+                                            "secureData": {
+                                              "properties": [
+                                                "inputs"
+                                              ]
+                                            }
+                                          }
+                                        }
+                                      }
+                                    },
+                                    "No_decision": {
+                                      "case": "none",
+                                      "actions": {
+                                        "Outcome_no_decision": {
+                                          "type": "Compose",
+                                          "runAfter": {},
+                                          "inputs": {
+                                            "text": "@concat(outputs('Document')?['body']?['File']?['Name'], if(equals(outputs('Ask_reviewer')?['body']?['code'], 100), ' needs a reviewer, but I could not reach the reviewer in Teams.', ' still waits for the reviewer, who has not answered.'), ' It stays in review, and the owner has been told.')",
+                                            "status": "",
+                                            "tellOwner": true,
+                                            "confidential": false,
+                                            "again": false,
+                                            "inReview": true
+                                          },
+                                          "runtimeConfiguration": {
+                                            "secureData": {
+                                              "properties": [
+                                                "inputs"
+                                              ]
+                                            }
+                                          }
+                                        }
+                                      }
+                                    }
+                                  },
+                                  "default": {
+                                    "actions": {}
+                                  }
+                                }
+                              },
+                              "else": {
+                                "actions": {
+                                  "Log_approved": {
+                                    "type": "OpenApiConnection",
+                                    "runAfter": {},
+                                    "inputs": {
+                                      "host": {
+                                        "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline",
+                                        "connectionName": "shared_sharepointonline",
+                                        "operationId": "PostItem"
+                                      },
+                                      "parameters": {
+                                        "dataset": "@parameters('Document intake - site address (zhisong_DISiteUrl)')",
+                                        "table": "Approval log",
+                                        "item/Title": "@outputs('Document')?['body']?['File']?['Name']",
+                                        "item/LogDocId": "@outputs('Document')?['body']?['File']?['UniqueId']",
+                                        "item/LogEvent/Value": "Approved",
+                                        "item/LogType/Value": "@outputs('Result')?['docType']",
+                                        "item/LogProposedLibrary": "@outputs('Result')?['targetLibrary']",
+                                        "item/LogFinal": "@string(outputs('Final_details'))",
+                                        "item/LogActor/Claims": "@concat('i:0#.f|membership|', toLower(coalesce(outputs('Ask')?['body']?['Responder']?['Email'], '')))",
+                                        "item/LogWhen": "@utcNow()",
+                                        "item/LogRun": "@concat('https://make.powerautomate.com/environments/', workflow()?['tags']?['environmentName'], '/flows/', workflow()?['name'], '/runs/', workflow()?['run']?['name'])"
+                                      },
+                                      "authentication": "@parameters('$authentication')",
+                                      "retryPolicy": {
+                                        "type": "fixed",
+                                        "count": 1,
+                                        "interval": "PT5S"
+                                      }
+                                    },
+                                    "runtimeConfiguration": {
+                                      "secureData": {
+                                        "properties": [
+                                          "inputs",
+                                          "outputs"
+                                        ]
+                                      }
+                                    }
+                                  },
+                                  "File": {
+                                    "type": "Workflow",
+                                    "description": "Intake - File checks everything again and is the only flow that moves a file.",
+                                    "runAfter": {
+                                      "Log_approved": [
+                                        "Succeeded"
+                                      ]
+                                    },
+                                    "inputs": {
+                                      "host": {
+                                        "workflowReferenceName": "2aee6517-17f9-f111-a2d0-6045bd08102e"
+                                      },
+                                      "body": {
+                                        "text": "@outputs('Document')?['body']?['File']?['UniqueId']",
+                                        "text_1": "@outputs('Result')?['docType']",
+                                        "text_2": "@if(or(outputs('Result')?['containsPrices'], outputs('Says_it_has_prices')), 'true', 'false')",
+                                        "text_3": "@string(outputs('Details_to_file'))",
+                                        "text_4": "@toLower(coalesce(outputs('Ask')?['body']?['Responder']?['Email'], ''))",
+                                        "text_5": "uploader",
+                                        "text_6": "",
+                                        "text_7": "",
+                                        "text_8": "@string(body('Titles_for_reviewer'))"
+                                      }
+                                    },
+                                    "runtimeConfiguration": {
+                                      "secureData": {
+                                        "properties": [
+                                          "inputs",
+                                          "outputs"
+                                        ]
+                                      }
+                                    }
+                                  },
+                                  "Outcome_approve": {
+                                    "type": "Compose",
+                                    "runAfter": {
+                                      "File": [
+                                        "Succeeded"
+                                      ]
+                                    },
+                                    "inputs": {
+                                      "text": "@concat(body('File')?['message'], if(equals(body('File')?['outcome'], 'failed'), ' The owner has been told.', if(equals(body('File')?['outcome'], 'blocked'), if(equals(outputs('Result')?['needsReview'], true), ' Upload it again under a new name to get a new card.', ' Ask me here to file it when you are ready.'), if(and(equals(body('File')?['outcome'], 'filed'), equals(body('File')?['library'], 'Pricing')), ' Only the pricing group can open it there.', ''))))",
+                                      "status": "@if(equals(body('File')?['outcome'], 'blocked'), 'Waiting', '')",
+                                      "tellOwner": "@equals(body('File')?['outcome'], 'failed')",
+                                      "confidential": "@outputs('Says_it_has_prices')",
+                                      "again": false
+                                    },
+                                    "runtimeConfiguration": {
+                                      "secureData": {
+                                        "properties": [
+                                          "inputs"
+                                        ]
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        },
+                        "Change_type": {
+                          "case": "changeType",
+                          "actions": {
+                            "Is_there_another_card": {
+                              "type": "If",
+                              "runAfter": {},
+                              "expression": {
+                                "less": [
+                                  "@iterationIndexes('Until_answered')",
+                                  2
+                                ]
+                              },
+                              "actions": {
+                                "Log_type_changed": {
+                                  "type": "OpenApiConnection",
+                                  "runAfter": {},
+                                  "inputs": {
+                                    "host": {
+                                      "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline",
+                                      "connectionName": "shared_sharepointonline",
+                                      "operationId": "PostItem"
+                                    },
+                                    "parameters": {
+                                      "dataset": "@parameters('Document intake - site address (zhisong_DISiteUrl)')",
+                                      "table": "Approval log",
+                                      "item/Title": "@outputs('Document')?['body']?['File']?['Name']",
+                                      "item/LogDocId": "@outputs('Document')?['body']?['File']?['UniqueId']",
+                                      "item/LogEvent/Value": "Corrected",
+                                      "item/LogType/Value": "@outputs('Ask')?['body']?['Data']?['docType']",
+                                      "item/LogProposedLibrary": "@outputs('Result')?['targetLibrary']",
+                                      "item/LogChanged": "document type",
+                                      "item/LogActor/Claims": "@concat('i:0#.f|membership|', toLower(coalesce(outputs('Ask')?['body']?['Responder']?['Email'], '')))",
+                                      "item/LogWhen": "@utcNow()",
+                                      "item/LogRun": "@concat('https://make.powerautomate.com/environments/', workflow()?['tags']?['environmentName'], '/flows/', workflow()?['name'], '/runs/', workflow()?['run']?['name'])"
+                                    },
+                                    "authentication": "@parameters('$authentication')",
+                                    "retryPolicy": {
+                                      "type": "fixed",
+                                      "count": 1,
+                                      "interval": "PT5S"
+                                    }
+                                  },
+                                  "runtimeConfiguration": {
+                                    "secureData": {
+                                      "properties": [
+                                        "inputs",
+                                        "outputs"
+                                      ]
+                                    }
+                                  }
+                                },
+                                "New_type": {
+                                  "type": "Switch",
+                                  "description": "Fixed values, so nothing from the card can end up in a variable.",
+                                  "runAfter": {
+                                    "Log_type_changed": [
+                                      "Succeeded"
+                                    ]
+                                  },
+                                  "expression": "@outputs('Ask')?['body']?['Data']?['docType']",
+                                  "cases": {
+                                    "Case_contract": {
+                                      "case": "contract",
+                                      "actions": {
+                                        "Chose_contract": {
+                                          "type": "SetVariable",
+                                          "runAfter": {},
+                                          "inputs": {
+                                            "name": "Type_chosen",
+                                            "value": "contract"
+                                          }
+                                        }
+                                      }
+                                    },
+                                    "Case_price_list": {
+                                      "case": "price_list",
+                                      "actions": {
+                                        "Chose_price_list": {
+                                          "type": "SetVariable",
+                                          "runAfter": {},
+                                          "inputs": {
+                                            "name": "Type_chosen",
+                                            "value": "price_list"
+                                          }
+                                        }
+                                      }
+                                    },
+                                    "Case_technical_sheet": {
+                                      "case": "technical_sheet",
+                                      "actions": {
+                                        "Chose_technical_sheet": {
+                                          "type": "SetVariable",
+                                          "runAfter": {},
+                                          "inputs": {
+                                            "name": "Type_chosen",
+                                            "value": "technical_sheet"
+                                          }
+                                        }
+                                      }
+                                    }
+                                  },
+                                  "default": {
+                                    "actions": {}
+                                  }
+                                },
+                                "Outcome_new_card": {
+                                  "type": "Compose",
+                                  "runAfter": {
+                                    "New_type": [
+                                      "Succeeded"
+                                    ]
+                                  },
+                                  "inputs": {
+                                    "text": "",
+                                    "status": "",
+                                    "tellOwner": false,
+                                    "confidential": false,
+                                    "again": true
+                                  },
+                                  "runtimeConfiguration": {
+                                    "secureData": {
+                                      "properties": [
+                                        "inputs"
+                                      ]
+                                    }
+                                  }
+                                }
+                              },
+                              "else": {
+                                "actions": {
+                                  "Outcome_too_many": {
+                                    "type": "Compose",
+                                    "runAfter": {},
+                                    "inputs": {
+                                      "text": "@concat('The type of ', outputs('Document')?['body']?['File']?['Name'], ' was changed several times, so the owner will file it by hand.')",
+                                      "status": "Manual filing",
+                                      "tellOwner": true,
+                                      "confidential": false,
+                                      "again": false
+                                    },
+                                    "runtimeConfiguration": {
+                                      "secureData": {
+                                        "properties": [
+                                          "inputs"
+                                        ]
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        },
+                        "Leave": {
+                          "case": "leave",
+                          "actions": {
+                            "Outcome_leave": {
+                              "type": "Compose",
+                              "runAfter": {},
+                              "inputs": {
+                                "text": "@concat(outputs('Document')?['body']?['File']?['Name'], ' stays in Intake.', if(equals(outputs('Result')?['needsReview'], true), ' Upload it again under a new name to get a new card.', ' Ask me here to file it when you are ready.'))",
+                                "status": "Waiting",
+                                "tellOwner": false,
+                                "confidential": false,
+                                "again": false
+                              },
+                              "runtimeConfiguration": {
+                                "secureData": {
+                                  "properties": [
+                                    "inputs"
+                                  ]
+                                }
+                              }
+                            }
+                          }
+                        },
+                        "Expired": {
+                          "case": "expired",
+                          "actions": {
+                            "Log_expired": {
+                              "type": "OpenApiConnection",
+                              "runAfter": {},
+                              "inputs": {
+                                "host": {
+                                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline",
+                                  "connectionName": "shared_sharepointonline",
+                                  "operationId": "PostItem"
+                                },
+                                "parameters": {
+                                  "dataset": "@parameters('Document intake - site address (zhisong_DISiteUrl)')",
+                                  "table": "Approval log",
+                                  "item/Title": "@outputs('Document')?['body']?['File']?['Name']",
+                                  "item/LogDocId": "@outputs('Document')?['body']?['File']?['UniqueId']",
+                                  "item/LogEvent/Value": "Expired",
+                                  "item/LogType/Value": "@outputs('Result')?['docType']",
+                                  "item/LogProposedLibrary": "@outputs('Result')?['targetLibrary']",
+                                  "item/LogWhen": "@utcNow()",
+                                  "item/LogRun": "@concat('https://make.powerautomate.com/environments/', workflow()?['tags']?['environmentName'], '/flows/', workflow()?['name'], '/runs/', workflow()?['run']?['name'])"
+                                },
+                                "authentication": "@parameters('$authentication')",
+                                "retryPolicy": {
+                                  "type": "fixed",
+                                  "count": 1,
+                                  "interval": "PT5S"
+                                }
+                              },
+                              "runtimeConfiguration": {
+                                "secureData": {
+                                  "properties": [
+                                    "inputs",
+                                    "outputs"
+                                  ]
+                                }
+                              }
+                            },
+                            "Outcome_expired": {
+                              "type": "Compose",
+                              "runAfter": {
+                                "Log_expired": [
+                                  "Succeeded"
+                                ]
+                              },
+                              "inputs": {
+                                "text": "@concat('The card for ', outputs('Document')?['body']?['File']?['Name'], ' has expired, so an answer on it no longer reaches me.', if(equals(outputs('Result')?['needsReview'], true), ' Upload it again under a new name to get a new card.', ' Ask me here to file it when you are ready.'))",
+                                "status": "Waiting",
+                                "tellOwner": false,
+                                "confidential": false,
+                                "again": false
+                              },
+                              "runtimeConfiguration": {
+                                "secureData": {
+                                  "properties": [
+                                    "inputs"
+                                  ]
+                                }
+                              }
+                            }
+                          }
+                        },
+                        "Not_installed": {
+                          "case": "not_installed",
+                          "actions": {
+                            "Outcome_not_installed": {
+                              "type": "Compose",
+                              "runAfter": {},
+                              "inputs": {
+                                "text": "@concat('I have questions about ', outputs('Document')?['body']?['File']?['Name'], ', but I could not reach you in Teams. Add the app Document Intake Agent in Teams and ask it to file the document.')",
+                                "status": "Waiting",
+                                "tellOwner": false,
+                                "confidential": false,
+                                "again": false
+                              },
+                              "runtimeConfiguration": {
+                                "secureData": {
+                                  "properties": [
+                                    "inputs"
+                                  ]
+                                }
+                              }
+                            }
+                          }
+                        },
+                        "Already_handled": {
+                          "case": "handled",
+                          "actions": {
+                            "Outcome_handled": {
+                              "type": "Compose",
+                              "runAfter": {},
+                              "inputs": {
+                                "text": "@concat(outputs('Document')?['body']?['File']?['Name'], ' was already handled, so your answer on the card changed nothing.')",
+                                "status": "",
+                                "tellOwner": false,
+                                "confidential": false,
+                                "again": false
+                              },
+                              "runtimeConfiguration": {
+                                "secureData": {
+                                  "properties": [
+                                    "inputs"
+                                  ]
+                                }
+                              }
+                            }
+                          }
+                        }
+                      },
+                      "default": {
+                        "actions": {}
+                      }
+                    }
+                  },
+                  "else": {
+                    "actions": {
+                      "Log_not_proposed": {
+                        "type": "OpenApiConnection",
+                        "runAfter": {},
+                        "inputs": {
+                          "host": {
+                            "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline",
+                            "connectionName": "shared_sharepointonline",
+                            "operationId": "PostItem"
+                          },
+                          "parameters": {
+                            "dataset": "@parameters('Document intake - site address (zhisong_DISiteUrl)')",
+                            "table": "Approval log",
+                            "item/Title": "@outputs('Document')?['body']?['File']?['Name']",
+                            "item/LogDocId": "@outputs('Document')?['body']?['File']?['UniqueId']",
+                            "item/LogEvent/Value": "@if(outputs('Result')?['ok'], 'Proposed', 'Failed')",
+                            "item/LogType/Value": "none",
+                            "item/LogComment": "@if(outputs('Result')?['ok'], 'None of the known document types', if(equals(outputs('Result')?['error'], 'unsupported'), 'Unsupported file type', 'The document could not be read'))",
+                            "item/LogWhen": "@utcNow()",
+                            "item/LogRun": "@concat('https://make.powerautomate.com/environments/', workflow()?['tags']?['environmentName'], '/flows/', workflow()?['name'], '/runs/', workflow()?['run']?['name'])"
+                          },
+                          "authentication": "@parameters('$authentication')",
+                          "retryPolicy": {
+                            "type": "fixed",
+                            "count": 1,
+                            "interval": "PT5S"
+                          }
+                        },
+                        "runtimeConfiguration": {
+                          "secureData": {
+                            "properties": [
+                              "inputs",
+                              "outputs"
+                            ]
+                          }
+                        }
+                      },
+                      "Outcome_not_proposed": {
+                        "type": "Compose",
+                        "runAfter": {
+                          "Log_not_proposed": [
+                            "Succeeded"
+                          ]
+                        },
+                        "inputs": {
+                          "text": "@if(outputs('Result')?['ok'], concat(outputs('Document')?['body']?['File']?['Name'], ' does not look like a contract, a price list or a technical sheet. The owner will file it by hand.'), if(equals(outputs('Result')?['error'], 'unsupported'), concat('I can only read PDF, PNG and JPG files. Please upload ', outputs('Document')?['body']?['File']?['Name'], ' again as a PDF. The owner has been told.'), concat('I could not read ', outputs('Document')?['body']?['File']?['Name'], '. The owner has been told.')))",
+                          "status": "@if(equals(outputs('Result')?['error'], 'read_failed'), 'Failed', 'Manual filing')",
+                          "tellOwner": true,
+                          "confidential": false,
+                          "again": false
+                        },
+                        "runtimeConfiguration": {
+                          "secureData": {
+                            "properties": [
+                              "inputs"
+                            ]
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "Next": {
+                  "type": "Compose",
+                  "description": "The one outcome of this round.",
+                  "runAfter": {
+                    "Can_be_proposed": [
+                      "Succeeded"
+                    ]
+                  },
+                  "inputs": "@coalesce(outputs('Outcome_approve'), outputs('Outcome_accepted'), outputs('Outcome_rejected'), outputs('Outcome_no_decision'), outputs('Outcome_new_card'), outputs('Outcome_too_many'), outputs('Outcome_leave'), outputs('Outcome_expired'), outputs('Outcome_not_installed'), outputs('Outcome_handled'), outputs('Outcome_not_proposed'), json('{\"text\":\"\",\"status\":\"\",\"tellOwner\":false,\"confidential\":false,\"again\":false}'))",
+                  "runtimeConfiguration": {
+                    "secureData": {
+                      "properties": [
+                        "inputs"
+                      ]
+                    }
+                  }
+                },
+                "Is_there_a_new_status": {
+                  "type": "If",
+                  "runAfter": {
+                    "Next": [
+                      "Succeeded"
+                    ]
+                  },
+                  "expression": {
+                    "not": {
+                      "equals": [
+                        "@outputs('Next')?['status']",
+                        ""
+                      ]
+                    }
+                  },
+                  "actions": {
+                    "Save_status": {
+                      "type": "OpenApiConnection",
+                      "description": "Only if nobody changed the file since its status was read.",
+                      "runAfter": {},
+                      "inputs": {
+                        "host": {
+                          "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline",
+                          "connectionName": "shared_sharepointonline",
+                          "operationId": "HttpRequest"
+                        },
+                        "parameters": {
+                          "dataset": "@parameters('Document intake - site address (zhisong_DISiteUrl)')",
+                          "parameters/method": "POST",
+                          "parameters/uri": "_api/web/GetFileById('@{outputs('Document')?['body']?['File']?['UniqueId']}')/ListItemAllFields",
+                          "parameters/headers": {
+                            "Accept": "application/json;odata=nometadata",
+                            "Content-Type": "application/json;odata=nometadata",
+                            "X-HTTP-Method": "MERGE",
+                            "IF-MATCH": "@{coalesce(outputs('Status_now')?['body']?['odata.etag'], '*')}"
+                          },
+                          "parameters/body": "@{if(outputs('Next')?['confidential'], concat('{\"DIStatus\":\"', outputs('Next')?['status'], '\",\"DIConfidential\":\"Confidential\"}'), concat('{\"DIStatus\":\"', outputs('Next')?['status'], '\"}'))}"
+                        },
+                        "authentication": "@parameters('$authentication')",
+                        "retryPolicy": {
+                          "type": "fixed",
+                          "count": 1,
+                          "interval": "PT5S"
+                        }
+                      },
+                      "runtimeConfiguration": {
+                        "secureData": {
+                          "properties": [
+                            "inputs",
+                            "outputs"
+                          ]
+                        }
+                      }
+                    }
+                  },
+                  "else": {
+                    "actions": {}
+                  }
+                },
+                "Is_there_something_to_say": {
+                  "type": "If",
+                  "runAfter": {
+                    "Is_there_a_new_status": [
+                      "Succeeded"
+                    ]
+                  },
+                  "expression": {
+                    "not": {
+                      "equals": [
+                        "@outputs('Next')?['text']",
+                        ""
+                      ]
+                    }
+                  },
+                  "actions": {
+                    "Say": {
+                      "type": "OpenApiConnection",
+                      "runAfter": {},
+                      "inputs": {
+                        "host": {
+                          "apiId": "/providers/Microsoft.PowerApps/apis/shared_teams",
+                          "connectionName": "shared_teams",
+                          "operationId": "PostMessageToConversation"
+                        },
+                        "parameters": {
+                          "poster": "Power Virtual Agents",
+                          "location": "powerva",
+                          "body/recipient": "@outputs('Document')?['body']?['Author']?['EMail']",
+                          "body/bot": "zhisong_DocumentIntakeAgent",
+                          "body/installedError": "Succeed",
+                          "body/activeChat": "Send",
+                          "body/messageBody": "@concat('<p>', replace(replace(outputs('Next')?['text'], '&', '&amp;'), '<', '&lt;'), '</p>')"
+                        },
+                        "authentication": "@parameters('$authentication')",
+                        "retryPolicy": {
+                          "type": "fixed",
+                          "count": 1,
+                          "interval": "PT5S"
+                        }
+                      },
+                      "runtimeConfiguration": {
+                        "secureData": {
+                          "properties": [
+                            "inputs",
+                            "outputs"
+                          ]
+                        }
+                      }
+                    },
+                    "Not_in_Teams": {
+                      "type": "If",
+                      "runAfter": {
+                        "Say": [
+                          "Succeeded"
+                        ]
+                      },
+                      "expression": {
+                        "not": {
+                          "equals": [
+                            "@outputs('Say')?['body']?['succeeded']",
+                            true
+                          ]
+                        }
+                      },
+                      "actions": {
+                        "Mail_uploader": {
+                          "type": "OpenApiConnection",
+                          "runAfter": {},
+                          "inputs": {
+                            "host": {
+                              "apiId": "/providers/Microsoft.PowerApps/apis/shared_office365",
+                              "connectionName": "shared_office365",
+                              "operationId": "SendEmailV2"
+                            },
+                            "parameters": {
+                              "emailMessage/To": "@outputs('Document')?['body']?['Author']?['EMail']",
+                              "emailMessage/Subject": "@concat('Document intake: ', outputs('Document')?['body']?['File']?['Name'])",
+                              "emailMessage/Body": "@concat('<p>', replace(replace(outputs('Next')?['text'], '&', '&amp;'), '<', '&lt;'), '</p>')",
+                              "emailMessage/Importance": "Normal"
+                            },
+                            "authentication": "@parameters('$authentication')",
+                            "retryPolicy": {
+                              "type": "fixed",
+                              "count": 1,
+                              "interval": "PT5S"
+                            }
+                          },
+                          "runtimeConfiguration": {
+                            "secureData": {
+                              "properties": [
+                                "inputs",
+                                "outputs"
+                              ]
+                            }
+                          }
+                        }
+                      },
+                      "else": {
+                        "actions": {}
+                      }
+                    }
+                  },
+                  "else": {
+                    "actions": {}
+                  }
+                },
+                "Does_the_owner_need_to_know": {
+                  "type": "If",
+                  "runAfter": {
+                    "Is_there_something_to_say": [
+                      "Succeeded"
+                    ]
+                  },
+                  "expression": {
+                    "equals": [
+                      "@outputs('Next')?['tellOwner']",
+                      true
+                    ]
+                  },
+                  "actions": {
+                    "Mail_owner": {
+                      "type": "OpenApiConnection",
+                      "runAfter": {},
+                      "inputs": {
+                        "host": {
+                          "apiId": "/providers/Microsoft.PowerApps/apis/shared_office365",
+                          "connectionName": "shared_office365",
+                          "operationId": "SendEmailV2"
+                        },
+                        "parameters": {
+                          "emailMessage/To": "@parameters('Document intake - owner e-mail (zhisong_DIOwnerEmail)')",
+                          "emailMessage/Subject": "@concat('Document intake needs you: ', outputs('Document')?['body']?['File']?['Name'])",
+                          "emailMessage/Body": "@concat('<p>The uploader got this message:</p><p>', replace(replace(outputs('Next')?['text'], '&', '&amp;'), '<', '&lt;'), '</p><p>', if(equals(outputs('Next')?['inReview'], true), 'Please ask the reviewer about it. For a new review card, the uploader uploads the file again under a new name.', 'You can finish it in Teams: ask the Document Intake Agent to file the document.'), '</p>')",
+                          "emailMessage/Importance": "Normal"
+                        },
+                        "authentication": "@parameters('$authentication')",
+                        "retryPolicy": {
+                          "type": "fixed",
+                          "count": 1,
+                          "interval": "PT5S"
+                        }
+                      },
+                      "runtimeConfiguration": {
+                        "secureData": {
+                          "properties": [
+                            "inputs",
+                            "outputs"
+                          ]
+                        }
+                      }
+                    }
+                  },
+                  "else": {
+                    "actions": {}
+                  }
+                },
+                "Is_there_a_new_card": {
+                  "type": "If",
+                  "runAfter": {
+                    "Does_the_owner_need_to_know": [
+                      "Succeeded"
+                    ]
+                  },
+                  "expression": {
+                    "equals": [
+                      "@outputs('Next')?['again']",
+                      true
+                    ]
+                  },
+                  "actions": {
+                    "One_more_round": {
+                      "type": "SetVariable",
+                      "runAfter": {},
+                      "inputs": {
+                        "name": "Finished",
+                        "value": false
+                      }
+                    }
+                  },
+                  "else": {
+                    "actions": {}
+                  }
+                }
+              }
+            }
+          }
+        },
+        "Something_went_wrong": {
+          "type": "Scope",
+          "description": "Catches every failure above.",
+          "runAfter": {
+            "Process": [
+              "Failed",
+              "TimedOut"
+            ]
+          },
+          "actions": {
+            "Status_then": {
+              "type": "OpenApiConnection",
+              "runAfter": {},
+              "inputs": {
+                "host": {
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline",
+                  "connectionName": "shared_sharepointonline",
+                  "operationId": "HttpRequest"
+                },
+                "parameters": {
+                  "dataset": "@parameters('Document intake - site address (zhisong_DISiteUrl)')",
+                  "parameters/method": "GET",
+                  "parameters/uri": "_api/web/GetFileById('@{outputs('Document')?['body']?['File']?['UniqueId']}')/ListItemAllFields?$select=DIStatus",
+                  "parameters/headers": {
+                    "Accept": "application/json;odata=nometadata",
+                    "Content-Type": "application/json;odata=nometadata"
+                  }
+                },
+                "authentication": "@parameters('$authentication')",
+                "retryPolicy": {
+                  "type": "fixed",
+                  "count": 1,
+                  "interval": "PT5S"
+                }
+              }
+            },
+            "Was_it_still_ours": {
+              "type": "If",
+              "description": "A document that was filed meanwhile stays Filed.",
+              "runAfter": {
+                "Status_then": [
+                  "Succeeded",
+                  "Failed",
+                  "TimedOut"
+                ]
+              },
+              "expression": {
+                "and": [
+                  {
+                    "equals": [
+                      "@actions('Status_then')?['status']",
+                      "Succeeded"
+                    ]
+                  },
+                  {
+                    "or": [
+                      {
+                        "equals": [
+                          "@coalesce(outputs('Status_then')?['body']?['DIStatus'], 'New')",
+                          "New"
+                        ]
+                      },
+                      {
+                        "equals": [
+                          "@coalesce(outputs('Status_then')?['body']?['DIStatus'], 'New')",
+                          "Waiting for uploader"
+                        ]
+                      },
+                      {
+                        "equals": [
+                          "@coalesce(outputs('Status_then')?['body']?['DIStatus'], 'New')",
+                          "In review"
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              "actions": {
+                "Set_failed": {
+                  "type": "OpenApiConnection",
+                  "runAfter": {},
+                  "inputs": {
+                    "host": {
+                      "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline",
+                      "connectionName": "shared_sharepointonline",
+                      "operationId": "HttpRequest"
+                    },
+                    "parameters": {
+                      "dataset": "@parameters('Document intake - site address (zhisong_DISiteUrl)')",
+                      "parameters/method": "POST",
+                      "parameters/uri": "_api/web/GetFileById('@{outputs('Document')?['body']?['File']?['UniqueId']}')/ListItemAllFields",
+                      "parameters/headers": {
+                        "Accept": "application/json;odata=nometadata",
+                        "Content-Type": "application/json;odata=nometadata",
+                        "X-HTTP-Method": "MERGE",
+                        "IF-MATCH": "*"
+                      },
+                      "parameters/body": "{\"DIStatus\":\"Failed\"}"
+                    },
+                    "authentication": "@parameters('$authentication')",
+                    "retryPolicy": {
+                      "type": "fixed",
+                      "count": 1,
+                      "interval": "PT5S"
+                    }
+                  }
+                },
+                "Log_failed": {
+                  "type": "OpenApiConnection",
+                  "runAfter": {
+                    "Set_failed": [
+                      "Succeeded",
+                      "Failed",
+                      "TimedOut"
+                    ]
+                  },
+                  "inputs": {
+                    "host": {
+                      "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline",
+                      "connectionName": "shared_sharepointonline",
+                      "operationId": "PostItem"
+                    },
+                    "parameters": {
+                      "dataset": "@parameters('Document intake - site address (zhisong_DISiteUrl)')",
+                      "table": "Approval log",
+                      "item/Title": "@outputs('Document')?['body']?['File']?['Name']",
+                      "item/LogDocId": "@outputs('Document')?['body']?['File']?['UniqueId']",
+                      "item/LogEvent/Value": "Failed",
+                      "item/LogComment": "A step failed. See the flow run.",
+                      "item/LogWhen": "@utcNow()",
+                      "item/LogRun": "@concat('https://make.powerautomate.com/environments/', workflow()?['tags']?['environmentName'], '/flows/', workflow()?['name'], '/runs/', workflow()?['run']?['name'])"
+                    },
+                    "authentication": "@parameters('$authentication')",
+                    "retryPolicy": {
+                      "type": "fixed",
+                      "count": 1,
+                      "interval": "PT5S"
+                    }
+                  },
+                  "runtimeConfiguration": {
+                    "secureData": {
+                      "properties": [
+                        "inputs",
+                        "outputs"
+                      ]
+                    }
+                  }
+                }
+              },
+              "else": {
+                "actions": {}
+              }
+            },
+            "Mail_both": {
+              "type": "OpenApiConnection",
+              "runAfter": {
+                "Was_it_still_ours": [
+                  "Succeeded",
+                  "Failed",
+                  "TimedOut"
+                ]
+              },
+              "inputs": {
+                "host": {
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_office365",
+                  "connectionName": "shared_office365",
+                  "operationId": "SendEmailV2"
+                },
+                "parameters": {
+                  "emailMessage/To": "@concat(parameters('Document intake - owner e-mail (zhisong_DIOwnerEmail)'), ';', coalesce(outputs('Document')?['body']?['Author']?['EMail'], triggerBody()?['Author']?['Email'], ''))",
+                  "emailMessage/Subject": "@concat('Document intake had a problem: ', triggerBody()?['{FilenameWithExtension}'])",
+                  "emailMessage/Body": "@concat('<p>Something went wrong with ', replace(replace(triggerBody()?['{FilenameWithExtension}'], '&', '&amp;'), '<', '&lt;'), '. The owner will look at it, and the file is still in SharePoint.</p><p><a href=\"', concat('https://make.powerautomate.com/environments/', workflow()?['tags']?['environmentName'], '/flows/', workflow()?['name'], '/runs/', workflow()?['run']?['name']), '\">Flow run (owner only)</a></p>')",
+                  "emailMessage/Importance": "Normal"
+                },
+                "authentication": "@parameters('$authentication')",
+                "retryPolicy": {
+                  "type": "fixed",
+                  "count": 1,
+                  "interval": "PT5S"
+                }
+              }
+            },
+            "End_as_failed": {
+              "type": "Terminate",
+              "description": "So the owner sees it in red in the run history.",
+              "runAfter": {
+                "Mail_both": [
+                  "Succeeded",
+                  "Failed",
+                  "TimedOut"
+                ]
+              },
+              "inputs": {
+                "runStatus": "Failed",
+                "runError": {
+                  "code": "IntakeFailed",
+                  "message": "A step failed. The uploader and the owner were told."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "templateName": null
+  },
+  "schemaVersion": "1.0.0.0"
+}

@@ -1,0 +1,13 @@
+<environmentvariabledefinition schemaname="zhisong_DISiteUrl">
+  <description default="The SharePoint site with the Intake library.">
+    <label description="The SharePoint site with the Intake library." languagecode="1033" />
+  </description>
+  <displayname default="Document intake - site address">
+    <label description="Document intake - site address" languagecode="1033" />
+  </displayname>
+  <introducedversion>1.0.0.0</introducedversion>
+  <iscustomizable>1</iscustomizable>
+  <isrequired>0</isrequired>
+  <secretstore>0</secretstore>
+  <type>100000000</type>
+</environmentvariabledefinition>

@@ -1,0 +1,11 @@
+<botcomponent schemaname="zhisong_DocumentIntakeAgent.action.CheckDocument">
+  <componenttype>9</componenttype>
+  <iscustomizable>1</iscustomizable>
+  <language>1033</language>
+  <name>Check a document</name>
+  <parentbotid>
+    <schemaname>zhisong_DocumentIntakeAgent</schemaname>
+  </parentbotid>
+  <statecode>0</statecode>
+  <statuscode>1</statuscode>
+</botcomponent>

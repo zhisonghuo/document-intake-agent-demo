@@ -1,0 +1,13 @@
+<environmentvariabledefinition schemaname="zhisong_DIReviewerEmail">
+  <description default="Decides when a document does not meet a requirement.">
+    <label description="Decides when a document does not meet a requirement." languagecode="1033" />
+  </description>
+  <displayname default="Document intake - reviewer e-mail">
+    <label description="Document intake - reviewer e-mail" languagecode="1033" />
+  </displayname>
+  <introducedversion>1.0.0.0</introducedversion>
+  <iscustomizable>1</iscustomizable>
+  <isrequired>0</isrequired>
+  <secretstore>0</secretstore>
+  <type>100000000</type>
+</environmentvariabledefinition>
