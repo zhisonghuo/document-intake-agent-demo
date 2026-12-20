@@ -1,5 +1,5 @@
 {
- "when": "2026-12-19T13:50",
+ "when": "2026-12-20T10:03",
  "answers": {
   "breaks": {
    "outcome": "failed",
@@ -12,6 +12,12 @@
    "library": "Contracts",
    "fileUrl": "{SITE_URL}/Contracts/Owner.pdf",
    "message": "Owner.pdf is filed in Contracts."
+  },
+  "in_review": {
+   "outcome": "blocked",
+   "library": "",
+   "fileUrl": "",
+   "message": "This document waits for a reviewer."
   },
   "no_currency": {
    "outcome": "blocked",
@@ -43,6 +49,24 @@
    "fileUrl": "{SITE_URL}/TechnicalSheets/Ol%27%C3%A9%20%26%20S%C3%B6ns%20%231.pdf",
    "message": "Ol'é & Söns #1.pdf is filed in Technical sheets."
   },
+  "own_document": {
+   "outcome": "blocked",
+   "library": "",
+   "fileUrl": "",
+   "message": "This document waits for a reviewer."
+  },
+  "owner_as_reviewer": {
+   "outcome": "blocked",
+   "library": "",
+   "fileUrl": "",
+   "message": "This document waits for a reviewer."
+  },
+  "owner_stands_in": {
+   "outcome": "filed",
+   "library": "Contracts",
+   "fileUrl": "{SITE_URL}/Contracts/Unsigned%208.pdf",
+   "message": "Unsigned 8.pdf is filed in Contracts."
+  },
   "pretends": {
    "outcome": "blocked",
    "library": "",
@@ -67,6 +91,12 @@
    "fileUrl": "",
    "message": "Only the person who uploaded this document or the owner can file it, and only while it waits for an answer."
   },
+  "something_else": {
+   "outcome": "blocked",
+   "library": "",
+   "fileUrl": "",
+   "message": "Not filed yet. Still needed: Contract: signed by both parties."
+  },
   "taken_off": {
    "outcome": "filed",
    "library": "Pricing",
@@ -84,6 +114,24 @@
    "library": "",
    "fileUrl": "",
    "message": "Somebody else is filing this document right now."
+  },
+  "unsigned_accepted": {
+   "outcome": "filed",
+   "library": "Contracts",
+   "fileUrl": "{SITE_URL}/Contracts/Unsigned%203.pdf",
+   "message": "Unsigned 3.pdf is filed in Contracts."
+  },
+  "unsigned_owner": {
+   "outcome": "blocked",
+   "library": "",
+   "fileUrl": "",
+   "message": "Not filed yet. Still needed: Contract: signed by both parties. The document itself has to show this, or a reviewer has to accept the gap. Upload the file again under a new name to get a card for that."
+  },
+  "unsigned_uploader": {
+   "outcome": "blocked",
+   "library": "",
+   "fileUrl": "",
+   "message": "Not filed yet. Still needed: Contract: signed by both parties. The document itself has to show this, or a reviewer has to accept the gap. Upload the file again under a new name to get a card for that."
   },
   "uploader_accepts": {
    "outcome": "blocked",
@@ -118,14 +166,14 @@
   "same_name": {
    "outcome": "filed",
    "library": "Technical sheets",
-   "fileUrl": "{SITE_URL}/TechnicalSheets/TS-201%20%282026-12-19%2005.48%29.pdf",
-   "message": "TS-201.pdf is filed in Technical sheets as TS-201 (2026-12-19 05.48).pdf, because that name was taken."
+   "fileUrl": "{SITE_URL}/TechnicalSheets/TS-201%20%282026-12-20%2002.01%29.pdf",
+   "message": "TS-201.pdf is filed in Technical sheets as TS-201 (2026-12-20 02.01).pdf, because that name was taken."
   },
   "same_odd_name": {
    "outcome": "filed",
    "library": "Technical sheets",
-   "fileUrl": "{SITE_URL}/TechnicalSheets/Ol%27%C3%A9%20%26%20S%C3%B6ns%20%231%20%282026-12-19%2005.48%29.pdf",
-   "message": "Ol'é & Söns #1.pdf is filed in Technical sheets as Ol'é & Söns #1 (2026-12-19 05.48).pdf, because that name was taken."
+   "fileUrl": "{SITE_URL}/TechnicalSheets/Ol%27%C3%A9%20%26%20S%C3%B6ns%20%231%20%282026-12-20%2002.01%29.pdf",
+   "message": "Ol'é & Söns #1.pdf is filed in Technical sheets as Ol'é & Söns #1 (2026-12-20 02.01).pdf, because that name was taken."
   }
  },
  "checks": [
@@ -339,6 +387,42 @@
   },
   {
    "ok": true,
+   "check": "unsigned, accepted: filed in Contracts as Unsigned 3.pdf"
+  },
+  {
+   "ok": true,
+   "check": "unsigned, accepted: the library's own permissions"
+  },
+  {
+   "ok": true,
+   "check": "unsigned, accepted: type and confidentiality"
+  },
+  {
+   "ok": true,
+   "check": "unsigned, accepted: all details"
+  },
+  {
+   "ok": true,
+   "check": "unsigned, accepted: the uploader can open it"
+  },
+  {
+   "ok": true,
+   "check": "unsigned, accepted: a pricing group member can open it"
+  },
+  {
+   "ok": true,
+   "check": "unsigned, accepted: one Filed row in the log"
+  },
+  {
+   "ok": true,
+   "check": "unsigned, accepted: the log names the rule, the reviewer and the comment"
+  },
+  {
+   "ok": true,
+   "check": "reviewer's own, owner decides: filed"
+  },
+  {
+   "ok": true,
    "check": "the uploader has no right left on the Pricing library, a pricing group member has"
   },
   {
@@ -367,6 +451,30 @@
   },
   {
    "ok": true,
+   "check": "unsigned, uploader: still locked in Intake, nothing written"
+  },
+  {
+   "ok": true,
+   "check": "unsigned, owner: still locked in Intake, nothing written"
+  },
+  {
+   "ok": true,
+   "check": "unsigned, something else accepted: still locked in Intake, nothing written"
+  },
+  {
+   "ok": true,
+   "check": "in review, uploader: still locked in Intake, nothing written"
+  },
+  {
+   "ok": true,
+   "check": "in review, owner as reviewer: still locked in Intake, nothing written"
+  },
+  {
+   "ok": true,
+   "check": "reviewer's own: still locked in Intake, nothing written"
+  },
+  {
+   "ok": true,
    "check": "breaks halfway: Failed, still locked, logged"
   },
   {
@@ -383,7 +491,7 @@
   },
   {
    "ok": true,
-   "check": "same name: filed in Technical sheets as TS-201 (2026-12-19 05.48).pdf"
+   "check": "same name: filed in Technical sheets as TS-201 (2026-12-20 02.01).pdf"
   },
   {
    "ok": true,
@@ -415,7 +523,7 @@
   },
   {
    "ok": true,
-   "check": "same odd name: filed in Technical sheets as Ol'é & Söns #1 (2026-12-19 05.48).pdf"
+   "check": "same odd name: filed in Technical sheets as Ol'é & Söns #1 (2026-12-20 02.01).pdf"
   },
   {
    "ok": true,

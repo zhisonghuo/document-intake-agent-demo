@@ -26,7 +26,7 @@ After filing in Pricing, "Intake - File" now also removes the uploader's entry f
 | Flow | Result |
 |---|---|
 | Before the fix | 91 of 92: the uploader still had a right on the library |
-| After the fix | 92 of 92 (`intake-file-check.json`) |
+| After the fix | 92 of 92 |
 
 The fix was checked through the rights SharePoint reports for the uploader, not by opening the library page again as that person.
 

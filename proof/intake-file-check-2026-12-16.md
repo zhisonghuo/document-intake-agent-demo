@@ -1,6 +1,6 @@
 # Check of the "Intake - File" flow, 16 December 2026
 
-Run with `python tools/check_file_flow.py`. Full results: `intake-file-check.json`. The files were real files in the Intake library, created by the test users and locked to them.
+Run with `python tools/check_file_flow.py`. `intake-file-check.json` holds the latest run, 20 December 2026: 107 of 107, with the checks added since this report. The files were real files in the Intake library, created by the test users and locked to them.
 
 **Last run: 91 of 91 checks right**, in 21 calls. Repeated on 17 December 2026 with the same result, after two changes: a supplier's ID may be a number or a text, and an uploader is told when only the owner can file a document.
 

@@ -18,7 +18,7 @@ The reviewer's card arrived 20 to 35 seconds after the uploader pressed the butt
 
 ## The filing flow itself
 
-`tools/check_file_flow.py`: 107 of 107. New cases: an open rule blocks the uploader and the owner, also when they send "accepted" themselves; the reviewer who accepts a different rule is blocked; nobody reviews their own document; the owner can stand in only for the reviewer's own document; nobody but the reviewer can file a document in review.
+`tools/check_file_flow.py`: 107 of 107, and again on 20 December (`intake-file-check.json`). New cases: an open rule blocks the uploader and the owner, also when they send "accepted" themselves; the reviewer who accepts a different rule is blocked; nobody reviews their own document; the owner can stand in only for the reviewer's own document; nobody but the reviewer can file a document in review.
 
 ## Good to know
 
