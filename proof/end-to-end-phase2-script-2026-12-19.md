@@ -30,3 +30,5 @@ The script is `proof/manual-script.md`, run by a browser script in the signed-in
 ## Evaluate
 
 Run 1 (`evaluate-phase2-run1.csv`): 0 of 10. The tool's connection for test runs was out of date after a deployment, so no document was read. Connection renewed, run 2 (`evaluate-phase2-run2.csv`): 10 of 10. Both were before the fix above.
+
+After the fix, on 20 December: deploying the changed tool had put the test connection out of date again, so the first try gave 0 of 10 with the same "connect first" answer (not exported). Connection renewed, run 3 (`evaluate-phase2-run3.csv`): 10 of 10. No answer shows the new code.
